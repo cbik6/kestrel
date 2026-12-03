@@ -13,7 +13,7 @@
 		/** An `IconName`. Unknown names draw the plain file icon. */
 		name: string;
 		size?: number;
-		/** Fill the shape with the stroke colour (the folder in chips and rows). */
+		/** Fill the shape with the stroke colour (the folder in tiles and rows). */
 		filled?: boolean;
 	} = $props();
 </script>

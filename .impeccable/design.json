@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-03T09:39:21.749Z",
+  "generatedAt": "2026-12-03T17:42:50.371Z",
   "title": "Design System: Kestrel",
   "extensions": {
     "colorMeta": {
@@ -681,27 +681,23 @@
     "typographyMeta": {
       "headline": {
         "displayName": "Headline",
-        "purpose": "Dialog titles, empty-state and error headings; the wordmark at 600."
-      },
-      "title": {
-        "displayName": "Title",
-        "purpose": "Current folder in the breadcrumb; parent crumbs at 400."
+        "purpose": "Dialog titles and the full-page error heading; the sign-in brand at 600. Not used inside the browser frame."
       },
       "subtitle": {
         "displayName": "Subtitle",
-        "purpose": "Details pane title, viewer file name, sign-in heading; search input at 400."
+        "purpose": "Sign-in heading and viewer file name; the wordmark and empty-state headings at 600; sheet rows and touch inputs at 400."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Default text; 500 for file names, buttons, chips and navigation items."
+        "purpose": "Default text: file names, breadcrumb, menu items; 500 for buttons; 600 for the current folder, results title and details title."
       },
       "meta": {
         "displayName": "Meta",
-        "purpose": "List cells, mode segments, shortcut hints, counts."
+        "purpose": "List cells, details rows, the search input; 500 for navigation rows, the Upload button, filter tabs and the account name."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Navigation group label, details field names, second lines, tooltips, errors. Sentence case, no tracking."
+        "purpose": "Tile metadata, column headers, the navigation group label, search modes, counts, storage caption, status readout, tooltips, errors. Sentence case, no tracking."
       },
       "mono": {
         "displayName": "Mono",
@@ -712,22 +708,27 @@
       {
         "name": "shadow-1",
         "value": "0 1px 2px rgb(0 0 0 / 0.08), 0 1px 3px rgb(0 0 0 / 0.06)",
-        "purpose": "Slight lift in place: New button, focused search pill, checked mode segment. Dark: 0 1px 2px rgb(0 0 0 / 0.2), 0 1px 3px rgb(0 0 0 / 0.15)."
+        "purpose": "Defined in app.css but unused since cf88a70: nothing that stays in place is lifted. Dark: 0 1px 2px rgb(0 0 0 / 0.2), 0 1px 3px rgb(0 0 0 / 0.15)."
       },
       {
         "name": "shadow-2",
         "value": "0 2px 6px rgb(0 0 0 / 0.1), 0 8px 24px rgb(0 0 0 / 0.12)",
-        "purpose": "Small transient layers: menus, toasts, drop pill, skip link. Dark: 0 2px 6px rgb(0 0 0 / 0.25), 0 8px 24px rgb(0 0 0 / 0.3)."
+        "purpose": "Small layers: menus, the account menu, toasts, the drop notice, the floating New button, the skip link. Dark: 0 2px 6px rgb(0 0 0 / 0.25), 0 8px 24px rgb(0 0 0 / 0.3)."
       },
       {
         "name": "shadow-3",
         "value": "0 4px 12px rgb(0 0 0 / 0.12), 0 16px 48px rgb(0 0 0 / 0.18)",
-        "purpose": "Large layers: dialogs, sheets, overlay details pane, upload panel, floating New button. Dark: 0 4px 12px rgb(0 0 0 / 0.3), 0 16px 48px rgb(0 0 0 / 0.45)."
+        "purpose": "Large layers: dialogs, sheets and drawers, the overlay details pane, the upload panel. Dark: 0 4px 12px rgb(0 0 0 / 0.3), 0 16px 48px rgb(0 0 0 / 0.45)."
       },
       {
         "name": "float-border",
         "value": "0 solid transparent",
         "purpose": "Border shorthand every floating surface takes; becomes 1px solid var(--border) in the dark scheme."
+      },
+      {
+        "name": "hairline",
+        "value": "1px solid var(--border)",
+        "purpose": "The frame divider: right of the navigation column, under the toolbar and filter tabs, left of the details column, over the navigation foot, between list rows."
       },
       {
         "name": "scrim",
@@ -742,7 +743,7 @@
       {
         "name": "focus-ring",
         "value": "outline: 2px solid var(--focus); outline-offset: 2px",
-        "purpose": "Global :focus-visible; offset -2px inside the file collection, navigation and fields."
+        "purpose": "Global :focus-visible; offset -2px inside the file collection, navigation, fields and the search field."
       }
     ],
     "motion": [
@@ -784,7 +785,7 @@
       {
         "name": "dur-panel-in / out",
         "value": "200ms / 150ms",
-        "purpose": "Details pane and upload panel."
+        "purpose": "Overlay details pane, details sheet and upload panel. The docked details column (1280px and up) never animates."
       },
       {
         "name": "dur-toast-in / out",
@@ -794,7 +795,7 @@
       {
         "name": "dur-pill-in / out",
         "value": "150ms / 100ms",
-        "purpose": "Drop pill."
+        "purpose": "Drop notice."
       },
       {
         "name": "dur-fade",
@@ -826,22 +827,22 @@
       {
         "name": "phone",
         "value": "767px",
-        "purpose": "At or below: full-bleed panel, 56px top bar, floating New button, two-column grid, 56px rows."
+        "purpose": "At or below: two-row toolbar, search modes on a second line inside the field, no list header, 52px rows, 144px tiles, New choices as a bottom sheet."
       },
       {
         "name": "tablet",
         "value": "1023px",
-        "purpose": "At or below: navigation drawer, mark-only brand, no Size column, details as a sheet."
+        "purpose": "At or below: navigation drawer, floating New button instead of the Upload split button, no Size column, details as a right-hand sheet."
       },
       {
         "name": "details-inline",
         "value": "1280px",
-        "purpose": "At or above: the details pane is an inline 360px column instead of an overlay."
+        "purpose": "At or above: details is a docked 360px column and the sort control sits in the toolbar. Between 1024px and 1279px details docks over the content under the toolbar."
       },
       {
         "name": "location-column",
         "value": "820px (container)",
-        "purpose": "Main panel at or above this width shows the Location column in search results."
+        "purpose": "Content area at or above this width shows the Location column in search results."
       }
     ]
   },
@@ -850,9 +851,9 @@
       "name": "Filled Button",
       "kind": "button",
       "refersTo": "button-filled",
-      "description": "The one primary action in a dialog or action group.",
+      "description": "The one primary action in a dialog or action group: a compact 36px rectangle.",
       "html": "<button class=\"ds-btn-filled\">Create</button>",
-      "css": ".ds-btn-filled{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 24px;border:1px solid transparent;border-radius:9999px;font:500 .875rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;white-space:nowrap;cursor:pointer;transition:background-color 100ms cubic-bezier(.23,1,.32,1),transform 100ms cubic-bezier(.23,1,.32,1)}.ds-btn-filled:active{transform:scale(.97)}.ds-btn-filled:focus-visible{outline:2px solid var(--focus,#0b6b62);outline-offset:2px}.ds-btn-filled{background:var(--accent,#0b6b62);color:var(--on-accent,#fff)}.ds-btn-filled:hover{background:var(--accent-hover,#095a52)}.ds-btn-filled:active{background:var(--accent-press,#074a44)}"
+      "css": ".ds-btn-filled{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 16px;border:1px solid transparent;border-radius:var(--r-md,6px);font:500 .875rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;white-space:nowrap;cursor:pointer;transition:background-color 100ms cubic-bezier(.23,1,.32,1),transform 100ms cubic-bezier(.23,1,.32,1)}.ds-btn-filled:active{transform:scale(.97)}.ds-btn-filled:focus-visible{outline:2px solid var(--focus,#0b6b62);outline-offset:2px}.ds-btn-filled{background:var(--accent,#0b6b62);color:var(--on-accent,#fff)}.ds-btn-filled:hover{background:var(--accent-hover,#095a52)}.ds-btn-filled:active{background:var(--accent-press,#074a44)}"
     },
     {
       "name": "Tonal, Text and Danger Buttons",
@@ -860,31 +861,31 @@
       "refersTo": "button-tonal",
       "description": "Secondary weight (tonal), low emphasis (text) and confirmed destructive (danger).",
       "html": "<div class=\"ds-btn-row\"><button class=\"ds-btn ds-btn-tonal\">Open</button><button class=\"ds-btn ds-btn-text\">Cancel</button><button class=\"ds-btn ds-btn-danger\">Delete</button></div>",
-      "css": ".ds-btn-row{display:flex;gap:8px;align-items:center}.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 24px;border:1px solid transparent;border-radius:9999px;font:500 .875rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;white-space:nowrap;cursor:pointer;transition:background-color 100ms cubic-bezier(.23,1,.32,1),transform 100ms cubic-bezier(.23,1,.32,1)}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid var(--focus,#0b6b62);outline-offset:2px}.ds-btn-tonal{background:var(--accent-container,#d3ece8);color:var(--on-accent-container,#06403a)}.ds-btn-tonal:hover{background:var(--accent-container-hover,#c2e3de)}.ds-btn-text{padding:0 12px;background:transparent;color:var(--accent,#0b6b62)}.ds-btn-text:hover{background:var(--surface-2,#edf0ef)}.ds-btn-danger{background:var(--danger,#b3261e);color:var(--on-danger,#fff)}.ds-btn-danger:hover{background:color-mix(in srgb,var(--danger,#b3261e) 88%,var(--text,#1c2120))}"
+      "css": ".ds-btn-row{display:flex;gap:8px;align-items:center}.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 16px;border:1px solid transparent;border-radius:var(--r-md,6px);font:500 .875rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;white-space:nowrap;cursor:pointer;transition:background-color 100ms cubic-bezier(.23,1,.32,1),transform 100ms cubic-bezier(.23,1,.32,1)}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid var(--focus,#0b6b62);outline-offset:2px}.ds-btn-tonal{background:var(--accent-container,#d3ece8);color:var(--on-accent-container,#06403a)}.ds-btn-tonal:hover{background:var(--accent-container-hover,#c2e3de)}.ds-btn-text{padding:0 12px;background:transparent;color:var(--accent,#0b6b62)}.ds-btn-text:hover{background:var(--surface-2,#edf0ef)}.ds-btn-danger{background:var(--danger,#b3261e);color:var(--on-danger,#fff)}.ds-btn-danger:hover{background:color-mix(in srgb,var(--danger,#b3261e) 88%,var(--text,#1c2120))}"
     },
     {
-      "name": "Icon Button",
+      "name": "Upload Split Button",
+      "kind": "button",
+      "refersTo": "upload-button",
+      "description": "The one filled control in the frame, in the content toolbar: Upload picks files, the chevron half opens New folder and the other upload choices.",
+      "html": "<div class=\"ds-split\"><button class=\"ds-split-main\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 16V5 M7.5 9.5L12 5l4.5 4.5 M5 19h14\"/></svg><span>Upload</span></button><button class=\"ds-split-more\" aria-label=\"New folder and more upload options\" aria-haspopup=\"menu\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></div>",
+      "css": ".ds-split{display:inline-flex;height:32px}.ds-split-main,.ds-split-more{display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;background:var(--accent,#0b6b62);color:var(--on-accent,#fff);font:500 .8125rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;cursor:pointer;transition:background-color 100ms cubic-bezier(.23,1,.32,1)}.ds-split-main{gap:8px;padding:0 12px 0 8px;border-radius:var(--r-md,6px) 0 0 var(--r-md,6px)}.ds-split-more{width:28px;border-left-color:color-mix(in srgb,var(--on-accent,#fff) 32%,transparent);border-radius:0 var(--r-md,6px) var(--r-md,6px) 0}.ds-split-main:hover,.ds-split-more:hover{background:var(--accent-hover,#095a52)}.ds-split-main:active,.ds-split-more:active{background:var(--accent-press,#074a44)}.ds-split-main:focus-visible,.ds-split-more:focus-visible{position:relative;outline:2px solid var(--focus,#0b6b62);outline-offset:2px}"
+    },
+    {
+      "name": "Icon Button and View Toggle",
       "kind": "button",
       "refersTo": "icon-button",
-      "description": "A 40px circle; pressed or checked fills with the teal container.",
-      "html": "<div class=\"ds-icon-row\"><button class=\"ds-icon-btn\" aria-label=\"Close\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12 M18 6L6 18\"/></svg></button><button class=\"ds-icon-btn\" aria-label=\"Details\" aria-pressed=\"true\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v5.5 M12 7.75h.01\"/></svg></button></div>",
-      "css": ".ds-icon-row{display:flex;gap:4px}.ds-icon-btn{display:inline-grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid transparent;border-radius:9999px;background:transparent;color:var(--text-2,#4a5351);cursor:pointer;transition:background-color 100ms cubic-bezier(.23,1,.32,1),transform 100ms cubic-bezier(.23,1,.32,1)}.ds-icon-btn:hover{background:var(--surface-2,#edf0ef)}.ds-icon-btn:active{transform:scale(.97)}.ds-icon-btn:active,.ds-icon-btn[aria-pressed=\"true\"]{background:var(--accent-container,#d3ece8);color:var(--on-accent-container,#06403a)}.ds-icon-btn[aria-pressed=\"true\"]:hover{background:var(--accent-container-hover,#c2e3de)}.ds-icon-btn:focus-visible{outline:2px solid var(--focus,#0b6b62);outline-offset:2px}"
+      "description": "A 32px rounded square; on is a neutral fill. The list/grid toggle is two plain cells in one bordered group, no check mark.",
+      "html": "<div class=\"ds-tools\"><div class=\"ds-toggle\" role=\"radiogroup\" aria-label=\"View\"><button class=\"ds-seg\" role=\"radio\" aria-checked=\"true\" aria-label=\"List\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 6h16 M4 12h16 M4 18h16\"/></svg></button><button class=\"ds-seg\" role=\"radio\" aria-checked=\"false\" aria-label=\"Grid\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z\"/></svg></button></div><button class=\"ds-icon-btn\" aria-label=\"Details\" aria-pressed=\"true\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v5.5 M12 7.75h.01\"/></svg></button><button class=\"ds-icon-btn\" aria-label=\"Close\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12 M18 6L6 18\"/></svg></button></div>",
+      "css": ".ds-tools{display:flex;align-items:center;gap:4px}.ds-toggle{display:flex;height:32px;overflow:hidden;border:1px solid var(--border,#dadfdd);border-radius:var(--r-md,6px)}.ds-seg{display:inline-grid;place-items:center;width:32px;padding:0;border:0;background:none;color:var(--text-3,#616b68);cursor:pointer}.ds-seg+.ds-seg{border-left:1px solid var(--border,#dadfdd)}.ds-seg:hover{background:var(--surface-2,#edf0ef);color:var(--text,#1c2120)}.ds-seg[aria-checked=\"true\"]{background:var(--surface-3,#e3e7e6);color:var(--text,#1c2120)}.ds-seg:focus-visible{outline:2px solid var(--focus,#0b6b62);outline-offset:-2px;border-radius:var(--r-sm,4px)}.ds-icon-btn{display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid transparent;border-radius:var(--r-md,6px);background:transparent;color:var(--text-2,#4a5351);cursor:pointer;transition:background-color 100ms cubic-bezier(.23,1,.32,1),transform 100ms cubic-bezier(.23,1,.32,1)}.ds-icon-btn:hover{background:var(--surface-2,#edf0ef)}.ds-icon-btn:active{transform:scale(.97)}.ds-icon-btn:active,.ds-icon-btn[aria-pressed=\"true\"]{background:var(--surface-3,#e3e7e6);color:var(--text,#1c2120)}.ds-icon-btn:focus-visible{outline:2px solid var(--focus,#0b6b62);outline-offset:2px}"
     },
     {
-      "name": "New Button",
-      "kind": "button",
-      "refersTo": "new-button",
-      "description": "The app-wide primary action at the head of the side navigation; a floating square on phones.",
-      "html": "<button class=\"ds-new\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14 M5 12h14\"/></svg>New</button>",
-      "css": ".ds-new{display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 20px 0 16px;border:1px solid transparent;border-radius:16px;background:var(--accent,#0b6b62);color:var(--on-accent,#fff);box-shadow:var(--shadow-1,0 1px 2px rgb(0 0 0 / .08),0 1px 3px rgb(0 0 0 / .06));font:500 .875rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;cursor:pointer;transition:background-color 100ms cubic-bezier(.23,1,.32,1),scale 100ms cubic-bezier(.23,1,.32,1)}.ds-new:hover{background:var(--accent-hover,#095a52)}.ds-new:active{background:var(--accent-press,#074a44);scale:.97}.ds-new:focus-visible{outline:2px solid var(--focus,#0b6b62);outline-offset:2px}"
-    },
-    {
-      "name": "Search Pill",
+      "name": "Search Field",
       "kind": "input",
-      "refersTo": "search-pill",
-      "description": "Centred search with the Names / Photos switch; focused, it turns to surface and takes the ring.",
-      "html": "<label class=\"ds-search\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4\"/></svg><input type=\"search\" placeholder=\"Search file names\"><span class=\"ds-modes\" role=\"radiogroup\" aria-label=\"Search mode\"><button class=\"ds-seg\" role=\"radio\" aria-checked=\"true\">Names</button><button class=\"ds-seg\" role=\"radio\" aria-checked=\"false\">Photos</button></span></label>",
-      "css": ".ds-search{display:flex;align-items:center;width:min(560px,100%);height:48px;padding:0 4px 0 16px;border:1px solid transparent;border-radius:9999px;background:var(--surface-2,#edf0ef);color:var(--text-2,#4a5351);cursor:text;transition:background-color 100ms cubic-bezier(.23,1,.32,1),box-shadow 100ms cubic-bezier(.23,1,.32,1)}.ds-search:has(input:focus){background:var(--surface,#fff);box-shadow:var(--shadow-1,0 1px 2px rgb(0 0 0 / .08),0 1px 3px rgb(0 0 0 / .06));outline:2px solid var(--focus,#0b6b62)}.ds-search input{flex:1;min-width:0;height:100%;padding:0 12px;border:0;background:none;color:var(--text,#1c2120);font:400 1rem/1.5rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;outline:none;appearance:none;caret-color:var(--accent,#0b6b62)}.ds-search input::placeholder{color:var(--text-3,#616b68)}.ds-modes{display:flex;align-items:center;height:40px;padding:0 4px;border-radius:9999px;background:var(--surface-3,#e3e7e6)}.ds-seg{height:32px;padding:0 12px;border:1px solid transparent;border-radius:9999px;background:none;color:var(--text-2,#4a5351);font:500 .8125rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;cursor:pointer}.ds-seg[aria-checked=\"true\"]{background:var(--surface,#fff);box-shadow:var(--shadow-1,0 1px 2px rgb(0 0 0 / .08),0 1px 3px rgb(0 0 0 / .06));color:var(--text,#1c2120)}.ds-seg:focus-visible{outline:2px solid var(--focus,#0b6b62);outline-offset:2px}"
+      "refersTo": "search-field",
+      "description": "A 32px rectangle in the toolbar with the Names / Photos switch inside its right end; focused, it turns to surface and takes the ring on its own box.",
+      "html": "<label class=\"ds-search\"><span class=\"ds-glass\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4\"/></svg></span><input type=\"search\" placeholder=\"Search\"><kbd class=\"ds-key\">/</kbd><span class=\"ds-modes\" role=\"radiogroup\" aria-label=\"Search mode\"><button class=\"ds-mode\" role=\"radio\" aria-checked=\"true\">Names</button><button class=\"ds-mode\" role=\"radio\" aria-checked=\"false\">Photos</button></span></label>",
+      "css": ".ds-search{display:flex;align-items:center;width:320px;height:32px;padding:0 4px 0 8px;border:1px solid var(--border,#dadfdd);border-radius:var(--r-md,6px);background:var(--surface-2,#edf0ef);cursor:text;transition:background-color 100ms cubic-bezier(.23,1,.32,1)}.ds-search:has(input:focus){border-color:var(--focus,#0b6b62);background:var(--surface,#fff);outline:2px solid var(--focus,#0b6b62);outline-offset:-2px}.ds-glass{display:inline-flex;color:var(--text-3,#616b68)}.ds-search input{flex:1;min-width:0;height:30px;padding:0 8px;border:0;background:none;color:var(--text,#1c2120);font:400 .8125rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;outline:none;appearance:none;caret-color:var(--accent,#0b6b62)}.ds-search input::placeholder{color:var(--text-3,#616b68)}.ds-key{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-right:4px;border:1px solid var(--border,#dadfdd);border-radius:var(--r-sm,4px);background:var(--surface,#fff);color:var(--text-3,#616b68);font:400 .75rem/1rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}.ds-modes{display:flex;align-items:center;gap:4px;height:24px;margin-left:4px;padding-left:4px;border-left:1px solid var(--border,#dadfdd)}.ds-mode{height:24px;padding:0 8px;border:1px solid transparent;border-radius:var(--r-sm,4px);background:none;color:var(--text-3,#616b68);font:500 .75rem/1rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;cursor:pointer}.ds-mode:hover{color:var(--text,#1c2120)}.ds-mode[aria-checked=\"true\"]{background:var(--surface-3,#e3e7e6);color:var(--text,#1c2120)}.ds-mode:focus-visible{outline:2px solid var(--focus,#0b6b62);outline-offset:2px}"
     },
     {
       "name": "Field",
@@ -892,39 +893,39 @@
       "refersTo": "field",
       "description": "Outlined text field; the focus ring is drawn inset so the text does not move.",
       "html": "<input class=\"ds-field\" type=\"text\" value=\"Contracts 2026\" aria-label=\"Folder name\">",
-      "css": ".ds-field{display:block;width:320px;height:48px;padding:0 16px;border:1px solid var(--border-strong,#7c8683);border-radius:8px;background:var(--surface,#fff);color:var(--text,#1c2120);font:400 .875rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;caret-color:var(--accent,#0b6b62)}.ds-field:focus-visible{outline:2px solid var(--focus,#0b6b62);outline-offset:-2px;border-color:var(--focus,#0b6b62)}.ds-field[aria-invalid=\"true\"]{outline:2px solid var(--danger,#b3261e);outline-offset:-2px;border-color:var(--danger,#b3261e)}"
+      "css": ".ds-field{display:block;width:320px;height:40px;padding:0 12px;border:1px solid var(--border-strong,#7c8683);border-radius:var(--r-md,6px);background:var(--surface,#fff);color:var(--text,#1c2120);font:400 .875rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;caret-color:var(--accent,#0b6b62)}.ds-field:focus-visible{outline:2px solid var(--focus,#0b6b62);outline-offset:-2px;border-color:var(--focus,#0b6b62)}.ds-field[aria-invalid=\"true\"]{outline:2px solid var(--danger,#b3261e);outline-offset:-2px;border-color:var(--danger,#b3261e)}"
     },
     {
-      "name": "Filter Chips",
+      "name": "Filter Tabs",
       "kind": "chip",
-      "refersTo": "chip",
-      "description": "Type filters above the listing; selected chips lose the outline and fill with the teal container.",
-      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">PDF <span>12</span></button><button class=\"ds-chip\" aria-pressed=\"false\">Docs <span>3</span></button><button class=\"ds-chip\" aria-pressed=\"false\">Sheets <span>7</span></button></div>",
-      "css": ".ds-chips{display:flex;gap:8px}.ds-chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid var(--border-strong,#7c8683);border-radius:8px;background:transparent;color:var(--text-2,#4a5351);font:500 .875rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;white-space:nowrap;cursor:pointer;transition:background-color 100ms cubic-bezier(.23,1,.32,1)}.ds-chip span{color:var(--text-3,#616b68);font-weight:400}.ds-chip:hover{background:var(--surface-2,#edf0ef)}.ds-chip[aria-pressed=\"true\"]{border-color:transparent;background:var(--accent-container,#d3ece8);color:var(--on-accent-container,#06403a)}.ds-chip[aria-pressed=\"true\"] span{color:inherit}.ds-chip[aria-pressed=\"true\"]:hover{background:var(--accent-container-hover,#c2e3de)}.ds-chip:focus-visible{outline:2px solid var(--focus,#0b6b62);outline-offset:2px}"
+      "refersTo": "filter-tab",
+      "description": "Type filters as plain text tabs under the toolbar; the active one is darker with a 2px teal underline. Not chips.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab\" aria-pressed=\"true\">All <span>22</span></button><button class=\"ds-tab\" aria-pressed=\"false\">Documents <span>12</span></button><button class=\"ds-tab\" aria-pressed=\"false\">Spreadsheets <span>7</span></button><button class=\"ds-tab\" aria-pressed=\"false\">Images <span>3</span></button></div>",
+      "css": ".ds-tabs{display:flex;align-items:center;gap:20px;height:36px;padding:0 20px;border-bottom:1px solid var(--border,#dadfdd);background:var(--surface,#fff)}.ds-tab{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0;border:0;border-block:2px solid transparent;background:none;color:var(--text-2,#4a5351);font:500 .8125rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;white-space:nowrap;cursor:pointer;transition:color 100ms cubic-bezier(.23,1,.32,1)}.ds-tab span{color:var(--text-3,#616b68);font-size:.75rem;font-weight:400}.ds-tab:hover{color:var(--text,#1c2120);border-bottom-color:var(--border-strong,#7c8683)}.ds-tab[aria-pressed=\"true\"]{border-bottom-color:var(--accent,#0b6b62);color:var(--text,#1c2120)}.ds-tab:focus-visible{outline:2px solid var(--focus,#0b6b62);outline-offset:2px;border-radius:var(--r-sm,4px)}"
     },
     {
       "name": "Side Navigation",
       "kind": "nav",
       "refersTo": "nav-item",
-      "description": "Pill items on the bare canvas; the current place fills with the teal container.",
-      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item\" href=\"#\" aria-current=\"page\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 11l8-7 8 7 M6 9.5V20h12V9.5\"/></svg>Library</a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3.5 2\"/></svg>Recent</a><div class=\"ds-nav-label\">Folders</div><a class=\"ds-nav-item\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg>Contracts</a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg>Finance</a></nav>",
-      "css": ".ds-nav{display:flex;flex-direction:column;width:256px;padding:8px 12px 12px;background:var(--bg,#f4f6f5);font:500 .875rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}.ds-nav-item{display:flex;align-items:center;gap:12px;height:36px;padding:0 16px 0 12px;border-radius:9999px;color:var(--text-2,#4a5351);text-decoration:none;outline-offset:-2px;transition:background-color 100ms cubic-bezier(.23,1,.32,1)}.ds-nav-item:hover{background:var(--surface-3,#e3e7e6)}.ds-nav-item[aria-current=\"page\"]{background:var(--accent-container,#d3ece8);color:var(--on-accent-container,#06403a)}.ds-nav-item[aria-current=\"page\"]:hover{background:var(--accent-container-hover,#c2e3de)}.ds-nav-item:focus-visible{outline:2px solid var(--focus,#0b6b62)}.ds-nav-label{padding:16px 16px 4px;color:var(--text-3,#616b68);font-size:.75rem;line-height:1rem}"
+      "description": "A full-height tinted column behind a hairline: 32px rows, the current one on a neutral fill with a 2px teal bar; status and the account row at the foot.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item\" href=\"#\" aria-current=\"page\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 11l8-7 8 7 M6 9.5V20h12V9.5\"/></svg>Library</a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3.5 2\"/></svg>Recent</a><div class=\"ds-nav-label\">Folders</div><a class=\"ds-nav-item\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg>Contracts</a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg>Finance</a><div class=\"ds-nav-foot\"><p class=\"ds-status\">1,204 files · 86 folders</p><div class=\"ds-meter\"><span></span></div><button class=\"ds-account\"><span class=\"ds-avatar\">A</span><span class=\"ds-who\"><b>admin</b><small>4.2 GB · 1.2 TB free</small></span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button></div></nav>",
+      "css": ".ds-nav{display:flex;flex-direction:column;width:256px;padding:8px 8px 0;border-right:1px solid var(--border,#dadfdd);background:var(--bg,#f4f6f5);font:500 .8125rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}.ds-nav-item{position:relative;display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:var(--r-sm,4px);color:var(--text-2,#4a5351);text-decoration:none;outline-offset:-2px;transition:background-color 100ms cubic-bezier(.23,1,.32,1)}.ds-nav-item:hover{background:var(--surface-2,#edf0ef)}.ds-nav-item[aria-current=\"page\"]{background:var(--surface-3,#e3e7e6);color:var(--text,#1c2120)}.ds-nav-item[aria-current=\"page\"]::before{content:\"\";position:absolute;top:8px;bottom:8px;left:0;width:2px;border-radius:var(--r-sm,4px);background:var(--accent,#0b6b62)}.ds-nav-item:focus-visible,.ds-account:focus-visible{outline:2px solid var(--focus,#0b6b62)}.ds-nav-label{padding:16px 12px 4px;color:var(--text-3,#616b68);font-size:.75rem;line-height:1rem}.ds-nav-foot{margin:16px -8px 0;padding:8px 8px;border-top:1px solid var(--border,#dadfdd)}.ds-status{margin:0;padding:0 12px;color:var(--text-3,#616b68);font:400 .75rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;font-variant-numeric:tabular-nums}.ds-meter{height:2px;margin:8px 12px;overflow:hidden;border-radius:var(--r-sm,4px);background:var(--surface-3,#e3e7e6)}.ds-meter span{display:block;width:34%;height:100%;background:var(--accent,#0b6b62)}.ds-account{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:4px 8px;border:1px solid transparent;border-radius:var(--r-sm,4px);background:none;color:var(--text,#1c2120);text-align:left;cursor:pointer;outline-offset:-2px;transition:background-color 100ms cubic-bezier(.23,1,.32,1)}.ds-account:hover{background:var(--surface-2,#edf0ef)}.ds-account:active{background:var(--surface-3,#e3e7e6)}.ds-account svg{color:var(--text-3,#616b68)}.ds-avatar{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:var(--r-sm,4px);background:var(--surface-3,#e3e7e6);font:600 .8125rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}.ds-who{display:grid;flex:1;min-width:0}.ds-who b{font:500 .8125rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}.ds-who small{color:var(--text-3,#616b68);font:400 .75rem/1rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;font-variant-numeric:tabular-nums}"
     },
     {
       "name": "File Rows",
       "kind": "custom",
       "refersTo": "file-row",
-      "description": "List view: type-coloured icon, name at 500, quiet cells; hover and selection round the row.",
-      "html": "<div class=\"ds-list\" role=\"listbox\" aria-label=\"Files\"><div class=\"ds-row\" role=\"option\" tabindex=\"0\"><span class=\"ds-name\"><i style=\"color:var(--t-pdf,#c0362c)\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6v5H9z\"/></svg></i><b>Lease renewal.pdf</b></span><span>24 Nov 2026</span><span class=\"ds-r\">2.3 MB</span></div><div class=\"ds-row ds-selected\" role=\"option\" aria-selected=\"true\" tabindex=\"0\"><span class=\"ds-name\"><i><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5h16v14H4z M4 10h16 M4 14.5h16 M10 5v14\"/></svg></i><b>Budget 2026.xlsx</b></span><span>10 Oct 2026</span><span class=\"ds-r\">305 KB</span></div><div class=\"ds-row\" role=\"option\" tabindex=\"0\"><span class=\"ds-name\"><i style=\"color:var(--t-doc,#3b5ba9)\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6 M9 16h6\"/></svg></i><b>Meeting notes.docx</b></span><span>2 Sep 2026</span><span class=\"ds-r\">48 KB</span></div></div>",
-      "css": ".ds-list{width:560px;background:var(--surface,#fff);font:400 .8125rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;color:var(--text-2,#4a5351)}.ds-row{display:grid;grid-template-columns:minmax(0,1fr) 140px 88px;align-items:center;height:48px;border-bottom:1px solid var(--border,#dadfdd);cursor:default;outline-offset:-2px}.ds-name{display:flex;align-items:center;gap:16px;min-width:0;padding:0 16px;color:var(--text,#1c2120);font-size:.875rem}.ds-name i{display:inline-flex}.ds-name b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-r{padding-right:16px;text-align:right;font-variant-numeric:tabular-nums}.ds-row:hover{border-radius:8px;background:var(--surface-2,#edf0ef);transition:background-color 100ms cubic-bezier(.23,1,.32,1)}.ds-row.ds-selected{border-bottom-color:transparent;border-radius:8px;background:var(--accent-container,#d3ece8);color:var(--on-accent-container,#06403a)}.ds-selected .ds-name{color:inherit}.ds-selected i{color:var(--accent,#0b6b62)}.ds-row.ds-selected:hover{background:var(--accent-container-hover,#c2e3de)}.ds-row:focus-visible{outline:2px solid var(--focus,#0b6b62);border-radius:8px}"
+      "description": "List view: dense 36px full-width rows with hairline separators and square corners; selected rows fill with the teal container and join into one block.",
+      "html": "<div class=\"ds-list\" role=\"listbox\" aria-label=\"Files\"><div class=\"ds-head\"><span class=\"ds-hname\">Name</span><span>Modified</span><span class=\"ds-r\">Size</span></div><div class=\"ds-row\" role=\"option\" tabindex=\"0\"><span class=\"ds-name\"><i style=\"color:var(--t-pdf,#c0362c)\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6v5H9z\"/></svg></i><span>Lease renewal.pdf</span></span><span>24 Nov 2026</span><span class=\"ds-r\">2.3 MB</span></div><div class=\"ds-row ds-selected\" role=\"option\" aria-selected=\"true\" tabindex=\"0\"><span class=\"ds-name\"><i><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5h16v14H4z M4 10h16 M4 14.5h16 M10 5v14\"/></svg></i><span>Budget 2026.xlsx</span></span><span>10 Oct 2026</span><span class=\"ds-r\">305 KB</span></div><div class=\"ds-row\" role=\"option\" tabindex=\"0\"><span class=\"ds-name\"><i style=\"color:var(--t-doc,#3b5ba9)\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6 M9 16h6\"/></svg></i><span>Meeting notes.docx</span></span><span>2 Sep 2026</span><span class=\"ds-r\">48 KB</span></div></div>",
+      "css": ".ds-list{width:560px;background:var(--surface,#fff);font:400 .8125rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;color:var(--text-2,#4a5351)}.ds-head,.ds-row{display:grid;grid-template-columns:minmax(0,1fr) 152px 96px;align-items:center;border-bottom:1px solid var(--border,#dadfdd)}.ds-head{height:32px;color:var(--text-3,#616b68);font-size:.75rem;line-height:1rem;font-weight:500}.ds-hname{padding-left:20px}.ds-row{height:36px;cursor:default;outline-offset:-2px}.ds-name{display:flex;align-items:center;gap:12px;min-width:0;padding:0 16px 0 20px;color:var(--text,#1c2120);font-size:.875rem}.ds-name i{display:inline-flex}.ds-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-r{padding-right:16px;text-align:right;font-variant-numeric:tabular-nums}.ds-row:hover{background:var(--surface-2,#edf0ef);transition:background-color 100ms cubic-bezier(.23,1,.32,1)}.ds-row.ds-selected{border-bottom-color:transparent;background:var(--accent-container,#d3ece8);color:var(--on-accent-container,#06403a)}.ds-selected .ds-name{color:inherit}.ds-selected i{color:var(--accent,#0b6b62)}.ds-row.ds-selected:hover{background:var(--accent-container-hover,#c2e3de)}.ds-row:focus-visible{outline:2px solid var(--focus,#0b6b62)}"
     },
     {
-      "name": "File Card and Folder Chip",
+      "name": "Grid Tiles",
       "kind": "card",
-      "refersTo": "file-card",
-      "description": "Grid view: flat tonal cards with an inset thumbnail well; folders are 48px chips.",
-      "html": "<div class=\"ds-grid\"><div class=\"ds-folder\" tabindex=\"0\"><i style=\"color:var(--t-folder,#56605d)\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg></i><b>Contracts</b></div><div class=\"ds-card\" tabindex=\"0\"><div class=\"ds-well\"></div><div class=\"ds-foot\"><i style=\"color:var(--t-image,#9c3d7a)\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5h16v14H4z M4 16l5-5 4 4 2-2 5 5 M15.5 9.5h.01\"/></svg></i><b>Scan 0412.jpg</b><span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4.5a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1z M12 11.5a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1z M12 18.5a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1z\"/></svg></span></div></div></div>",
-      "css": ".ds-grid{display:grid;gap:12px;width:232px;font:500 .875rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;color:var(--text,#1c2120)}.ds-grid i{display:inline-flex;flex:none}.ds-grid b{flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-folder{display:flex;align-items:center;gap:12px;height:48px;padding:0 4px 0 16px;border-radius:12px;background:var(--surface-2,#edf0ef);cursor:default;outline-offset:-2px}.ds-card{display:flex;flex-direction:column;border-radius:12px;background:var(--surface-2,#edf0ef);cursor:default;outline-offset:-2px}.ds-well{margin:8px 8px 0;aspect-ratio:4/3;border-radius:8px;background:var(--surface,#fff)}.ds-foot{display:flex;align-items:center;gap:12px;height:48px;padding:0 4px 0 12px}.ds-foot span{display:inline-grid;place-items:center;width:32px;height:32px;color:var(--text-2,#4a5351);opacity:0}.ds-card:hover .ds-foot span,.ds-card:focus-within .ds-foot span{opacity:1}.ds-folder:hover,.ds-card:hover{background:var(--surface-3,#e3e7e6);transition:background-color 100ms cubic-bezier(.23,1,.32,1)}.ds-folder:focus-visible,.ds-card:focus-visible{outline:2px solid var(--focus,#0b6b62)}"
+      "refersTo": "file-tile",
+      "description": "Grid view: one tile shape for folders and files, a bordered thumbnail well with the name and a meta line beneath; selection is a 2px teal outline on the well and the teal container behind the label.",
+      "html": "<div class=\"ds-tiles\"><div class=\"ds-tile\" tabindex=\"0\"><div class=\"ds-well\"><i style=\"color:var(--t-folder,#56605d)\"><svg width=\"56\" height=\"56\" viewBox=\"0 0 24 24\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg></i></div><div class=\"ds-label\"><span class=\"ds-tname\">Contracts</span><span class=\"ds-tmeta\">14 items · 24 Nov 2026</span></div></div><div class=\"ds-tile ds-on\" tabindex=\"0\" aria-selected=\"true\"><div class=\"ds-well\"><i style=\"color:var(--t-image,#9c3d7a)\"><svg width=\"40\" height=\"40\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5h16v14H4z M4 16l5-5 4 4 2-2 5 5 M15.5 9.5h.01\"/></svg></i><span class=\"ds-check\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg></span></div><div class=\"ds-label\"><span class=\"ds-tname\">Scan 0412.jpg</span><span class=\"ds-tmeta\">2.3 MB · 10 Oct 2026</span></div></div><div class=\"ds-tile\" tabindex=\"0\"><div class=\"ds-well\"><i style=\"color:var(--t-pdf,#c0362c)\"><svg width=\"40\" height=\"40\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6v5H9z\"/></svg></i></div><div class=\"ds-label\"><span class=\"ds-tname\">Lease renewal.pdf</span><span class=\"ds-tmeta\">305 KB · 2 Sep 2026</span></div></div></div>",
+      "css": ".ds-tiles{display:grid;grid-template-columns:repeat(3,168px);gap:8px;background:var(--surface,#fff);font:400 .875rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;color:var(--text,#1c2120)}.ds-tile{display:flex;flex-direction:column;gap:4px;min-width:0;padding:4px;border-radius:var(--r-lg,8px);cursor:default}.ds-tile:focus-visible{outline:2px solid var(--focus,#0b6b62);outline-offset:-2px}.ds-well{position:relative;display:grid;place-items:center;aspect-ratio:4/3;border:1px solid var(--border,#dadfdd);border-radius:var(--r-md,6px);background:var(--surface,#fff);transition:border-color 100ms cubic-bezier(.23,1,.32,1)}.ds-well i{display:inline-flex}.ds-well::after{content:\"\";position:absolute;inset:-1px;border:2px solid transparent;border-radius:inherit;pointer-events:none}.ds-label{display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:44px;padding:4px 8px;border-radius:var(--r-md,6px);transition:background-color 100ms cubic-bezier(.23,1,.32,1)}.ds-tname,.ds-tmeta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-tmeta{color:var(--text-3,#616b68);font-size:.75rem;line-height:1rem;font-variant-numeric:tabular-nums}.ds-tile:hover:not(.ds-on) .ds-well{border-color:var(--border-strong,#7c8683)}.ds-tile:hover:not(.ds-on) .ds-label{background:var(--surface-2,#edf0ef)}.ds-tile:hover:not(.ds-on) .ds-tmeta{color:var(--text-2,#4a5351)}.ds-on .ds-well::after{border-color:var(--accent,#0b6b62)}.ds-on .ds-label{background:var(--accent-container,#d3ece8);color:var(--on-accent-container,#06403a)}.ds-on .ds-tmeta{color:var(--on-accent-container,#06403a)}.ds-on:hover .ds-label{background:var(--accent-container-hover,#c2e3de)}.ds-check{position:absolute;top:8px;left:8px;display:grid;place-items:center;width:20px;height:20px;border-radius:var(--r-sm,4px);background:var(--accent,#0b6b62);color:var(--on-accent,#fff)}"
     },
     {
       "name": "Toast",
@@ -932,25 +933,30 @@
       "refersTo": "toast",
       "description": "Inverse slab at the bottom left with one optional action.",
       "html": "<div class=\"ds-toast\" role=\"status\"><span>Moved 3 items to Finance</span><button class=\"ds-toast-action\">Undo</button><button class=\"ds-toast-close\" aria-label=\"Dismiss\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12 M18 6L6 18\"/></svg></button></div>",
-      "css": ".ds-toast{display:inline-flex;align-items:center;gap:4px;min-width:288px;min-height:48px;padding:0 8px 0 16px;border-radius:8px;background:var(--inverse,#2a302e);color:var(--on-inverse,#f1f4f3);box-shadow:var(--shadow-2,0 2px 6px rgb(0 0 0 / .1),0 8px 24px rgb(0 0 0 / .12));font:400 .875rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}.ds-toast span{flex:1;padding:12px 8px 12px 0}.ds-toast button{border:1px solid transparent;border-radius:9999px;background:none;cursor:pointer;transition:background-color 100ms cubic-bezier(.23,1,.32,1),transform 100ms cubic-bezier(.23,1,.32,1)}.ds-toast-action{height:36px;padding:0 12px;color:var(--inverse-accent,#8fe0d4);font:500 .875rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}.ds-toast-close{display:grid;place-items:center;width:32px;height:32px;padding:0;color:var(--on-inverse,#f1f4f3)}.ds-toast button:hover{background:color-mix(in srgb,var(--on-inverse,#f1f4f3) 12%,transparent)}.ds-toast button:active{background:color-mix(in srgb,var(--on-inverse,#f1f4f3) 20%,transparent);transform:scale(.97)}.ds-toast button:focus-visible{outline:2px solid var(--inverse-accent,#8fe0d4);outline-offset:2px}"
+      "css": ".ds-toast{display:inline-flex;align-items:center;gap:4px;min-width:288px;min-height:48px;padding:0 8px 0 16px;border-radius:var(--r-md,6px);background:var(--inverse,#2a302e);color:var(--on-inverse,#f1f4f3);box-shadow:var(--shadow-2,0 2px 6px rgb(0 0 0 / .1),0 8px 24px rgb(0 0 0 / .12));font:400 .875rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}.ds-toast span{flex:1;padding:12px 8px 12px 0}.ds-toast button{border:1px solid transparent;border-radius:var(--r-sm,4px);background:none;cursor:pointer;transition:background-color 100ms cubic-bezier(.23,1,.32,1),transform 100ms cubic-bezier(.23,1,.32,1)}.ds-toast-action{height:32px;padding:0 12px;color:var(--inverse-accent,#8fe0d4);font:500 .875rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}.ds-toast-close{display:grid;place-items:center;width:32px;height:32px;padding:0;color:var(--on-inverse,#f1f4f3)}.ds-toast button:hover{background:color-mix(in srgb,var(--on-inverse,#f1f4f3) 12%,transparent)}.ds-toast button:active{background:color-mix(in srgb,var(--on-inverse,#f1f4f3) 20%,transparent);transform:scale(.97)}.ds-toast button:focus-visible{outline:2px solid var(--inverse-accent,#8fe0d4);outline-offset:2px}"
     }
   ],
   "narrative": {
-    "northStar": "The Quiet Canvas",
-    "overview": "Kestrel is a calm file browser: a quiet grey-green canvas, one white content panel floating on it with 16px corners, one teal accent, and a fixed colour for each kind of file. The chrome (top bar and side navigation) sits directly on the canvas with no borders of its own; everything a person works on lives inside the panel. Nothing competes with file names.\n\nThe layout deliberately borrows the file-manager patterns people already know from cloud drives: a New button at the head of the side navigation, a folder list and Recent, a centred search pill with a Names / Photos switch, list and grid views, a details pane, context menus, a selection bar, an upload panel and toasts. It borrows the patterns only. Kestrel uses no third-party branding, fonts or brand colours: the typeface is self-hosted Inter, the accent is Kestrel's own teal, the mark is a teal rounded square with a white disc, and the icons are the project's own 24px stroke set.\n\nDensity is medium and even. Rows are 48px, controls are 40px, and every measure comes from one eight-step spacing scale. State is shown by tone, not by decoration: hover steps a surface one shade darker, selection fills with the pale teal container, and motion is short, single-curve and optional. Light and dark are the same system with the tokens redefined; the viewer is dark in both, and text and table previews stay on light paper in both.",
+    "northStar": "The Hairline Frame",
+    "overview": "Kestrel reads as a well-made desktop file manager, not a web suite: flat, precise and dense, with the tools sitting next to the content they act on. The window is one full-bleed frame divided by 1px hairlines. A tinted navigation column runs the full height on the left, the white content area is flush to every edge, and details dock as a third column on the right. Nothing floats on a canvas and nothing is boxed in a rounded panel.\n\nThere is no global top bar. The navigation column opens with the Kestrel mark and wordmark and closes with a status line and the account row. The content area has its own 52px toolbar: the path on the left, then the Upload split button, a rectangular search field, the list/grid toggle and the details toggle. Under it sit plain text filter tabs and then the listing, as a 36px-row list or one unified grid of same-shaped tiles. The identity is Kestrel's own: self-hosted Inter, one teal accent, a fixed colour per file type on icons, and the project's own 24px stroke icon set.\n\nDensity is high and even: 32px toolbar controls and navigation rows, 36px list rows and buttons, small corners (4 to 8px). State is shown by tone: hover steps a surface one shade darker, chrome that is \"on\" takes a neutral fill, and only selected files take the pale teal container. Motion is short, single-curve and optional. Light and dark are the same system with the tokens redefined; the viewer is dark in both, and text and table previews stay on light paper in both.",
     "keyCharacteristics": [
-      "One floating white panel on a quiet canvas; chrome has no borders of its own.",
-      "One teal accent for the primary action, focus, selection and progress.",
+      "A flat, full-bleed frame divided by 1px hairlines; no floating panel, no canvas gutter.",
+      "No top bar: brand and account live in the navigation column, tools live in the content toolbar.",
+      "One teal accent for the primary action, focus, file selection and progress; chrome state is neutral.",
       "Fixed file-type colours on icons only, never on text.",
-      "Pill-shaped controls, soft rounded containers, 1px hairlines inside the panel.",
-      "One typeface (Inter) in three weights: 400, 500 and 600 for the wordmark.",
-      "Shadows only on layers that float above the panel.",
-      "Familiar drive patterns, none of anyone else's brand."
+      "Small rectangular shapes (4, 6 and 8px corners); nothing pressable is a pill.",
+      "One typeface (Inter) in three weights: 400, 500 and 600.",
+      "Shadows only on layers that float above the frame."
     ],
     "rules": [
       {
         "name": "The One Accent Rule",
-        "body": "Teal is the only accent. The solid teal marks the primary action, focus and progress; the pale container marks what is selected or current. Neither is used to decorate, and no second accent hue is introduced.",
+        "body": "Teal is the only accent. The solid teal marks the primary action, focus, progress and the thin \"you are here\" marks (the navigation bar, the tab underline); the pale container marks selected files and drop targets. Neither is used to decorate, and no second accent hue is introduced.",
+        "section": "colors"
+      },
+      {
+        "name": "The Neutral Chrome Rule",
+        "body": "Chrome that is on, current or pressed takes `surface-3` and `text`, as in a desktop toolbar. The teal container is kept for the files a person has selected, so selection never competes with the frame.",
         "section": "colors"
       },
       {
@@ -965,22 +971,22 @@
       },
       {
         "name": "The Own Brand Rule",
-        "body": "The layout may follow familiar drive conventions; the identity may not. No third-party logos, product names, typefaces or brand colours.",
+        "body": "The layout may follow familiar file-manager conventions; the identity may not be anyone else's. No third-party logos, product names, typefaces or brand colours.",
         "section": "colors"
       },
       {
-        "name": "The Two Weights Rule",
-        "body": "400 for reading, 500 for names, controls and headings. 600 belongs to the wordmark alone. Nothing bolder exists.",
+        "name": "The Three Weights Rule",
+        "body": "400 for reading, 500 for controls and labels, 600 for the one line that says where you are or what this is: the wordmark, the current folder, the details and results titles, empty-state headings and the avatar initial. Nothing bolder exists.",
         "section": "typography"
       },
       {
         "name": "The Sentence Case Rule",
-        "body": "No uppercase and no letter-spacing anywhere. Small labels name a field, a column or a navigation group in sentence case.",
+        "body": "No uppercase anywhere, and no letter-spacing except the wordmark's slight tightening (-0.01em). Small labels name a field, a column or a navigation group in sentence case.",
         "section": "typography"
       },
       {
         "name": "The Tabular Where It Counts Rule",
-        "body": "Tabular figures are opt-in through the `tabular` helper: the Size and Modified columns, counters and progress. Running text keeps proportional figures.",
+        "body": "Tabular figures are opt-in through the `tabular` helper: the Size and Modified columns, tile metadata, the storage caption, counters and progress. Running text keeps proportional figures.",
         "section": "typography"
       },
       {
@@ -989,43 +995,62 @@
         "section": "typography"
       },
       {
-        "name": "The One Panel Rule",
-        "body": "Content lives in a single `surface` panel on the canvas. The top bar and navigation are never boxed, bordered or given their own surface.",
+        "name": "The Flush Frame Rule",
+        "body": "The window is divided, not layered. Columns and bars meet edge to edge and are separated by one 1px `border` hairline. No region is inset, rounded, given a gutter or lifted off a backdrop.",
+        "section": "layout"
+      },
+      {
+        "name": "The Tools With The Content Rule",
+        "body": "There is no global top bar. Anything that acts on the current folder (path, upload, search, view, details) lives in the content toolbar; brand, places, status and account live in the navigation column.",
+        "section": "layout"
+      },
+      {
+        "name": "The Shared Top Row Rule",
+        "body": "The brand row, the content toolbar and the details header are all `--toolbar-h` (52px) tall, so one line runs across the window under them.",
         "section": "layout"
       },
       {
         "name": "The Eight Steps Rule",
-        "body": "Every gap and padding is one of the eight spacing tokens. Control heights are a small fixed set: 32, 36, 40, 48 and 56px, with 44px as the touch minimum.",
+        "body": "Every gap and padding is one of the eight spacing tokens. Control heights are a small fixed set: 24, 28, 32, 36 and 40px, with 44px as the touch minimum and 56px for the floating button and sheet rows.",
         "section": "layout"
       },
       {
         "name": "The Float To Cast Rule",
-        "body": "A shadow means the surface is above the panel and will go away or can be dismissed. Rows, cards, chips and the panel itself are flat.",
+        "body": "A shadow means the surface is above the frame and will go away or can be dismissed. Nothing that stays in place is lifted, including the primary button.",
         "section": "elevation"
       },
       {
         "name": "The Tone For State Rule",
-        "body": "Hover is one tonal step (`surface` to `surface-2`, `surface-2` to `surface-3`); selection is the teal container. State never adds a shadow or a border.",
+        "body": "Hover is one tonal step (`surface` or `bg` to `surface-2`, `surface-2` to `surface-3`). On is `surface-3`. Selected is the teal container. State never adds a shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Hairline For Structure Rule",
+        "body": "Borders are structural: they divide the frame, separate rows and outline wells and fields. The one stateful line is 2px of teal: the focus ring, the selection outline on a tile, the current-row bar, the active-tab underline, a drag target.",
         "section": "elevation"
       }
     ],
     "dos": [
       "Do take every colour, radius, space, shadow, duration and easing from the tokens in `web/src/app.css`.",
-      "Do keep one filled teal button per dialog or action group; use tonal or text buttons for the rest.",
-      "Do show selection with the teal container and hover with one tonal step.",
+      "Do divide the frame with 1px `border` hairlines and keep every column and bar flush to its neighbours.",
+      "Do put anything that acts on the current folder in the content toolbar, and keep the brand row, toolbar and details header at 52px.",
+      "Do keep one filled teal control in the frame (Upload) and one filled teal button per dialog or action group.",
+      "Do show hover with one tonal step, \"on\" chrome with `surface-3`, and selected files with the teal container.",
       "Do colour file-type icons with the `--t-*` tokens and leave the file name in `text`.",
-      "Do make pressable controls full pills or circles, and size containers at 16, 12 or 8px corners by their scale.",
+      "Do use 6px corners for controls and wells, 4px for rows and small parts, 8px for dialogs and the floating button.",
       "Do give floating surfaces `border: var(--float-border)` with their shadow so they hold up in the dark scheme.",
       "Do gate hover styles behind `(hover: hover) and (pointer: fine)` and grow targets to 44px under `(pointer: coarse)`.",
-      "Do keep the 2px focus outline visible on everything focusable.",
-      "Do follow familiar file-manager conventions for where things live, so nobody has to learn the layout."
+      "Do keep the 2px focus outline visible on everything focusable."
     ],
     "donts": [
-      "Don't use any third-party logo, product name, typeface or brand colour, or a multi-colour mark; the borrowed part is the layout, not the identity.",
+      "Don't use any third-party logo, product name, typeface or brand colour, or a multi-colour mark. Familiar file-manager conventions are fine; someone else's identity is not.",
+      "Don't drift back to Drive or Material signatures: no grey canvas with a floating rounded content panel or floating details card; no pill or lifted \"New\" button at the head of the navigation and no circular floating button; no full-width top bar with a centred search pill and a round avatar; no pill navigation rows with an accent-tinted current item; no pill filter chips; no split of the grid into grey folder chips and grey file cards; no segmented toggle with a check mark in the chosen half.",
+      "Don't make any button, field, tab, row or menu a pill; `--r-full` is for spinners, progress and the viewer's round controls.",
+      "Don't give tiles, rows or columns a fill, a shadow or a card around them at rest.",
+      "Don't use the teal container for chrome that is merely current or pressed; that is `surface-3`.",
       "Don't introduce a second accent hue or use teal as decoration.",
       "Don't put file-type colours on text, fills, borders or status.",
-      "Don't put shadows or borders on rows, cards, chips or the main panel.",
-      "Don't set type in uppercase, add letter-spacing, or use a weight above 500 outside the wordmark.",
+      "Don't set type in uppercase, add letter-spacing, or use a weight above 600.",
       "Don't write raw hex, raw durations or a second easing curve in a component.",
       "Don't animate anything longer than 250ms, or animate an action triggered from the keyboard.",
       "Don't add spacing values outside the eight-step scale."

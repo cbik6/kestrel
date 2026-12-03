@@ -22,7 +22,7 @@ import { uploads, type DroppedItem } from './uploads.svelte.ts';
  *   fileDrag  { active, overDir }        an OS file drag is over the window.
  *   itemDrag  { paths }                  the items being dragged (40% opacity).
  *
- * Targets nest: the innermost valid one takes the drop, so a folder chip
+ * Targets nest: the innermost valid one takes the drop, so a folder tile
  * inside the main panel wins over the panel.
  */
 

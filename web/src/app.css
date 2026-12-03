@@ -107,11 +107,9 @@
 	--float-border: 0 solid transparent;
 
 	/* Layout */
-	--topbar-h: 64px;
 	--toolbar-h: 52px;
 	--nav-w: 256px;
 	--details-w: 360px;
-	--gutter: 16px;
 
 	/* Stacking below the top layer. No other z-index values. */
 	--z-fab: 20;

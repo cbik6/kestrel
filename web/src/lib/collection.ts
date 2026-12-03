@@ -150,7 +150,7 @@ function watchLongPress(e: PointerEvent, node: HTMLElement, entry: Entry) {
 }
 
 /**
- * `use:item={entry}` on a chip, card or row: the whole element is the hit
+ * `use:item={entry}` on a tile or row: the whole element is the hit
  * target. Click selects (with Ctrl/Cmd and Shift), double click opens, right
  * click opens the menu, and on touch a tap opens and a long press selects.
  */
@@ -215,7 +215,7 @@ export interface KeyOptions {
 	/** The listbox or grid element. */
 	root: HTMLElement;
 	view: 'grid' | 'list';
-	/** Folders come first in visible order; the grid lays them out in their own section. */
+	/** Items laid out in a separate leading section; 0 when the grid is one run (the current grid). */
 	folderCount: number;
 }
 
@@ -228,7 +228,7 @@ function columnsOf(root: HTMLElement, name: string): number {
 
 /**
  * One visual row up or down in the grid. Inside a section the column is kept;
- * crossing between Folders and Files keeps the column index, clamped to the
+ * crossing from a leading section into the rest keeps the column index, clamped to the
  * last item of the row.
  */
 function verticalStep(i: number, dir: 1 | -1, folders: number, total: number, cf: number, cF: number): number {
