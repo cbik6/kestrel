@@ -90,7 +90,7 @@
 			{/if}
 		</span>
 		<h2 class="title truncate" title={title}>{title}</h2>
-		<button class="icon-btn" type="button" aria-label="Close details" use:tooltip={'Close details'} onclick={onClose}>
+		<button class="icon-btn icon-btn-sm" type="button" aria-label="Close details" use:tooltip={'Close details'} onclick={onClose}>
 			<Icon name="x" />
 		</button>
 	</header>
@@ -112,7 +112,7 @@
 						/>
 					{/key}
 				{:else}
-					<TypeIcon entry={one} size={64} />
+					<TypeIcon entry={one} size={56} />
 				{/if}
 			</div>
 
@@ -182,6 +182,8 @@
 </div>
 
 <style>
+	/* The content of the details column. The frame draws the column itself
+	   (docked, hairline on its left) or the sheet; nothing here is a card. */
 	.pane {
 		display: flex;
 		flex-direction: column;
@@ -190,13 +192,15 @@
 		min-height: 0;
 	}
 
+	/* Same height and hairline as the content toolbar beside it. */
 	.head {
 		display: flex;
 		flex: none;
 		align-items: center;
-		gap: var(--s-3);
-		height: 56px;
-		padding: 0 var(--s-2) 0 var(--s-5);
+		gap: var(--s-2);
+		height: var(--toolbar-h);
+		padding: 0 var(--s-2) 0 var(--s-4);
+		border-bottom: 1px solid var(--border);
 	}
 
 	.head-icon {
@@ -208,16 +212,16 @@
 	.title {
 		flex: 1;
 		color: var(--text);
-		font-size: var(--text-lg);
-		line-height: var(--leading-lg);
-		font-weight: 500;
+		font-size: var(--text-md);
+		line-height: var(--leading-md);
+		font-weight: 600;
 		text-wrap: nowrap;
 	}
 
 	.body {
 		flex: 1;
 		min-height: 0;
-		padding: 0 var(--s-5) max(var(--s-5), env(safe-area-inset-bottom));
+		padding: var(--s-4) var(--s-4) max(var(--s-4), env(safe-area-inset-bottom));
 		overflow-y: auto;
 		overscroll-behavior: contain;
 	}
@@ -226,10 +230,11 @@
 		display: grid;
 		place-items: center;
 		aspect-ratio: 4 / 3;
-		margin-bottom: var(--s-5);
+		margin-bottom: var(--s-4);
 		overflow: hidden;
-		border-radius: var(--r-lg);
-		background: var(--surface-2);
+		border: 1px solid var(--border);
+		border-radius: var(--r-md);
+		background: var(--bg);
 	}
 
 	.well img {
@@ -244,15 +249,23 @@
 		opacity: 1;
 	}
 
-	dl {
+	/* A property table: label on the left, value on the right, hairlines between. */
+	.row {
 		display: grid;
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
 		gap: var(--s-3);
+		padding: var(--s-2) 0;
+		border-bottom: 1px solid var(--border);
+		font-size: var(--text-sm);
+		line-height: var(--leading-sm);
+	}
+
+	.row:last-child {
+		border-bottom: 0;
 	}
 
 	dt {
 		color: var(--text-3);
-		font-size: var(--text-xs);
-		line-height: var(--leading-xs);
 	}
 
 	dd {
@@ -264,12 +277,12 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--s-2);
-		margin-top: var(--s-6);
+		margin-top: var(--s-4);
 	}
 
 	@media (forced-colors: active) {
 		.well {
-			border: 1px solid CanvasText;
+			border-color: CanvasText;
 		}
 	}
 </style>

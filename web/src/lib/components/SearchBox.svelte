@@ -9,7 +9,7 @@
 	import Icon from './Icon.svelte';
 	import { tooltip } from './Tooltip.svelte';
 
-	// The search field. The URL holds the search (`?path=&q=&mode=`) and
+	// The search field in the content toolbar. The URL holds the search (`?path=&q=&mode=`) and
 	// `listing` loads whatever the URL names, discarding stale responses; this
 	// component only decides when the URL changes.
 
@@ -152,6 +152,7 @@
 <div
 	bind:this={root}
 	class="search"
+	class:has-modes={hasModes}
 	class:show-row={focused || listing.isSearch}
 	role="search"
 	onfocusin={() => (focused = true)}
@@ -161,13 +162,13 @@
 >
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div
-		class="field"
+		class="box"
 		onclick={(e) => {
-			// The whole pill is the field: a click on its padding goes to the input.
+			// The whole box is the field: a click on its padding goes to the input.
 			if (e.target === e.currentTarget) input?.focus();
 		}}
 	>
-		<span class="glass"><Icon name="search" /></span>
+		<span class="glass"><Icon name="search" size={16} /></span>
 		<input
 			bind:this={input}
 			bind:value={text}
@@ -190,8 +191,10 @@
 				use:tooltip={'Clear search'}
 				onclick={clear}
 			>
-				<Icon name="x" />
+				<Icon name="x" size={16} />
 			</button>
+		{:else if !focused}
+			<kbd class="key" aria-hidden="true">/</kbd>
 		{/if}
 		{#if hasModes}
 			<!-- Pressing a segment must not take focus from the input (and close the phone keyboard). -->
@@ -226,89 +229,110 @@
 
 <style>
 	.search {
-		flex: 1;
-		min-width: 0;
-		max-width: 720px;
-		margin: 0 auto;
+		flex: 0 1 260px;
+		min-width: 160px;
 	}
 
-	.field {
+	/* Wider when the Names/Photos switch sits inside it. */
+	.search.has-modes {
+		flex-basis: 320px;
+		min-width: 220px;
+	}
+
+	.box {
 		display: flex;
 		align-items: center;
-		height: 48px;
-		padding: 0 var(--s-1) 0 var(--s-4);
-		border: 1px solid transparent;
-		border-radius: var(--r-full);
+		height: 32px;
+		padding: 0 var(--s-1) 0 var(--s-2);
+		border: 1px solid var(--border);
+		border-radius: var(--r-md);
 		background: var(--surface-2);
 		cursor: text;
-		transition:
-			background-color var(--dur-hover) var(--ease-out),
-			box-shadow var(--dur-hover) var(--ease-out);
+		transition: background-color var(--dur-hover) var(--ease-out);
 	}
 
-	/* The ring is drawn on the pill, not on the bare input. */
-	.field:has(input:focus) {
+	/* The ring is drawn on the box, not on the bare input. */
+	.box:has(input:focus) {
+		border-color: var(--focus);
 		background: var(--surface);
-		box-shadow: var(--shadow-1);
 		outline: 2px solid var(--focus);
-		outline-offset: 0;
+		outline-offset: -2px;
 	}
 
 	.glass {
 		display: inline-flex;
 		flex: none;
-		color: var(--text-2);
+		color: var(--text-3);
 		pointer-events: none;
 	}
 
 	input {
 		flex: 1;
 		min-width: 0;
-		height: 100%;
-		padding: 0 var(--s-3);
+		height: 30px;
+		padding: 0 var(--s-2);
 		border: 0;
 		background: none;
 		color: var(--text);
-		font-size: var(--text-lg);
-		line-height: var(--leading-lg);
+		font-size: var(--text-sm);
+		line-height: var(--leading-sm);
 		outline: none;
 		appearance: none;
 	}
 
 	.clear {
-		margin-right: var(--s-1);
+		width: 24px;
+		height: 24px;
 	}
 
+	/* The shortcut that focuses the field. */
+	.key {
+		display: inline-grid;
+		flex: none;
+		place-items: center;
+		min-width: 20px;
+		height: 20px;
+		margin-right: var(--s-1);
+		border: 1px solid var(--border);
+		border-radius: var(--r-sm);
+		background: var(--surface);
+		color: var(--text-3);
+		font-family: var(--font-ui);
+		font-size: var(--text-xs);
+		line-height: var(--leading-xs);
+		pointer-events: none;
+	}
+
+	/* Names / Photos: two small text buttons at the field's right end. */
 	.modes {
 		display: flex;
 		flex: none;
 		align-items: center;
-		height: 40px;
-		padding: 0 var(--s-1);
-		border-radius: var(--r-full);
-		background: var(--surface-3);
+		gap: var(--s-1);
+		height: 24px;
+		margin-left: var(--s-1);
+		padding-left: var(--s-1);
+		border-left: 1px solid var(--border);
 		cursor: default;
 		outline: none;
 	}
 
 	.segment {
 		position: relative;
-		flex: 1;
-		height: 32px;
-		padding: 0 var(--s-3);
+		height: 24px;
+		padding: 0 var(--s-2);
 		border: 1px solid transparent;
-		border-radius: var(--r-full);
-		color: var(--text-2);
-		font-size: var(--text-sm);
-		line-height: var(--leading-sm);
+		border-radius: var(--r-sm);
+		color: var(--text-3);
+		font-size: var(--text-xs);
+		line-height: var(--leading-xs);
 		font-weight: 500;
 		white-space: nowrap;
 		user-select: none;
 	}
 
 	.segment[aria-checked='true'] {
-		background: var(--surface);
-		box-shadow: var(--shadow-1);
+		background: var(--surface-3);
 		color: var(--text);
 	}
 
@@ -316,44 +340,95 @@
 		opacity: var(--disabled-opacity);
 	}
 
-	/* Phones: the switch leaves the pill for a row of its own under the top bar,
-	   while the field has focus or a search is showing. The top bar makes room. */
-	@media (max-width: 767px) {
-		.field {
-			height: 40px;
-			padding-left: var(--s-3);
+	@media (hover: hover) and (pointer: fine) {
+		.segment:hover:not([aria-checked='true'], [aria-disabled='true']) {
+			color: var(--text);
+		}
+	}
+
+	/* No keyboard to press `/` on. */
+	@media (pointer: coarse) {
+		.key {
+			display: none;
 		}
 
+		.box {
+			height: 40px;
+		}
+
+		input {
+			height: 38px;
+			font-size: var(--text-lg);
+			line-height: var(--leading-lg);
+		}
+
+		.clear {
+			width: 32px;
+			height: 32px;
+		}
+
+		.modes,
+		.segment {
+			height: 28px;
+		}
+	}
+
+	/* Phones: the field fills its toolbar row. The switch drops to a second line
+	   inside the box, and only while the field has focus or a search is showing. */
+	@media (max-width: 767px) {
+		.search,
+		.search.has-modes {
+			flex: 1;
+			min-width: 0;
+		}
+
+		.box {
+			height: auto;
+			min-height: 40px;
+		}
+
+		input {
+			height: 38px;
+		}
+
+		.key,
 		.modes {
 			display: none;
 		}
 
+		.show-row .box {
+			flex-wrap: wrap;
+		}
+
 		.show-row .modes {
-			position: absolute;
-			right: calc(var(--s-3) + env(safe-area-inset-right));
-			bottom: 0;
-			left: calc(var(--s-3) + env(safe-area-inset-left));
 			display: flex;
-			height: 40px;
-			margin-bottom: var(--s-1);
+			flex: 0 0 100%;
+			gap: var(--s-1);
+			height: 36px;
+			margin: 0;
+			padding: 0;
+			border-top: 1px solid var(--border);
+			border-left: 0;
 		}
 
 		.show-row .segment {
-			height: 32px;
+			flex: 1;
+			height: 28px;
+			font-size: var(--text-sm);
+			line-height: var(--leading-sm);
 		}
 
-		/* A 44px target inside the 44px row. */
+		/* A 44px target around the 28px segment. */
 		.show-row .segment::after {
 			content: '';
 			position: absolute;
-			inset: -6px 0;
+			inset: -8px 0;
 		}
 	}
 
 	@media (forced-colors: active) {
-		.field,
-		.modes {
-			border: 1px solid CanvasText;
+		.box {
+			border-color: CanvasText;
 		}
 
 		.segment[aria-checked='true'] {

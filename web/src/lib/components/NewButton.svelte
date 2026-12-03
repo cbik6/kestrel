@@ -1,27 +1,25 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
+	import { listing } from '#lib/state/listing.svelte.ts';
 	import { menu, type MenuItem } from '#lib/state/menu.svelte.ts';
 	import { newMenu } from '#lib/state/menus.ts';
 	import { ui } from '#lib/state/ui.svelte.ts';
 	import Icon from './Icon.svelte';
 	import Sheet from './Sheet.svelte';
+	import { tooltip } from './Tooltip.svelte';
 
-	// "New": the labelled button in the nav, or the floating button on narrow
-	// screens. Both offer `newMenu()`: as the shared menu, as a bottom sheet
-	// (the floating button on phones), or as rows under the button (`inline`).
+	// Adding to the current folder. In the content toolbar (>= 1024px) it is a
+	// split button: "Upload" picks files straight away, and the chevron beside it
+	// opens `newMenu()` (New folder, Upload files, Upload folder). On narrower
+	// screens it is the floating New button, which offers the same menu: as the
+	// shared menu, or as a bottom sheet on phones.
 
 	let {
-		variant = 'nav',
-		inline = false,
+		variant = 'toolbar',
 		lift = 0
 	}: {
-		variant?: 'nav' | 'fab';
-		/**
-		 * Inside the nav drawer. The drawer is modal, which makes the shared menu
-		 * (drawn outside it) inert, so the choices open in place instead.
-		 */
-		inline?: boolean;
+		variant?: 'toolbar' | 'fab';
 		/** Floating button only: px to rise so it clears the upload panel. */
 		lift?: number;
 	} = $props();
@@ -33,60 +31,61 @@
 
 	let el = $state<HTMLButtonElement>();
 	let sheetOpen = $state(false);
-	let expanded = $state(false);
 	let choices = $state.raw<Item[]>([]);
 
 	function open() {
 		if (!el) return;
 		const items = newMenu();
-		if (asSheet || inline) {
+		if (asSheet) {
 			choices = items.filter((i): i is Item => i.kind === 'item');
-			if (inline) expanded = !expanded && choices.length > 0;
-			else sheetOpen = choices.length > 0;
+			sheetOpen = choices.length > 0;
 			return;
 		}
-		menu.open(items, { anchor: el, align: variant === 'fab' ? 'end' : 'start' }, { label: 'New', width: 240 });
+		menu.open(items, { anchor: el, align: 'end' }, { label: 'New', width: 240 });
 	}
 
 	async function choose(item: Item) {
 		sheetOpen = false;
-		expanded = false;
-		if (inline) ui.navOpen = false;
-		// Let the sheet or drawer close and hand focus back first, so a dialog
-		// opened by `run` records a control on the page as its opener.
+		// Let the sheet close and hand focus back first, so a dialog opened by
+		// `run` records a control on the page as its opener.
 		await tick();
 		item.run();
 	}
 </script>
 
-<button
-	bind:this={el}
-	class={variant}
-	type="button"
-	aria-label={variant === 'fab' ? 'New' : undefined}
-	aria-haspopup={inline ? undefined : asSheet ? 'dialog' : 'menu'}
-	aria-expanded={inline ? expanded : asSheet ? sheetOpen : menu.anchor === el}
-	style:--lift={variant === 'fab' ? `${-lift}px` : undefined}
-	onclick={open}
->
-	<Icon name="plus" size={24} />
-	{#if variant === 'nav'}<span>New</span>{/if}
-</button>
+{#if variant === 'toolbar'}
+	<div class="split">
+		<button class="main" type="button" onclick={() => ui.pickFiles(listing.targetDir)}>
+			<Icon name="upload" size={16} />
+			<span>Upload</span>
+		</button>
+		<button
+			bind:this={el}
+			class="more"
+			type="button"
+			aria-label="New folder and more upload options"
+			aria-haspopup="menu"
+			aria-expanded={menu.anchor === el}
+			use:tooltip={'New folder, upload folder'}
+			onclick={open}
+		>
+			<Icon name="chevron-down" size={16} />
+		</button>
+	</div>
+{:else}
+	<button
+		bind:this={el}
+		class="fab"
+		type="button"
+		aria-label="New"
+		aria-haspopup={asSheet ? 'dialog' : 'menu'}
+		aria-expanded={asSheet ? sheetOpen : menu.anchor === el}
+		style:--lift="{-lift}px"
+		onclick={open}
+	>
+		<Icon name="plus" size={24} />
+	</button>
 
-{#if inline && expanded}
-	<ul class="inline">
-		{#each choices as item (item.id)}
-			<li>
-				<button class="choice" type="button" onclick={() => choose(item)}>
-					{#if item.icon}<Icon name={item.icon} />{/if}
-					<span>{item.label}</span>
-				</button>
-			</li>
-		{/each}
-	</ul>
-{/if}
-
-{#if variant === 'fab'}
 	<Sheet open={sheetOpen && asSheet} side="bottom" label="New" onClose={() => (sheetOpen = false)}>
 		<ul class="rows">
 			{#each choices as item (item.id)}
@@ -102,13 +101,21 @@
 {/if}
 
 <style>
-	.nav,
+	/* The toolbar's one filled control: two halves of a single rectangle. */
+	.split {
+		display: inline-flex;
+		flex: none;
+		height: 32px;
+	}
+
+	.main,
+	.more,
 	.fab {
 		display: inline-flex;
 		flex: none;
 		align-items: center;
+		justify-content: center;
 		border: 1px solid transparent;
-		border-radius: var(--r-xl);
 		background: var(--accent);
 		color: var(--on-accent);
 		font-weight: 500;
@@ -119,67 +126,65 @@
 			translate var(--dur-layout) var(--ease-out);
 	}
 
-	.nav {
-		align-self: flex-start;
-		gap: var(--s-3);
-		height: 56px;
-		margin: var(--s-2) 0 var(--s-4) var(--s-1);
-		padding: 0 var(--s-5) 0 var(--s-4);
-		box-shadow: var(--shadow-1);
+	.main {
+		gap: var(--s-2);
+		padding: 0 var(--s-3) 0 var(--s-2);
+		border-radius: var(--r-md) 0 0 var(--r-md);
+		font-size: var(--text-sm);
+		line-height: var(--leading-sm);
 	}
 
+	.more {
+		width: 28px;
+		border-left-color: color-mix(in srgb, var(--on-accent) 32%, transparent);
+		border-radius: 0 var(--r-md) var(--r-md) 0;
+	}
+
+	/* Raised, so the focus ring isn't hidden by the other half. */
+	.main:focus-visible,
+	.more:focus-visible {
+		position: relative;
+	}
+
+	/* Phones and tablets: a rounded square in the corner, not a circle. */
 	.fab {
 		position: fixed;
 		right: calc(var(--s-4) + env(safe-area-inset-right));
 		bottom: calc(var(--s-4) + env(safe-area-inset-bottom));
 		z-index: var(--z-fab);
-		justify-content: center;
 		width: 56px;
 		height: 56px;
-		box-shadow: var(--shadow-3);
+		border-radius: var(--r-lg);
+		box-shadow: var(--shadow-2);
 		translate: 0 var(--lift, 0px);
 	}
 
-	.nav:active,
+	.main:active,
+	.more:active,
+	.more[aria-expanded='true'],
 	.fab:active {
 		background: var(--accent-press);
+	}
+
+	.fab:active {
 		scale: var(--scale-press);
 	}
 
 	@media (hover: hover) and (pointer: fine) {
-		.nav:hover:not(:active),
+		.main:hover:not(:active),
+		.more:hover:not(:active, [aria-expanded='true']),
 		.fab:hover:not(:active) {
 			background: var(--accent-hover);
 		}
 	}
 
-	/* The drawer's choices: nav rows, right under the button. */
-	.inline {
-		flex: none;
-		margin: calc(-1 * var(--s-2)) 0 var(--s-2);
-	}
+	@media (pointer: coarse) {
+		.split {
+			height: 44px;
+		}
 
-	.choice {
-		display: flex;
-		align-items: center;
-		gap: var(--s-3);
-		width: 100%;
-		height: 44px;
-		padding: 0 var(--s-4) 0 var(--s-3);
-		border-radius: var(--r-full);
-		color: var(--text-2);
-		font-weight: 500;
-		text-align: left;
-		outline-offset: -2px;
-	}
-
-	.choice:active {
-		background: var(--surface-3);
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		.choice:hover {
-			background: var(--surface-3);
+		.more {
+			width: 44px;
 		}
 	}
 
@@ -216,7 +221,8 @@
 	}
 
 	@media (forced-colors: active) {
-		.nav,
+		.main,
+		.more,
 		.fab {
 			border-color: ButtonText;
 		}

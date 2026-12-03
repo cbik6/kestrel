@@ -2,8 +2,10 @@
 	import { formatBytes, formatCount } from '#lib/format.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 
-	// The foot of the left nav: what the library holds, what the index is doing,
-	// and how full the disk is. Polling is started by AppShell.
+	// The foot of the left nav, above the account row: one line saying what the
+	// index is doing (or, when it is idle, what the library holds) and a thin
+	// disk meter. The account row under it carries the storage caption.
+	// Polling is started by AppShell.
 
 	const stats = $derived(session.stats);
 
@@ -19,8 +21,10 @@
 		if (stats.scanning) return 'Scanning the library';
 		if (stats.pendingThumbs > 0) return `Making previews · ${formatCount(stats.pendingThumbs)} left`;
 		if (stats.pendingEmbeds > 0) return `Preparing photo search · ${formatCount(stats.pendingEmbeds)} left`;
-		return 'Up to date';
+		return '';
 	});
+	/** Storage in words. Shown here only when there is no account row to carry it. */
+	const hasAccount = $derived(!!session.status?.user);
 
 	// Share of the disk in use, 0 to 1. Null when the server can't tell.
 	const used = $derived.by(() => {
@@ -36,8 +40,10 @@
 		{#if session.busy}<span class="bar-indeterminate"></span>{/if}
 	</div>
 
-	{#if counts}<p class="tabular">{counts}</p>{/if}
-	<p class="tabular">{activity}</p>
+	<p class="line tabular">
+		<span class="truncate">{activity || counts}</span>
+		{#if session.readOnly}<span class="badge">Read-only</span>{/if}
+	</p>
 
 	{#if stats}
 		{#if used !== null}
@@ -53,49 +59,58 @@
 			>
 				<span class="fill" style:width="{percent}%"></span>
 			</div>
-			<p class="tabular">{formatBytes(stats.bytes ?? 0)} in library · {formatBytes(stats.diskFree)} free</p>
-		{:else}
-			<p class="tabular">{formatBytes(stats.bytes ?? 0)} in library</p>
 		{/if}
-	{/if}
-
-	{#if session.readOnly}
-		<span class="badge">Read-only</span>
+		{#if !hasAccount}
+			<p class="tabular">
+				{formatBytes(stats.bytes ?? 0)}{#if used !== null}&nbsp;· {formatBytes(stats.diskFree)} free{:else}&nbsp;in library{/if}
+			</p>
+		{/if}
 	{/if}
 </div>
 
 <style>
 	.status {
 		flex: none;
-		padding: 0 var(--s-4) var(--s-3);
-		border-top: 1px solid var(--border);
+		padding: 0 var(--s-3) var(--s-2);
 		color: var(--text-3);
 		font-size: var(--text-xs);
 		line-height: var(--leading-xs);
 	}
 
+	/* Runs along the foot's hairline. */
 	.busy {
 		height: 2px;
-		margin: 0 calc(-1 * var(--s-4)) calc(var(--s-3) - 2px);
+		margin: -1px calc(-1 * var(--s-3) - var(--s-2)) calc(var(--s-2) - 1px);
 	}
 
-	p {
-		overflow-wrap: anywhere;
+	.busy :global(.bar-indeterminate) {
+		border-radius: 0;
 	}
 
+	.line {
+		display: flex;
+		align-items: center;
+		gap: var(--s-2);
+		min-height: 20px;
+	}
+
+	/* A 2px line, not a bar. */
 	.meter {
-		height: 4px;
-		margin: var(--s-2) 0 var(--s-1);
+		height: 2px;
+		margin: var(--s-2) 0 0;
 		overflow: hidden;
-		border-radius: var(--r-full);
+		border-radius: var(--r-sm);
 		background: var(--surface-3);
+	}
+
+	.meter + p {
+		margin-top: var(--s-1);
 	}
 
 	.fill {
 		display: block;
 		height: 100%;
-		min-width: 4px;
-		border-radius: inherit;
+		min-width: 2px;
 		background: var(--accent);
 	}
 
@@ -104,9 +119,9 @@
 	}
 
 	.badge {
-		display: inline-block;
-		margin-top: var(--s-2);
-		padding: 2px 6px;
+		flex: none;
+		margin-left: auto;
+		padding: 1px var(--s-1);
 		border: 1px solid var(--warn);
 		border-radius: var(--r-sm);
 		color: var(--warn);
@@ -115,6 +130,7 @@
 
 	@media (forced-colors: active) {
 		.meter {
+			height: 4px;
 			border: 1px solid CanvasText;
 		}
 

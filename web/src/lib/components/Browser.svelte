@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { goto, pushState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { takeEnterNav } from '#lib/collection.ts';
@@ -22,17 +23,23 @@
 	import FilterChips from './FilterChips.svelte';
 	import Icon from './Icon.svelte';
 	import ListingSkeleton from './ListingSkeleton.svelte';
+	import NewButton from './NewButton.svelte';
 	import ResultsTitle from './ResultsTitle.svelte';
+	import SearchBox from './SearchBox.svelte';
 	import SelectionBar from './SelectionBar.svelte';
+	import { tooltip } from './Tooltip.svelte';
 	import ViewControls from './ViewControls.svelte';
 
-	// The main panel: header row, filter chips, and the scroll region with the
-	// collection or whatever stands in for it. `listing` does the fetching.
+	// The content area: the toolbar (path on the left; Upload, search and the
+	// view controls on the right), the filter tabs, and the scroll region with
+	// the collection or whatever stands in for it. `listing` does the fetching.
 
 	const SKELETON_DELAY_MS = 150;
 
+	// From 1024px the Upload button is in the toolbar; below, the shell floats a New button.
+	const desktop = new MediaQuery('(min-width: 1024px)');
+
 	let scroller = $state<HTMLElement>();
-	let scrolled = $state(false);
 	let showSkeleton = $state(false);
 
 	/** Keyed lists must never see a path twice, whatever the server sends. */
@@ -74,7 +81,6 @@
 		void viewKey;
 		if (!scroller) return;
 		scroller.scrollTop = 0;
-		scrolled = false;
 	});
 
 	// A folder opened with Enter hands focus to the first item of the new listing,
@@ -169,17 +175,35 @@
 		disabled: isSearch || (listing.isRecent && itemDrag.paths.length > 0)
 	}}
 >
-	<div class="head" class:scrolled>
+	<div class="head">
 		<div class="bar">
-			{#if selection.count > 0}
-				<h1 class="visually-hidden">{viewName}</h1>
-				<SelectionBar />
-			{:else if hasTitle}
-				<ResultsTitle />
-			{:else}
-				<h1 class="visually-hidden">{viewName}</h1>
-				<Breadcrumbs />
+			<!-- Below 1024px the nav is a drawer. -->
+			<button
+				class="icon-btn menu-btn"
+				type="button"
+				aria-label="Open navigation"
+				aria-haspopup="dialog"
+				aria-expanded={ui.navOpen}
+				use:tooltip={'Open navigation'}
+				onclick={() => (ui.navOpen = true)}
+			>
+				<Icon name="menu" />
+			</button>
+			<div class="path">
+				{#if selection.count > 0}
+					<h1 class="visually-hidden">{viewName}</h1>
+					<SelectionBar />
+				{:else if hasTitle}
+					<ResultsTitle />
+				{:else}
+					<h1 class="visually-hidden">{viewName}</h1>
+					<Breadcrumbs />
+				{/if}
+			</div>
+			{#if canWrite && desktop.current}
+				<NewButton variant="toolbar" />
 			{/if}
+			<SearchBox />
 			<ViewControls />
 		</div>
 		<FilterChips />
@@ -197,7 +221,6 @@
 		tabindex="-1"
 		data-scroll-root
 		aria-busy={listing.loading}
-		onscroll={(e) => (scrolled = e.currentTarget.scrollTop > 0)}
 		onclick={onClick}
 		onfocus={onFocus}
 		oncontextmenu={onContextMenu}
@@ -305,7 +328,7 @@
 				<EmptyState
 					icon="folder"
 					heading="This folder is empty"
-					body={canWrite ? 'Drop files here, or use New to add some.' : undefined}
+					body={canWrite ? 'Drop files here, or upload some.' : undefined}
 				>
 					{#if canWrite}
 						<button type="button" class="btn btn-tonal" data-empty-action onclick={upload}>Upload files</button>
@@ -347,27 +370,41 @@
 		min-height: 0;
 		height: 100%;
 		overflow: hidden;
-		border-radius: inherit;
 	}
 
-	/* Header block: the 56px row, then the chips. */
+	/* Header block: the toolbar, then the filter tabs when there are any. */
 
 	.head {
 		position: relative;
 		flex: none;
-		border-bottom: 1px solid transparent;
 	}
 
-	.head.scrolled {
-		border-bottom-color: var(--border);
+	/* The tab row is closed off by a hairline of its own; the toolbar's is permanent. */
+	.head:has(> :global(.tabs)) {
+		border-bottom: 1px solid var(--border);
 	}
 
+	/* The toolbar: --toolbar-h tall including its hairline, which the nav's
+	   brand row and the details header line up with. */
 	.bar {
 		display: flex;
 		align-items: center;
 		gap: var(--s-2);
-		height: 56px;
-		padding: 0 var(--s-3) 0 var(--s-5);
+		box-sizing: content-box;
+		height: calc(var(--toolbar-h) - 1px);
+		padding: env(safe-area-inset-top) calc(var(--s-3) + env(safe-area-inset-right)) 0 var(--s-5);
+		border-bottom: 1px solid var(--border);
+	}
+
+	.path {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		min-width: 0;
+	}
+
+	.menu-btn {
+		display: none;
 	}
 
 	.progress {
@@ -388,6 +425,11 @@
 		overscroll-behavior: contain;
 		padding-bottom: var(--s-6);
 		outline: none;
+	}
+
+	/* List rows run edge to edge. */
+	.scroll.list {
+		padding-inline: 0;
 	}
 
 	.scroll > :global(.empty) {
@@ -416,9 +458,8 @@
 		content: '';
 		position: absolute;
 		inset: 0;
-		border-radius: var(--r-lg);
 		outline: 2px dashed var(--accent);
-		outline-offset: -6px;
+		outline-offset: -4px;
 		pointer-events: none;
 	}
 
@@ -430,9 +471,9 @@
 		align-items: center;
 		gap: var(--s-2);
 		max-width: calc(100% - var(--s-8));
-		height: 40px;
-		padding: 0 var(--s-5) 0 var(--s-4);
-		border-radius: var(--r-full);
+		height: 36px;
+		padding: 0 var(--s-4) 0 var(--s-3);
+		border-radius: var(--r-md);
 		background: var(--accent);
 		color: var(--on-accent);
 		box-shadow: var(--shadow-2);
@@ -457,7 +498,7 @@
 	}
 
 	.pill.blocked {
-		padding-left: var(--s-5);
+		padding-left: var(--s-4);
 		background: var(--inverse);
 		color: var(--on-inverse);
 	}
@@ -467,11 +508,50 @@
 		.scroll {
 			padding-bottom: calc(var(--s-12) * 2);
 		}
+
+		.bar {
+			padding-left: calc(var(--s-5) + env(safe-area-inset-left));
+		}
+
+		.menu-btn {
+			display: inline-grid;
+			/* Its icon, not its box, sits on the content inset. */
+			margin-left: calc(-1 * var(--s-2));
+		}
 	}
 
+	/* Phones: two rows. Menu button and search, then the path and the view controls. */
 	@media (max-width: 767px) {
 		.bar {
-			padding: 0 var(--s-2) 0 var(--s-4);
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr) auto;
+			grid-template-areas:
+				'menu search search'
+				'path path controls';
+			gap: var(--s-1) var(--s-2);
+			height: auto;
+			padding: calc(var(--s-1) + env(safe-area-inset-top)) calc(var(--s-2) + env(safe-area-inset-right)) var(--s-1)
+				calc(var(--s-4) + env(safe-area-inset-left));
+		}
+
+		.menu-btn {
+			grid-area: menu;
+			align-self: start;
+		}
+
+		.bar > :global([role='search']) {
+			grid-area: search;
+			/* The box grows a second line for the search modes; the button stays on the first. */
+			align-self: start;
+		}
+
+		.path {
+			grid-area: path;
+			min-height: 44px;
+		}
+
+		.bar > :global(.controls) {
+			grid-area: controls;
 		}
 
 		.scroll > :global(.empty) {

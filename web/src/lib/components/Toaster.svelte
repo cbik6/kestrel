@@ -166,7 +166,7 @@
 	.close {
 		flex: none;
 		border: 1px solid transparent;
-		border-radius: var(--r-full);
+		border-radius: var(--r-sm);
 		user-select: none;
 		transition:
 			background-color var(--dur-hover) var(--ease-out),
@@ -174,7 +174,7 @@
 	}
 
 	.action {
-		height: 36px;
+		height: 32px;
 		padding: 0 var(--s-3);
 		color: var(--inverse-accent);
 		font-weight: 500;

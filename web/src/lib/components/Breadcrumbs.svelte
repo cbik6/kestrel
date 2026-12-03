@@ -90,7 +90,7 @@
 </script>
 
 {#snippet separator()}
-	<span class="sep" aria-hidden="true"><Icon name="chevron-right" size={16} /></span>
+	<span class="sep" aria-hidden="true"><Icon name="chevron-right" size={14} /></span>
 {/snippet}
 
 {#snippet link(c: Crumb)}
@@ -133,7 +133,7 @@
 				onclick={openFolderMenu}
 			>
 				<span class="truncate">{current.name}</span>
-				<Icon name="chevron-down" size={16} />
+				<Icon name="chevron-down" size={14} />
 			</button>
 		</li>
 	</ol>
@@ -170,12 +170,13 @@
 
 	.crumb {
 		display: block;
-		max-width: 240px;
+		max-width: 200px;
 		padding: var(--s-1) var(--s-2);
-		border-radius: var(--r-md);
+		border-radius: var(--r-sm);
 		color: var(--text-2);
-		font-size: var(--text-xl);
-		line-height: var(--leading-xl);
+		/* A path in a toolbar, not a page title. */
+		font-size: var(--text-md);
+		line-height: var(--leading-md);
 		font-weight: 400;
 	}
 
@@ -186,7 +187,7 @@
 		max-width: 240px;
 		min-width: 0;
 		color: var(--text);
-		font-weight: 500;
+		font-weight: 600;
 		text-align: left;
 	}
 
@@ -197,7 +198,6 @@
 	.sep {
 		display: inline-flex;
 		flex: none;
-		margin: 0 var(--s-1);
 		color: var(--text-3);
 	}
 

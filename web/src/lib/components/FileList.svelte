@@ -76,7 +76,7 @@
 	<div class="cell {col.cls}" role="columnheader" aria-sort={ariaSort(col.key)}>
 		<button type="button" class="sort" onclick={() => sortBy(col.key)}>
 			{col.label}
-			{#if sort.key === col.key}<Icon name={sort.desc ? 'arrow-down' : 'arrow-up'} size={16} />{/if}
+			{#if sort.key === col.key}<Icon name={sort.desc ? 'arrow-down' : 'arrow-up'} size={14} />{/if}
 		</button>
 	</div>
 {/snippet}
@@ -119,7 +119,7 @@
 			>
 				<div class="cell c-name" role="gridcell">
 					<span class="lead">
-						{#if selected}<Icon name="check-circle" />{:else}<TypeIcon {entry} />{/if}
+						{#if selected}<Icon name="check-circle" size={18} />{:else}<TypeIcon {entry} size={18} />{/if}
 					</span>
 					<span class="text">
 						<span class="name truncate" title={entry.name}>{entry.name}</span>
@@ -160,13 +160,16 @@
 </div>
 
 <style>
+	/* Rows run the full width of the panel; the cells carry the inset. */
 	.wrap {
 		container-type: inline-size;
-		padding: 0 var(--s-3);
 	}
 
 	.list {
-		--cols: minmax(240px, 1fr) 168px 104px 48px;
+		--cols: minmax(240px, 1fr) 152px 96px 48px;
+		--head-h: 32px;
+		/* 36px for one line of text; taller wherever a second line shows. */
+		--row-h: 36px;
 		outline: none;
 	}
 
@@ -205,28 +208,36 @@
 		position: sticky;
 		top: 0;
 		z-index: 1;
-		height: 40px;
+		height: var(--head-h);
 		border-bottom: 1px solid var(--border);
 		background: var(--surface);
-		font-weight: 500;
 		user-select: none;
 	}
 
+	.head .cell {
+		color: var(--text-3);
+		font-weight: 500;
+		font-size: var(--text-xs);
+		line-height: var(--leading-xs);
+	}
+
 	.head .c-name {
-		padding-left: var(--s-2);
+		padding-left: var(--s-3);
 	}
 
 	.sort {
+		position: relative;
 		display: inline-flex;
 		align-items: center;
 		gap: var(--s-1);
-		height: 32px;
+		height: 24px;
 		padding: 0 var(--s-2);
-		border-radius: var(--r-md);
-		color: var(--text-2);
+		border-radius: var(--r-sm);
+		color: inherit;
 		font-weight: 500;
 	}
 
+	/* The header text lines up with the cell text under it. */
 	.head .c-modified .sort {
 		margin-left: calc(-1 * var(--s-2));
 	}
@@ -242,31 +253,30 @@
 	/* Rows */
 
 	.item {
-		height: 48px;
+		height: var(--row-h);
 		border-bottom: 1px solid var(--border);
-		border-radius: 0;
 		color: var(--text);
 		cursor: default;
 		user-select: none;
 		-webkit-touch-callout: none;
 		touch-action: manipulation;
-		scroll-margin-top: 40px;
+		scroll-margin-top: var(--head-h);
 		content-visibility: auto;
-		contain-intrinsic-block-size: auto 48px;
+		contain-intrinsic-block-size: auto var(--row-h);
 	}
 
 	.item:focus-visible {
 		outline-offset: -2px;
-		border-radius: var(--r-md);
 	}
 
 	.item .c-name {
 		display: flex;
 		align-items: center;
-		gap: var(--s-4);
-		padding: 0 var(--s-4) 0 var(--s-4);
+		gap: var(--s-3);
+		padding: 0 var(--s-4) 0 var(--s-5);
 		color: inherit;
 		font-size: var(--text-md);
+		line-height: var(--leading-md);
 	}
 
 	.lead {
@@ -280,16 +290,11 @@
 		min-width: 0;
 	}
 
-	.name {
-		font-weight: 500;
-	}
-
 	.sub {
 		display: none;
 		color: var(--text-3);
 		font-size: var(--text-xs);
 		line-height: var(--leading-xs);
-		font-weight: 400;
 	}
 
 	.sub-meta {
@@ -301,9 +306,9 @@
 		border-radius: var(--r-sm);
 	}
 
+	/* Neighbouring selected rows join into one block. */
 	.selected {
 		border-bottom-color: transparent;
-		border-radius: var(--r-md);
 		background: var(--accent-container);
 		color: var(--on-accent-container);
 	}
@@ -320,7 +325,6 @@
 
 	.item:global([data-drop='true']) {
 		border-bottom-color: transparent;
-		border-radius: var(--r-md);
 		background: var(--accent-container);
 		color: var(--on-accent-container);
 		outline: 2px solid var(--accent);
@@ -344,7 +348,7 @@
 	@media (min-width: 1024px) {
 		@container (min-width: 820px) {
 			.with-location {
-				--cols: minmax(240px, 1fr) 220px 168px 104px 48px;
+				--cols: minmax(240px, 1fr) 220px 152px 96px 48px;
 			}
 
 			.with-location .c-where {
@@ -353,6 +357,10 @@
 		}
 
 		@container (max-width: 819.98px) {
+			.with-location {
+				--row-h: 48px;
+			}
+
 			.with-location .sub {
 				display: block;
 			}
@@ -361,7 +369,6 @@
 
 	@media (hover: hover) and (pointer: fine) {
 		.item:hover:not(.selected) {
-			border-radius: var(--r-md);
 			background: var(--surface-2);
 			transition: background-color var(--dur-hover) var(--ease-out);
 		}
@@ -396,13 +403,31 @@
 		}
 	}
 
+	@media (pointer: coarse) {
+		.list {
+			--head-h: 44px;
+			--row-h: 44px;
+		}
+
+		/* The sort button stays 24px tall; the target is the header's height. */
+		.sort::after {
+			content: '';
+			position: absolute;
+			inset: -10px 0;
+		}
+	}
+
 	@media (max-width: 1023px) {
 		.list {
-			--cols: minmax(0, 1fr) 168px 48px;
+			--cols: minmax(0, 1fr) 152px 48px;
 		}
 
 		.c-size {
 			display: none;
+		}
+
+		.with-location {
+			--row-h: 48px;
 		}
 
 		.with-location .sub {
@@ -410,9 +435,12 @@
 		}
 	}
 
+	/* Phone: name over "date · size", no header. */
 	@media (max-width: 767px) {
-		.list {
+		.list,
+		.with-location {
 			--cols: minmax(0, 1fr) 48px;
+			--row-h: 52px;
 		}
 
 		.head {
@@ -424,12 +452,11 @@
 		}
 
 		.item {
-			height: 56px;
 			scroll-margin-top: 0;
 		}
 
 		.item .c-name {
-			padding: 0 var(--s-2) 0 var(--s-1);
+			padding: 0 var(--s-2) 0 var(--s-4);
 		}
 
 		.sub,
@@ -443,12 +470,6 @@
 
 		.sub-where + .sub-meta::before {
 			content: ' · ';
-		}
-	}
-
-	@media (pointer: coarse) {
-		.item {
-			min-height: 56px;
 		}
 	}
 

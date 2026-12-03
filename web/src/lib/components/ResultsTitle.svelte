@@ -42,9 +42,9 @@
 
 	h1 {
 		color: var(--text);
-		font-size: var(--text-xl);
-		line-height: var(--leading-xl);
-		font-weight: 500;
+		font-size: var(--text-md);
+		line-height: var(--leading-md);
+		font-weight: 600;
 		text-wrap: nowrap;
 	}
 

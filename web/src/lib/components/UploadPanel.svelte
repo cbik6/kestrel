@@ -138,7 +138,7 @@
 		max-width: calc(100vw - 2 * var(--s-6));
 		overflow: hidden;
 		border: var(--float-border);
-		border-radius: var(--r-lg);
+		border-radius: var(--r-md);
 		background: var(--surface);
 		box-shadow: var(--shadow-3);
 		transition:

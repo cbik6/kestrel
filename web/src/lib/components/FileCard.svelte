@@ -1,10 +1,14 @@
 <script lang="ts">
 	import { item, itemLabel, locationOf, openKebab } from '#lib/collection.ts';
-	import { dragSource, itemDrag } from '#lib/state/dnd.ts';
+	import { formatBytes, formatDay } from '#lib/format.ts';
+	import { dragSource, dropTarget, itemDrag } from '#lib/state/dnd.ts';
 	import type { Entry } from '#lib/types.ts';
 	import Icon from './Icon.svelte';
 	import Thumb from './Thumb.svelte';
-	import TypeIcon from './TypeIcon.svelte';
+
+	// One grid tile, the same shape for a folder and a file: a bordered
+	// thumbnail area, then the name and a meta line. A folder shows a large
+	// folder glyph in the thumbnail area and takes drops.
 
 	let {
 		entry,
@@ -19,7 +23,7 @@
 		selected: boolean;
 		/** This is the collection's tab stop. */
 		cursor: boolean;
-		/** Search results and Recent: a second line with the parent folder. */
+		/** Search results and Recent: the meta line leads with the parent folder. */
 		showLocation?: boolean;
 		/** 1-based position in the full visible order, and its length. */
 		pos: number;
@@ -29,10 +33,16 @@
 
 	const dragging = $derived(itemDrag.paths.includes(entry.path));
 	const where = $derived(locationOf(entry));
+	// "Folder · Nov 30", "1.2 MB · Nov 30"; with a location, "docs/2026 · 1.2 MB".
+	const meta = $derived.by(() => {
+		const what = entry.isDir ? 'Folder' : formatBytes(entry.size);
+		const parts = showLocation ? [where, entry.isDir ? '' : what] : [what, formatDay(entry.modTime)];
+		return parts.filter(Boolean).join(' · ');
+	});
 </script>
 
 <div
-	class="card"
+	class="tile"
 	class:selected
 	class:dragging
 	role="option"
@@ -44,15 +54,16 @@
 	data-item-path={entry.path}
 	use:item={entry}
 	use:dragSource={{ entry }}
+	use:dropTarget={{ dir: entry.path, disabled: !entry.isDir }}
 >
-	<div class="well"><Thumb {entry} size="sm" fit="cover" /></div>
-	<div class="foot" class:two={showLocation}>
-		<span class="lead">
-			{#if selected}<Icon name="check-circle" />{:else}<TypeIcon {entry} />{/if}
-		</span>
+	<div class="well">
+		<Thumb {entry} size="sm" fit="cover" iconSize={entry.isDir ? 56 : 40} />
+		{#if selected}<span class="check"><Icon name="check" size={14} /></span>{/if}
+	</div>
+	<div class="label">
 		<span class="text">
 			<span class="name truncate" title={entry.name}>{entry.name}</span>
-			{#if showLocation}<span class="where truncate" title={where}>{where}</span>{/if}
+			<span class="meta truncate tabular" title={showLocation ? where : undefined}>{meta}</span>
 		</span>
 		<button
 			type="button"
@@ -67,48 +78,73 @@
 </div>
 
 <style>
-	.card {
+	/* The tile itself has no fill. Its padding is the room the focus ring and
+	   the selection outline are drawn in: `content-visibility` clips anything
+	   painted outside the tile. */
+	.tile {
 		display: flex;
 		flex-direction: column;
+		gap: var(--s-1);
 		min-width: 0;
+		padding: var(--s-1);
 		border-radius: var(--r-lg);
-		background: var(--surface-2);
 		color: var(--text);
 		cursor: default;
 		user-select: none;
 		-webkit-touch-callout: none;
 		touch-action: manipulation;
 		content-visibility: auto;
-		contain-intrinsic-block-size: auto 221px;
+		contain-intrinsic-block-size: auto 192px;
 	}
 
-	.card:focus-visible {
+	.tile:focus-visible {
 		outline-offset: -2px;
 	}
 
 	.well {
-		margin: var(--s-2) var(--s-2) 0;
+		position: relative;
 		aspect-ratio: 4 / 3;
-		overflow: hidden;
+		border: 1px solid var(--border);
 		border-radius: var(--r-md);
 		background: var(--surface);
 	}
 
-	.foot {
+	.well > :global(.thumb) {
+		position: absolute;
+		inset: 0;
+	}
+
+	/* The selection and drop outline: 2px, drawn over the border and the picture. */
+	.well::after {
+		content: '';
+		position: absolute;
+		inset: -1px;
+		border: 2px solid transparent;
+		border-radius: inherit;
+		pointer-events: none;
+	}
+
+	.check {
+		position: absolute;
+		top: var(--s-2);
+		left: var(--s-2);
+		display: grid;
+		place-items: center;
+		width: 20px;
+		height: 20px;
+		border-radius: var(--r-sm);
+		background: var(--accent);
+		color: var(--on-accent);
+		pointer-events: none;
+	}
+
+	.label {
 		display: flex;
 		align-items: center;
-		gap: var(--s-3);
-		height: 48px;
-		padding: 0 var(--s-1) 0 var(--s-3);
-	}
-
-	.foot.two {
-		height: 56px;
-	}
-
-	.lead {
-		display: inline-flex;
-		flex: none;
+		min-width: 0;
+		min-height: 44px;
+		padding: var(--s-1) 0 var(--s-1) var(--s-2);
+		border-radius: var(--r-md);
 	}
 
 	.text {
@@ -118,28 +154,31 @@
 		min-width: 0;
 	}
 
-	.name {
-		font-weight: 500;
-	}
-
-	.where {
+	.meta {
 		color: var(--text-3);
 		font-size: var(--text-xs);
 		line-height: var(--leading-xs);
 	}
 
-	.selected {
+	.selected .well::after,
+	.tile:global([data-drop='true']) .well::after {
+		border-color: var(--accent);
+	}
+
+	.selected .label,
+	.tile:global([data-drop='true']) .label {
 		background: var(--accent-container);
 		color: var(--on-accent-container);
 	}
 
-	.selected .lead {
-		color: var(--accent);
+	.selected .meta,
+	.selected .kebab,
+	.tile:global([data-drop='true']) .meta {
+		color: var(--on-accent-container);
 	}
 
-	.selected .where,
-	.selected .kebab {
-		color: var(--on-accent-container);
+	.tile:global([data-drop='true']) .well {
+		background: var(--accent-container);
 	}
 
 	.dragging {
@@ -147,17 +186,27 @@
 	}
 
 	@media (hover: hover) and (pointer: fine) {
-		.card:hover:not(.selected) {
-			background: var(--surface-3);
-			transition: background-color var(--dur-hover) var(--ease-out);
+		.well,
+		.label {
+			transition:
+				background-color var(--dur-hover) var(--ease-out),
+				border-color var(--dur-hover) var(--ease-out);
 		}
 
-		/* --text-3 is too faint on --surface-3. */
-		.card:hover:not(.selected) .where {
+		.tile:hover:not(.selected) .well {
+			border-color: var(--border-strong);
+		}
+
+		.tile:hover:not(.selected) .label {
+			background: var(--surface-2);
+		}
+
+		/* --text-3 is too faint on --surface-2. */
+		.tile:hover:not(.selected) .meta {
 			color: var(--text-2);
 		}
 
-		.selected:hover {
+		.selected:hover .label {
 			background: var(--accent-container-hover);
 		}
 
@@ -165,41 +214,24 @@
 			opacity: 0;
 		}
 
-		.card:hover .kebab,
-		.card:focus-within .kebab,
+		.tile:hover .kebab,
+		.tile:focus-within .kebab,
 		.selected .kebab {
 			opacity: 1;
 		}
 	}
 
-	@media (max-width: 767px) {
-		.foot,
-		.foot.two {
-			gap: var(--s-2);
-			height: auto;
-			min-height: 48px;
-			padding-block: var(--s-2);
-			padding-left: var(--s-2);
-		}
-
-		/* Phone cards are narrow: give the name two lines instead of a few letters. */
-		.name {
-			display: -webkit-box;
-			-webkit-box-orient: vertical;
-			-webkit-line-clamp: 2;
-			line-clamp: 2;
-			white-space: normal;
-			overflow-wrap: anywhere;
-		}
-	}
-
 	@media (forced-colors: active) {
-		.selected {
-			outline: 2px solid Highlight;
-			outline-offset: -2px;
+		.selected .well::after,
+		.tile:global([data-drop='true']) .well::after {
+			border-color: Highlight;
 		}
 
-		.card:focus-visible {
+		.check {
+			border: 1px solid CanvasText;
+		}
+
+		.tile:focus-visible {
 			outline: 3px solid Highlight;
 			outline-offset: -3px;
 		}

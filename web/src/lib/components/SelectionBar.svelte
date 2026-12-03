@@ -179,7 +179,7 @@
 		flex: 1;
 		align-items: center;
 		min-width: 0;
-		/* Lines the pill's edge up with the content edge. */
+		/* Lines the bar's edge up with the content edge. */
 		margin-left: calc(-1 * var(--s-2));
 	}
 
@@ -187,9 +187,9 @@
 		display: flex;
 		align-items: center;
 		min-width: 0;
-		height: 40px;
+		height: 36px;
 		padding: 0 var(--s-2) 0 var(--s-1);
-		border-radius: var(--r-full);
+		border-radius: var(--r-md);
 		background: var(--surface-2);
 		outline-offset: 2px;
 	}

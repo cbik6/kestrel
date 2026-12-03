@@ -92,7 +92,7 @@
 		width: min(var(--dialog-w), calc(100vw - 32px));
 		max-height: calc(100dvh - 32px);
 		overflow: visible;
-		border-radius: var(--r-xl);
+		border-radius: var(--r-lg);
 		/* Closed state: where the exit ends. */
 		opacity: 0;
 		transform: scale(var(--scale-in));
@@ -149,7 +149,7 @@
 		max-height: calc(100dvh - 32px);
 		padding: var(--s-6);
 		border: var(--float-border);
-		border-radius: var(--r-xl);
+		border-radius: var(--r-lg);
 		background: var(--surface);
 		box-shadow: var(--shadow-3);
 	}

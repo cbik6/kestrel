@@ -92,7 +92,8 @@
 		flex-direction: column;
 		width: min(100%, 400px);
 		padding: var(--s-8);
-		border-radius: var(--r-xl);
+		border: 1px solid var(--border);
+		border-radius: var(--r-lg);
 		background: var(--surface);
 		text-align: left;
 	}
@@ -125,7 +126,7 @@
 	}
 
 	.field {
-		height: 56px;
+		height: 44px;
 	}
 
 	.hint {

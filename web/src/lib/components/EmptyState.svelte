@@ -19,7 +19,7 @@
 </script>
 
 <div class="empty" class:danger={tone === 'danger'} role={tone === 'danger' ? 'alert' : undefined}>
-	<span class="icon"><Icon name={icon} size={48} /></span>
+	<span class="icon"><Icon name={icon} size={32} /></span>
 	<h2>{heading}</h2>
 	{#if body}<p>{body}</p>{/if}
 	{#if children}<div class="actions">{@render children()}</div>{/if}
@@ -38,8 +38,9 @@
 	}
 
 	.icon {
+		display: inline-flex;
+		margin-bottom: var(--s-3);
 		color: var(--text-3);
-		margin-bottom: var(--s-4);
 	}
 
 	.danger .icon {
@@ -48,14 +49,14 @@
 
 	h2 {
 		color: var(--text);
-		font-size: var(--text-2xl);
-		line-height: var(--leading-2xl);
-		font-weight: 500;
+		font-size: var(--text-lg);
+		line-height: var(--leading-lg);
+		font-weight: 600;
 		overflow-wrap: anywhere;
 	}
 
 	p {
-		margin-top: var(--s-2);
+		margin-top: var(--s-1);
 		color: var(--text-2);
 		text-wrap: pretty;
 		overflow-wrap: anywhere;
@@ -66,6 +67,6 @@
 		flex-wrap: wrap;
 		justify-content: center;
 		gap: var(--s-2);
-		margin-top: var(--s-6);
+		margin-top: var(--s-5);
 	}
 </style>

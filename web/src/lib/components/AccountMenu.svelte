@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { beforeNavigate } from '$app/navigation';
+	import { formatBytes } from '#lib/format.ts';
 	import { actions } from '#lib/state/actions.ts';
 	import { menu } from '#lib/state/menu.svelte.ts';
 	import { lastInput } from '#lib/state/modality.ts';
@@ -10,9 +11,10 @@
 	import Icon from './Icon.svelte';
 	import { tooltip } from './Tooltip.svelte';
 
-	// The avatar button and its menu. This menu has a row the shared menu host
-	// can't draw (the three theme buttons, which keep the menu open), so it is
-	// its own popover with the same look, motion and keyboard model.
+	// The account row at the foot of the nav (initial, username, a one-line
+	// storage caption) and the menu it opens. This menu has a row the shared menu
+	// host can't draw (the three theme buttons, which keep the menu open), so it
+	// is its own popover with the same look, motion and keyboard model.
 
 	const MARGIN = 8;
 	const TRIGGER_GAP = 4;
@@ -25,6 +27,14 @@
 
 	const user = $derived(session.status?.user ?? null);
 	const initial = $derived((user?.username.trim()[0] ?? '?').toUpperCase());
+
+	/** "4.2 GB · 1.2 TB free": what the library holds and what the disk has left. */
+	const storage = $derived.by(() => {
+		const stats = session.stats;
+		if (!stats) return '';
+		const held = formatBytes(stats.bytes ?? 0);
+		return stats.diskTotal > 0 ? `${held} · ${formatBytes(stats.diskFree)} free` : `${held} in library`;
+	});
 
 	let trigger = $state<HTMLButtonElement>();
 	let pop = $state<HTMLDivElement>();
@@ -67,12 +77,12 @@
 		await tick();
 		if (!open || !pop || !trigger) return;
 		if (!pop.matches(':popover-open')) pop.showPopover();
-		// Hangs from the button's bottom-right corner.
+		// Rises from the row's top-left corner.
 		const r = trigger.getBoundingClientRect();
 		const w = pop.offsetWidth;
 		const h = pop.offsetHeight;
-		const x = Math.min(Math.max(MARGIN, r.right - w), Math.max(MARGIN, window.innerWidth - w - MARGIN));
-		const y = Math.min(r.bottom + TRIGGER_GAP, Math.max(MARGIN, window.innerHeight - h - MARGIN));
+		const x = Math.min(Math.max(MARGIN, r.left), Math.max(MARGIN, window.innerWidth - w - MARGIN));
+		const y = Math.max(MARGIN, r.top - TRIGGER_GAP - h);
 		pop.style.left = `${Math.round(x)}px`;
 		pop.style.top = `${Math.round(y)}px`;
 		// Keyboard: land on the first item. Pointer: nothing highlighted.
@@ -157,20 +167,25 @@
 {#if user}
 	<button
 		bind:this={trigger}
-		class="avatar"
+		class="account"
 		type="button"
-		aria-label="Account: {user.username}"
+		aria-label="Account: {user.username}{storage ? `, ${storage}` : ''}"
 		aria-haspopup="menu"
 		aria-expanded={open}
 		onclick={toggle}
 		onkeydown={(e) => {
-			if (e.key === 'ArrowDown' && !open) {
+			if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !open) {
 				e.preventDefault();
 				void show();
 			}
 		}}
 	>
-		<span aria-hidden="true">{initial}</span>
+		<span class="avatar" aria-hidden="true">{initial}</span>
+		<span class="text">
+			<span class="username truncate">{user.username}</span>
+			{#if storage}<span class="caption truncate tabular">{storage}</span>{/if}
+		</span>
+		<span class="chev" aria-hidden="true"><Icon name="chevron-up" size={16} /></span>
 	</button>
 
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -229,49 +244,69 @@
 {/if}
 
 <style>
+	/* One quiet row across the foot of the nav. */
+	.account {
+		display: flex;
+		align-items: center;
+		gap: var(--s-2);
+		width: 100%;
+		min-height: 44px;
+		padding: var(--s-1) var(--s-2);
+		border: 1px solid transparent;
+		border-radius: var(--r-sm);
+		color: var(--text);
+		text-align: left;
+		user-select: none;
+		outline-offset: -2px;
+		transition: background-color var(--dur-hover) var(--ease-out);
+	}
+
 	.avatar {
-		position: relative;
 		display: inline-grid;
 		flex: none;
 		place-items: center;
-		width: 36px;
-		height: 36px;
-		border: 1px solid transparent;
-		border-radius: var(--r-full);
-		background: var(--accent-container);
-		color: var(--on-accent-container);
+		width: 28px;
+		height: 28px;
+		border-radius: var(--r-sm);
+		background: var(--surface-3);
+		color: var(--text);
+		font-size: var(--text-sm);
+		line-height: var(--leading-sm);
+		font-weight: 600;
+	}
+
+	.text {
+		display: grid;
+		flex: 1;
+		min-width: 0;
+	}
+
+	.username {
+		font-size: var(--text-sm);
+		line-height: var(--leading-sm);
 		font-weight: 500;
-		user-select: none;
-		transition:
-			background-color var(--dur-hover) var(--ease-out),
-			scale var(--dur-press) var(--ease-out);
 	}
 
-	/* The circle stays small; the target is 44px. */
-	.avatar::after {
-		content: '';
-		position: absolute;
-		inset: -4px;
+	.caption {
+		color: var(--text-3);
+		font-size: var(--text-xs);
+		line-height: var(--leading-xs);
 	}
 
-	.avatar:active {
-		scale: var(--scale-press);
+	.chev {
+		display: inline-flex;
+		flex: none;
+		color: var(--text-3);
+	}
+
+	.account:active,
+	.account[aria-expanded='true'] {
+		background: var(--surface-3);
 	}
 
 	@media (hover: hover) and (pointer: fine) {
-		.avatar:hover {
-			background: var(--accent-container-hover);
-		}
-	}
-
-	@media (max-width: 767px) {
-		.avatar {
-			width: 32px;
-			height: 32px;
-		}
-
-		.avatar::after {
-			inset: -6px;
+		.account:hover:not(:active, [aria-expanded='true']) {
+			background: var(--surface-2);
 		}
 	}
 
@@ -279,19 +314,19 @@
 		width: 240px;
 		max-width: calc(100vw - 16px);
 		max-height: calc(100dvh - 16px);
-		padding: var(--s-2) 0;
+		padding: var(--s-1) 0;
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		border: var(--float-border);
-		border-radius: var(--r-lg);
+		border-radius: var(--r-md);
 		background: var(--surface);
 		box-shadow: var(--shadow-2);
 		outline: none;
 		user-select: none;
-		/* Closed state: where the exit ends. It grows from the button's corner. */
+		/* Closed state: where the exit ends. It grows from the row's corner. */
 		opacity: 0;
 		transform: scale(var(--scale-in));
-		transform-origin: right top;
+		transform-origin: left bottom;
 		transition:
 			opacity var(--dur-menu-out) var(--ease-out),
 			transform var(--dur-menu-out) var(--ease-out),
@@ -324,7 +359,7 @@
 
 	.who {
 		display: grid;
-		padding: var(--s-1) var(--s-4) var(--s-2);
+		padding: var(--s-2) var(--s-4) var(--s-1);
 	}
 
 	.name {
@@ -342,7 +377,7 @@
 
 	.divider {
 		height: 1px;
-		margin: var(--s-2) 0;
+		margin: var(--s-1) 0;
 		background: var(--border);
 	}
 
@@ -351,7 +386,7 @@
 		align-items: center;
 		gap: var(--s-3);
 		width: 100%;
-		min-height: 36px;
+		min-height: 32px;
 		padding: 0 var(--s-4) 0 var(--s-3);
 		color: var(--text);
 		text-align: left;
@@ -395,8 +430,12 @@
 	}
 
 	@media (forced-colors: active) {
-		.avatar {
+		.account {
 			border-color: ButtonText;
+		}
+
+		.avatar {
+			border: 1px solid ButtonText;
 		}
 
 		.menu {

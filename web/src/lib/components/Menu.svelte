@@ -329,11 +329,11 @@
 		min-width: 220px;
 		max-width: min(320px, calc(100vw - 16px));
 		max-height: calc(100dvh - 16px);
-		padding: var(--s-2) 0;
+		padding: var(--s-1) 0;
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		border: var(--float-border);
-		border-radius: var(--r-lg);
+		border-radius: var(--r-md);
 		background: var(--surface);
 		box-shadow: var(--shadow-2);
 		outline: none;
@@ -375,7 +375,7 @@
 		display: flex;
 		align-items: center;
 		gap: var(--s-3);
-		min-height: 36px;
+		min-height: 32px;
 		padding: 0 var(--s-4) 0 var(--s-3);
 		color: var(--text);
 		font-size: var(--text-md);
@@ -428,7 +428,7 @@
 
 	.divider {
 		height: 1px;
-		margin: var(--s-2) 0;
+		margin: var(--s-1) 0;
 		background: var(--border);
 	}
 

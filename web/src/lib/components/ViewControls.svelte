@@ -17,6 +17,8 @@
 
 	const sort = $derived(prefs.sort);
 	const byRelevance = $derived(sort.key === 'relevance');
+	// List headers sort by name, date and size; Relevance is only in the sort menu.
+	const needsSort = $derived(prefs.view === 'grid' || prefs.relevanceAvailable);
 	// Phones sort from the folder menu; where there is no folder menu they get a button here.
 	const noFolderMenu = $derived(listing.isSearch || listing.isRecent);
 
@@ -46,13 +48,13 @@
 </script>
 
 <div class="controls">
-	<!-- List headers sort by name, date and size; Relevance is only in this menu. -->
-	{#if prefs.view === 'grid' || prefs.relevanceAvailable}
+	<!-- From 1280px: the sort key in words and a direction button. -->
+	{#if needsSort}
 		<div class="sort">
 			<button
 				bind:this={sortEl}
 				type="button"
-				class="btn btn-text key"
+				class="btn btn-text btn-sm key"
 				aria-haspopup="menu"
 				aria-expanded={menu.anchor === sortEl}
 				aria-label="Sort by: {keyLabels[sort.key]}"
@@ -74,15 +76,19 @@
 		</div>
 	{/if}
 
-	{#if noFolderMenu}
+	<!-- Narrower: one button whose menu holds both key and direction. -->
+	{#if needsSort || noFolderMenu}
 		<button
 			bind:this={compactEl}
 			type="button"
 			class="icon-btn compact"
+			class:phone-only={!needsSort}
+			class:not-phone={!noFolderMenu}
 			aria-haspopup="menu"
 			aria-expanded={menu.anchor === compactEl}
 			aria-label="Sort by: {keyLabels[sort.key]}"
 			onclick={() => openSort(compactEl, true)}
+			use:tooltip={'Sort by'}
 		>
 			<Icon name={sort.desc ? 'arrow-down' : 'arrow-up'} />
 		</button>
@@ -102,8 +108,7 @@
 				onclick={() => (prefs.view = l.id)}
 				use:tooltip={l.label}
 			>
-				{#if on}<Icon name="check" size={16} />{/if}
-				<Icon name={l.icon} />
+				<Icon name={l.icon} size={18} />
 			</button>
 		{/each}
 	</div>
@@ -130,58 +135,52 @@
 	}
 
 	.sort {
-		display: flex;
+		display: none;
 		align-items: center;
 	}
 
 	.key {
 		color: var(--text-2);
+		font-size: var(--text-sm);
+		line-height: var(--leading-sm);
 	}
 
-	.compact {
-		display: none;
-	}
-
+	/* Two plain icon buttons in one bordered group; the chosen one is filled. */
 	.layout {
 		display: flex;
-		height: 40px;
+		flex: none;
+		height: 32px;
 		overflow: hidden;
-		border: 1px solid var(--border-strong);
-		border-radius: var(--r-full);
+		border: 1px solid var(--border);
+		border-radius: var(--r-md);
 	}
 
 	.seg {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: var(--s-1);
-		min-width: 44px;
-		padding: 0 var(--s-3);
-		color: var(--text-2);
+		display: inline-grid;
+		place-items: center;
+		width: 32px;
+		color: var(--text-3);
 	}
 
 	.seg + .seg {
-		border-left: 1px solid var(--border-strong);
+		border-left: 1px solid var(--border);
 	}
 
 	.seg[aria-checked='true'] {
-		background: var(--accent-container);
-		color: var(--on-accent-container);
+		background: var(--surface-3);
+		color: var(--text);
 	}
 
 	.seg:focus-visible {
-		outline-offset: -3px;
-		border-radius: var(--r-full);
+		outline-offset: -2px;
+		border-radius: var(--r-sm);
 	}
 
 	@media (hover: hover) and (pointer: fine) {
 		.seg:hover:not([aria-checked='true']) {
 			background: var(--surface-2);
+			color: var(--text);
 			transition: background-color var(--dur-hover) var(--ease-out);
-		}
-
-		.seg[aria-checked='true']:hover {
-			background: var(--accent-container-hover);
 		}
 	}
 
@@ -193,12 +192,24 @@
 	}
 
 	@media (max-width: 767px) {
-		.sort {
+		.compact.not-phone {
 			display: none;
+		}
+	}
+
+	@media (min-width: 768px) {
+		.compact.phone-only {
+			display: none;
+		}
+	}
+
+	@media (min-width: 1280px) {
+		.sort {
+			display: flex;
 		}
 
 		.compact {
-			display: inline-grid;
+			display: none;
 		}
 	}
 
@@ -206,9 +217,18 @@
 		.layout {
 			height: 44px;
 		}
+
+		.seg {
+			width: 44px;
+		}
 	}
 
 	@media (forced-colors: active) {
+		.layout,
+		.seg + .seg {
+			border-color: ButtonText;
+		}
+
 		.seg[aria-checked='true'] {
 			outline: 2px solid Highlight;
 			outline-offset: -2px;

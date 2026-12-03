@@ -20,10 +20,12 @@
 	import Overlays from './Overlays.svelte';
 	import Sheet from './Sheet.svelte';
 	import SideNav from './SideNav.svelte';
-	import TopBar from './TopBar.svelte';
 
-	// The frame around everything: top bar, nav, main panel, details. It owns
-	// the breakpoints, the page-level shortcuts and the tab title.
+	// The frame around everything: the nav column, the content area and the
+	// details column, flush to the window and split by hairlines. It owns the
+	// breakpoints, the page-level shortcuts and the tab title. There is no global
+	// top bar: the brand sits at the top of the nav, and search and the view
+	// controls are in the content toolbar (`Browser`).
 
 	const desktop = new MediaQuery('(min-width: 1024px)');
 	const wide = new MediaQuery('(min-width: 1280px)');
@@ -82,6 +84,7 @@
 	});
 
 	// Below 1024px the floating New button rises to clear the upload panel.
+	// (From 1024px the same choices are the Upload button in the content toolbar.)
 	let fabLift = $state(0);
 	$effect(() => {
 		if (desktop.current || uploads.items.length === 0) {
@@ -193,8 +196,6 @@
 <a class="skip" href="#files" onclick={skipToFiles}>Skip to files</a>
 
 <div class="shell">
-	<div class="top"><TopBar /></div>
-
 	{#if desktop.current}
 		<div class="side"><SideNav /></div>
 	{/if}
@@ -256,23 +257,21 @@
 <style>
 	.shell {
 		display: grid;
-		grid-template-rows: auto minmax(0, 1fr);
+		grid-template-rows: minmax(0, 1fr);
 		grid-template-columns: minmax(0, 1fr);
 		height: 100dvh;
 		overflow: hidden;
+		background: var(--surface);
+	}
+
+	/* The nav column: full height, on the tinted canvas, a hairline on its right. */
+	.side {
+		min-height: 0;
+		border-right: 1px solid var(--border);
 		background: var(--bg);
 	}
 
-	.top {
-		grid-column: 1 / -1;
-		min-width: 0;
-	}
-
-	.side {
-		min-height: 0;
-	}
-
-	/* The cell the main panel sits in; the overlay details pane is pinned inside it. */
+	/* The cell the content sits in; the overlay details pane is docked inside it. */
 	.stage {
 		position: relative;
 		display: flex;
@@ -280,7 +279,7 @@
 		min-height: 0;
 	}
 
-	/* The main panel: Browser's parts are its flex children. */
+	/* The content area, flush to every edge: Browser's parts are its flex children. */
 	main {
 		display: flex;
 		flex: 1;
@@ -294,17 +293,8 @@
 
 	.details {
 		overflow: hidden;
-		border-radius: var(--r-xl);
+		border-left: 1px solid var(--border);
 		background: var(--surface);
-	}
-
-	/* Phone: the panel is full bleed. */
-
-	@media (min-width: 768px) {
-		main {
-			margin: 0 var(--gutter) var(--gutter);
-			border-radius: var(--r-xl);
-		}
 	}
 
 	@media (min-width: 1024px) {
@@ -312,18 +302,14 @@
 			grid-template-columns: var(--nav-w) minmax(0, 1fr) auto;
 		}
 
-		main {
-			margin-left: 0;
-		}
-
-		/* Pinned to the right inside the panel's bounds; the panel does not resize. */
+		/* Docked to the right edge under the toolbar, down to the bottom; the
+		   content does not resize. */
 		.overlay {
 			position: absolute;
-			top: var(--gutter);
-			right: calc(var(--gutter) * 2);
-			bottom: calc(var(--gutter) * 2);
-			width: min(var(--details-w), calc(100% - var(--gutter) * 3));
-			border: var(--float-border);
+			top: var(--toolbar-h);
+			right: 0;
+			bottom: 0;
+			width: min(var(--details-w), 100%);
 			box-shadow: var(--shadow-3);
 			/* Closed: where the exit ends. */
 			visibility: hidden;
@@ -352,10 +338,9 @@
 	}
 
 	@media (min-width: 1280px) {
-		/* An inline column: opening it narrows the main panel. Never animated. */
+		/* A docked column: opening it narrows the content. Never animated. */
 		.inline {
 			width: var(--details-w);
-			margin: 0 var(--gutter) var(--gutter) 0;
 		}
 	}
 
@@ -366,10 +351,10 @@
 		z-index: var(--z-toast);
 		display: inline-flex;
 		align-items: center;
-		height: 40px;
+		height: 36px;
 		padding: 0 var(--s-4);
 		border: var(--float-border);
-		border-radius: var(--r-full);
+		border-radius: var(--r-md);
 		background: var(--surface);
 		box-shadow: var(--shadow-2);
 		color: var(--accent);
@@ -388,9 +373,12 @@
 	}
 
 	@media (forced-colors: active) {
-		main,
+		.side {
+			border-right-color: CanvasText;
+		}
+
 		.details {
-			border: 1px solid CanvasText;
+			border-left-color: CanvasText;
 		}
 	}
 </style>

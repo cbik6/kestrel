@@ -76,7 +76,7 @@
 	}
 
 	.thumb.pending {
-		background: var(--surface-3);
+		background: var(--surface-2);
 	}
 
 	img {
@@ -111,9 +111,9 @@
 		bottom: var(--s-2);
 		display: grid;
 		place-items: center;
-		width: 28px;
-		height: 28px;
-		border-radius: var(--r-full);
+		width: 24px;
+		height: 24px;
+		border-radius: var(--r-sm);
 		background: var(--viewer-bg);
 		color: var(--viewer-text);
 		pointer-events: none;

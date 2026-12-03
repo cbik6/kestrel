@@ -1,5 +1,5 @@
 /*
- * Kestrel: a calm file browser. A quiet canvas, one floating content panel,
+ * Kestrel: a calm file browser. A flat desktop frame with hairline dividers,
  * one teal accent, and a fixed colour for each kind of file.
  *
  * Stream A owns this file. Components use these tokens only: no raw hex,
@@ -85,9 +85,9 @@
 
 	/* Shape */
 	--r-sm: 4px;
-	--r-md: 8px;
-	--r-lg: 12px;
-	--r-xl: 16px;
+	--r-md: 6px;
+	--r-lg: 8px;
+	--r-xl: 10px;
 	--r-full: 9999px;
 
 	/* Spacing: 4, 8, 12, 16, 20, 24, 32, 48. Nothing else. */
@@ -108,6 +108,7 @@
 
 	/* Layout */
 	--topbar-h: 64px;
+	--toolbar-h: 52px;
 	--nav-w: 256px;
 	--details-w: 360px;
 	--gutter: 16px;
@@ -451,11 +452,11 @@ dialog {
 	align-items: center;
 	justify-content: center;
 	gap: var(--s-2);
-	height: 40px;
-	padding: 0 var(--s-6);
+	height: 36px;
+	padding: 0 var(--s-4);
 	/* Transparent until forced colours draws it. */
 	border: 1px solid transparent;
-	border-radius: var(--r-full);
+	border-radius: var(--r-md);
 	background: transparent;
 	color: var(--text);
 	font-size: var(--text-md);
@@ -504,24 +505,22 @@ dialog {
 .btn:disabled,
 .btn[aria-disabled='true'],
 .icon-btn:disabled,
-.icon-btn[aria-disabled='true'],
-.chip:disabled,
-.chip[aria-disabled='true'] {
+.icon-btn[aria-disabled='true'] {
 	opacity: var(--disabled-opacity);
 	cursor: default;
 }
 
-/* 40px circle. Sits on --surface or --bg by default; on a --surface-2 parent
-   add .on-2 so hover steps one shade further. */
+/* 32px rounded square. Sits on --surface or --bg by default; on a --surface-2
+   parent add .on-2 so hover steps one shade further. */
 .icon-btn {
 	--icon-btn-hover: var(--surface-2);
 	display: inline-grid;
 	flex: none;
 	place-items: center;
-	width: 40px;
-	height: 40px;
+	width: 32px;
+	height: 32px;
 	border: 1px solid transparent;
-	border-radius: var(--r-full);
+	border-radius: var(--r-md);
 	background: transparent;
 	color: var(--text-2);
 	user-select: none;
@@ -535,15 +534,17 @@ dialog {
 }
 
 .icon-btn-sm {
-	width: 32px;
-	height: 32px;
+	width: 28px;
+	height: 28px;
+	border-radius: var(--r-sm);
 }
 
+/* On: a neutral fill, as in a desktop toolbar. The accent is kept for selection. */
 .icon-btn:active:not(:disabled, [aria-disabled='true']),
 .icon-btn[aria-pressed='true'],
 .icon-btn[aria-checked='true'] {
-	background: var(--accent-container);
-	color: var(--on-accent-container);
+	background: var(--surface-3);
+	color: var(--text);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -573,10 +574,6 @@ dialog {
 		background: var(--icon-btn-hover);
 	}
 
-	.icon-btn[aria-pressed='true']:hover,
-	.icon-btn[aria-checked='true']:hover {
-		background: var(--accent-container-hover);
-	}
 }
 
 @media (pointer: coarse) {
@@ -586,6 +583,7 @@ dialog {
 		height: 44px;
 	}
 
+	.btn,
 	.btn-sm {
 		height: 44px;
 	}
@@ -596,8 +594,8 @@ dialog {
 .field {
 	display: block;
 	width: 100%;
-	height: 48px;
-	padding: 0 var(--s-4);
+	height: 40px;
+	padding: 0 var(--s-3);
 	border: 1px solid var(--border-strong);
 	border-radius: var(--r-md);
 	background: var(--surface);
@@ -606,8 +604,10 @@ dialog {
 	line-height: var(--leading-md);
 }
 
-dialog .field {
-	height: 56px;
+@media (pointer: coarse) {
+	.field {
+		height: 48px;
+	}
 }
 
 /* A 2px border without moving the text: the ring is drawn on the border box. */
@@ -637,45 +637,6 @@ dialog .field {
 	select,
 	.field {
 		font-size: var(--text-lg);
-	}
-}
-
-/* ------------------------------------------------------------------- chips */
-
-.chip {
-	display: inline-flex;
-	flex: none;
-	align-items: center;
-	gap: var(--s-2);
-	height: 32px;
-	padding: 0 var(--s-3);
-	border: 1px solid var(--border-strong);
-	border-radius: var(--r-md);
-	background: transparent;
-	color: var(--text-2);
-	font-size: var(--text-md);
-	line-height: var(--leading-md);
-	font-weight: 500;
-	white-space: nowrap;
-	user-select: none;
-	transition: background-color var(--dur-hover) var(--ease-out);
-}
-
-.chip[aria-pressed='true'],
-.chip[aria-checked='true'] {
-	border-color: transparent;
-	background: var(--accent-container);
-	color: var(--on-accent-container);
-}
-
-@media (hover: hover) and (pointer: fine) {
-	.chip:hover:not(:disabled, [aria-disabled='true'], [aria-pressed='true'], [aria-checked='true']) {
-		background: var(--surface-2);
-	}
-
-	.chip[aria-pressed='true']:hover,
-	.chip[aria-checked='true']:hover {
-		background: var(--accent-container-hover);
 	}
 }
 
@@ -804,13 +765,10 @@ dialog .field {
 
 @media (forced-colors: active) {
 	.btn,
-	.icon-btn,
-	.chip {
+	.icon-btn {
 		border-color: ButtonText;
 	}
 
-	.chip[aria-pressed='true'],
-	.chip[aria-checked='true'],
 	.icon-btn[aria-pressed='true'],
 	.icon-btn[aria-checked='true'] {
 		border-color: Highlight;

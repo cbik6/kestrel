@@ -5,7 +5,6 @@
 	import { ui } from '#lib/state/ui.svelte.ts';
 	import type { Entry } from '#lib/types.ts';
 	import FileCard from './FileCard.svelte';
-	import FolderChip from './FolderChip.svelte';
 
 	let {
 		folders,
@@ -48,8 +47,12 @@
 		if (limit < total) limit += PAGE_SIZE;
 	};
 
+	// Folders and files share one CSS grid, so Up and Down are plain column
+	// arithmetic over the whole order. `handleCollectionKeydown` reads the
+	// column count from the `data-grid="files"` element; `folderCount: 0` tells
+	// it there is no separate folder section to step across.
 	function onkeydown(e: KeyboardEvent) {
-		if (root) handleCollectionKeydown(e, { root, view: 'grid', folderCount: folders.length });
+		if (root) handleCollectionKeydown(e, { root, view: 'grid', folderCount: 0 });
 	}
 </script>
 
@@ -62,93 +65,59 @@
 	tabindex="-1"
 	{onkeydown}
 >
-	{#if shownFolders.length}
-		<h2 id="h-folders">Folders</h2>
-		<div class="folders" role="group" aria-labelledby="h-folders" data-grid="folders">
-			{#each shownFolders as entry, i (entry.path)}
-				<FolderChip
-					{entry}
-					selected={selection.has(entry.path)}
-					cursor={tabStop === entry.path}
-					pos={i + 1}
-					setsize={total}
-				/>
-			{/each}
-		</div>
-	{/if}
-	{#if shownFiles.length}
-		<h2 id="h-files">Files</h2>
-		<div class="files" role="group" aria-labelledby="h-files" data-grid="files">
-			{#each shownFiles as entry, i (entry.path)}
-				<FileCard
-					{entry}
-					{showLocation}
-					selected={selection.has(entry.path)}
-					cursor={tabStop === entry.path}
-					pos={folders.length + i + 1}
-					setsize={total}
-				/>
-			{/each}
-		</div>
-	{/if}
+	<div class="tiles" role="presentation" data-grid="files">
+		{#each shownFolders as entry, i (entry.path)}
+			<FileCard
+				{entry}
+				{showLocation}
+				selected={selection.has(entry.path)}
+				cursor={tabStop === entry.path}
+				pos={i + 1}
+				setsize={total}
+			/>
+		{/each}
+		{#each shownFiles as entry, i (entry.path)}
+			<FileCard
+				{entry}
+				{showLocation}
+				selected={selection.has(entry.path)}
+				cursor={tabStop === entry.path}
+				pos={folders.length + i + 1}
+				setsize={total}
+			/>
+		{/each}
+	</div>
 	{#if limit < total}
 		<div class="sentinel" use:nearEnd={more}></div>
 	{/if}
 </div>
 
 <style>
+	/* The tiles carry 4px of padding of their own, so the thumbnails line up
+	   20px from the edge and sit 16px apart. */
 	.grid {
-		padding: 0 var(--s-5);
+		padding: var(--s-2) var(--s-4) 0;
 		outline: none;
 	}
 
-	h2 {
-		display: flex;
-		align-items: center;
-		height: 40px;
-		color: var(--text-2);
-		font-size: var(--text-md);
-		line-height: var(--leading-md);
-		font-weight: 500;
-		user-select: none;
-	}
-
-	/* More room above a heading than below it. */
-	.folders + h2 {
-		margin-top: var(--s-2);
-	}
-
-	.folders,
-	.files {
+	.tiles {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-		gap: var(--s-3);
-	}
-
-	.files {
-		gap: var(--s-4);
+		grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+		gap: var(--s-2);
 	}
 
 	.sentinel {
 		height: 1px;
 	}
 
-	@media (min-width: 768px) and (max-width: 1023px) {
-		.folders,
-		.files {
-			grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-		}
-	}
-
 	@media (max-width: 767px) {
 		.grid {
-			padding: 0 var(--s-3);
+			padding: var(--s-1) var(--s-2) 0;
 		}
 
-		.folders,
-		.files {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: var(--s-2);
+		.tiles {
+			grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+			gap: var(--s-1);
 		}
 	}
 </style>

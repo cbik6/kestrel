@@ -283,19 +283,20 @@
 
 	.left .panel {
 		padding-left: env(safe-area-inset-left);
-		border-radius: 0 var(--r-xl) var(--r-xl) 0;
+		/* Docked to the edge: square, with a hairline on the open side. */
+		border-right: 1px solid var(--border);
 		background: var(--bg);
 	}
 
 	.right .panel {
 		padding-right: env(safe-area-inset-right);
-		border-radius: var(--r-xl) 0 0 var(--r-xl);
+		border-left: 1px solid var(--border);
 	}
 
 	.bottom .panel {
 		max-height: 85dvh;
 		padding-bottom: env(safe-area-inset-bottom);
-		border-radius: var(--r-xl) var(--r-xl) 0 0;
+		border-radius: var(--r-lg) var(--r-lg) 0 0;
 	}
 
 	.handle {
@@ -303,7 +304,7 @@
 		width: 32px;
 		height: 4px;
 		margin: var(--s-2) auto;
-		border-radius: var(--r-full);
+		border-radius: var(--r-sm);
 		background: var(--border-strong);
 	}
 

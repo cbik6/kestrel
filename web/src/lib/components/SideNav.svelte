@@ -6,12 +6,13 @@
 	import { listing } from '#lib/state/listing.svelte.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 	import { ui } from '#lib/state/ui.svelte.ts';
+	import AccountMenu from './AccountMenu.svelte';
 	import Icon from './Icon.svelte';
-	import NewButton from './NewButton.svelte';
 	import StatusReadout from './StatusReadout.svelte';
 
-	// The left nav: New, Library, Recent, the library's top-level folders and
-	// the status readout. Drawn inline at >= 1024px and inside the drawer below.
+	// The left nav: the brand, Library, Recent, the library's top-level folders,
+	// then the status readout and the account row at the foot. Drawn as a column
+	// at >= 1024px and inside the drawer below.
 
 	let { inDrawer = false }: { inDrawer?: boolean } = $props();
 
@@ -31,18 +32,12 @@
 </script>
 
 <nav class="nav" class:drawer={inDrawer} aria-label="Folders">
-	{#if inDrawer}
-		<div class="head">
-			<a class="brand" href="/" aria-label="Kestrel, go to Library">
-				<img src={asset('favicon.svg')} alt="" width="28" height="28" />
-				<span>Kestrel</span>
-			</a>
-		</div>
-	{/if}
-
-	{#if !session.readOnly}
-		<NewButton variant="nav" inline={inDrawer} />
-	{/if}
+	<div class="head">
+		<a class="brand" href="/" aria-label="Kestrel, go to Library" onclick={() => reloadIfCurrent('/')}>
+			<img src={asset('favicon.svg')} alt="" width="20" height="20" />
+			<span>Kestrel</span>
+		</a>
+	</div>
 
 	<a
 		class="item"
@@ -51,7 +46,7 @@
 		use:dropTarget={{ dir: '' }}
 		onclick={() => reloadIfCurrent('/')}
 	>
-		<Icon name="library" />
+		<Icon name="library" size={18} />
 		<span class="truncate">Library</span>
 	</a>
 	<a
@@ -60,7 +55,7 @@
 		aria-current={listing.isRecent ? 'page' : undefined}
 		onclick={() => reloadIfCurrent(recentHref)}
 	>
-		<Icon name="clock" />
+		<Icon name="clock" size={18} />
 		<span class="truncate">Recent</span>
 	</a>
 
@@ -78,7 +73,7 @@
 						use:dropTarget={{ dir: folder.path }}
 						onclick={() => reloadIfCurrent(href)}
 					>
-						<Icon name="folder" filled={topSegment === folder.name} />
+						<Icon name="folder" size={18} filled={topSegment === folder.name} />
 						<span class="truncate">{folder.name}</span>
 					</a>
 				</li>
@@ -88,6 +83,7 @@
 
 	<div class="foot">
 		<StatusReadout />
+		<AccountMenu />
 	</div>
 </nav>
 
@@ -97,19 +93,20 @@
 		flex-direction: column;
 		height: 100%;
 		min-height: 0;
-		padding: var(--s-2) var(--s-3) var(--s-3);
+		padding: 0 var(--s-2);
 	}
 
 	.nav.drawer {
-		padding-top: 0;
-		padding-bottom: max(var(--s-3), env(safe-area-inset-bottom));
+		padding-bottom: env(safe-area-inset-bottom);
 	}
 
+	/* As tall as the content toolbar beside it, so the two top rows line up. */
 	.head {
 		display: flex;
 		flex: none;
 		align-items: center;
-		height: var(--topbar-h);
+		height: var(--toolbar-h);
+		margin-bottom: var(--s-2);
 		padding-top: env(safe-area-inset-top);
 		box-sizing: content-box;
 	}
@@ -117,32 +114,48 @@
 	.brand {
 		display: inline-flex;
 		align-items: center;
-		gap: var(--s-3);
+		gap: var(--s-2);
 		padding: var(--s-1) var(--s-2);
-		border-radius: var(--r-md);
+		border-radius: var(--r-sm);
 		color: var(--text);
-		font-size: var(--text-2xl);
-		line-height: var(--leading-2xl);
+		font-size: var(--text-lg);
+		line-height: var(--leading-lg);
 		font-weight: 600;
+		letter-spacing: -0.01em;
 	}
 
 	.item {
+		position: relative;
 		display: flex;
 		flex: none;
 		align-items: center;
-		gap: var(--s-3);
-		height: 36px;
-		padding: 0 var(--s-4) 0 var(--s-3);
-		border-radius: var(--r-full);
+		gap: var(--s-2);
+		height: 32px;
+		padding: 0 var(--s-3);
+		border-radius: var(--r-sm);
 		color: var(--text-2);
+		font-size: var(--text-sm);
+		line-height: var(--leading-sm);
 		font-weight: 500;
 		outline-offset: -2px;
 		transition: background-color var(--dur-hover) var(--ease-out);
 	}
 
+	/* Where you are: a neutral fill and an accent bar on the left edge. */
 	.item[aria-current='page'] {
-		background: var(--accent-container);
-		color: var(--on-accent-container);
+		background: var(--surface-3);
+		color: var(--text);
+	}
+
+	.item[aria-current='page']::before {
+		content: '';
+		position: absolute;
+		top: var(--s-2);
+		bottom: var(--s-2);
+		left: 0;
+		width: 2px;
+		border-radius: var(--r-sm);
+		background: var(--accent);
 	}
 
 	.item:active:not([aria-current='page']) {
@@ -151,11 +164,7 @@
 
 	@media (hover: hover) and (pointer: fine) {
 		.item:hover:not([aria-current='page']) {
-			background: var(--surface-3);
-		}
-
-		.item[aria-current='page']:hover {
-			background: var(--accent-container-hover);
+			background: var(--surface-2);
 		}
 	}
 
@@ -170,7 +179,7 @@
 
 	.label {
 		flex: none;
-		padding: var(--s-4) var(--s-4) var(--s-1);
+		padding: var(--s-4) var(--s-3) var(--s-1);
 		color: var(--text-3);
 		font-size: var(--text-xs);
 		line-height: var(--leading-xs);
@@ -181,26 +190,36 @@
 	.folders {
 		flex: 0 1 auto;
 		min-height: 0;
-		margin: 0 calc(-1 * var(--s-3));
-		padding: 0 var(--s-3) var(--s-2);
+		margin: 0 calc(-1 * var(--s-2));
+		padding: 0 var(--s-2) var(--s-2);
 		overflow-y: auto;
 		overscroll-behavior: contain;
+		scrollbar-width: thin;
 	}
 
+	/* Status and account, pinned to the bottom under a full-width hairline. */
 	.foot {
 		flex: none;
-		margin-top: auto;
+		margin: auto calc(-1 * var(--s-2)) 0;
+		padding: 0 var(--s-2) var(--s-2);
+		border-top: 1px solid var(--border);
 	}
 
 	@media (pointer: coarse) {
 		.item {
 			height: 44px;
+			font-size: var(--text-md);
+			line-height: var(--leading-md);
 		}
 	}
 
 	@media (forced-colors: active) {
 		.item[aria-current='page'] {
 			outline: 2px solid Highlight;
+		}
+
+		.item[aria-current='page']::before {
+			background: Highlight;
 		}
 	}
 </style>
