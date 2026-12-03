@@ -4,8 +4,10 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"encoding/binary"
 	"errors"
 	"fmt"
+	"hash/crc32"
 	"image"
 	"image/color"
 	"image/jpeg"
@@ -13,6 +15,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"github.com/cbik6/kestrel/server/internal/library"
@@ -183,4 +186,97 @@ func minimalPDF() []byte {
 	}
 	fmt.Fprintf(&buf, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", len(objs)+1, xref)
 	return buf.Bytes()
+}
+
+func TestTransparentImageIsFlattenedOnWhite(t *testing.T) {
+	svc := newService(t, map[string][]byte{"logo.png": pngOf(t, 64, 64)})
+	img, err := get(t, svc, "logo.png", Small)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r, g, b, _ := img.At(32, 32).RGBA(); r>>8 < 250 || g>>8 < 250 || b>>8 < 250 {
+		t.Errorf("transparent pixel became #%02x%02x%02x, want white", r>>8, g>>8, b>>8)
+	}
+}
+
+// hugePNG is the start of a PNG whose header claims w x h pixels. Reading
+// the size needs no more of the file.
+func hugePNG(w, h uint32) []byte {
+	ihdr := []byte("IHDR")
+	ihdr = binary.BigEndian.AppendUint32(ihdr, w)
+	ihdr = binary.BigEndian.AppendUint32(ihdr, h)
+	ihdr = append(ihdr, 8, 2, 0, 0, 0) // 8-bit RGB
+	out := []byte("\x89PNG\r\n\x1a\n")
+	out = binary.BigEndian.AppendUint32(out, 13)
+	out = append(out, ihdr...)
+	return binary.BigEndian.AppendUint32(out, crc32.ChecksumIEEE(ihdr))
+}
+
+func TestHugeImageIsNotDecoded(t *testing.T) {
+	svc := newService(t, map[string][]byte{"huge.png": hugePNG(20000, 20000)})
+	if _, err := get(t, svc, "huge.png", Small); !errors.Is(err, ErrUnsupported) {
+		t.Errorf("400-megapixel image: got %v, want ErrUnsupported", err)
+	}
+}
+
+func TestRenamedFileKeepsItsThumbnail(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("thumbnails are keyed by path where there are no inodes")
+	}
+	svc := newService(t, map[string][]byte{"old.jpg": jpegOf(t, 80, 40)})
+	root := svc.lib.Root()
+	info, err := root.Stat("old.jpg")
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := svc.Get(context.Background(), "old.jpg", info, Small)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := root.Rename("old.jpg", "new.jpg"); err != nil {
+		t.Fatal(err)
+	}
+	if info, err = root.Stat("new.jpg"); err != nil {
+		t.Fatal(err)
+	}
+	after, err := svc.Get(context.Background(), "new.jpg", info, Small)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if after != before {
+		t.Errorf("renamed file got a new thumbnail %s, want the cached %s", after, before)
+	}
+}
+
+func TestCancelledRequestDoesNotFailTheRender(t *testing.T) {
+	svc := newService(t, map[string][]byte{"photo.jpg": jpegOf(t, 80, 40)})
+	info, err := svc.lib.Root().Stat("photo.jpg")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Hold the only free slots so the first request has to wait.
+	for range cap(svc.sem) {
+		svc.sem <- struct{}{}
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	first := make(chan error, 1)
+	go func() {
+		_, err := svc.Get(ctx, "photo.jpg", info, Small)
+		first <- err
+	}()
+	second := make(chan error, 1)
+	go func() {
+		_, err := svc.Get(context.Background(), "photo.jpg", info, Small)
+		second <- err
+	}()
+	cancel()
+	if err := <-first; !errors.Is(err, context.Canceled) {
+		t.Errorf("cancelled request: got %v, want context.Canceled", err)
+	}
+	for range cap(svc.sem) {
+		<-svc.sem
+	}
+	if err := <-second; err != nil {
+		t.Errorf("the other request for the same thumbnail failed: %v", err)
+	}
 }

@@ -42,14 +42,14 @@ export function familyOf(e: Entry): Family {
 	return 'other';
 }
 
-/** The short label printed on a file's type mark: "PDF", "XLSX", "JPG". */
+/** A file's short type label: "PDF", "XLSX", "JPG". */
 export function markOf(e: Entry): string {
 	const ext = extOf(e.name);
 	if (!ext || ext.length > 4) return 'FILE';
 	return ext === 'jpeg' ? 'JPG' : ext.toUpperCase();
 }
 
-/** The type keys, in keypad order. */
+/** The type filters, in the order the chips are drawn. */
 export const familyKeys: { id: Family; label: string }[] = [
 	{ id: 'pdf', label: 'PDF' },
 	{ id: 'doc', label: 'Docs' },
@@ -92,9 +92,31 @@ export function previewOf(e: Entry): Preview {
 	return e.thumb ? 'thumb' : 'none';
 }
 
-/** Page shape for type plates, so previews sit at one scale on one baseline. */
-export function pageShape(f: Family): 'portrait' | 'landscape' | 'square' {
-	if (f === 'slides' || f === 'sheet' || f === 'media') return 'landscape';
-	if (f === 'pdf' || f === 'doc' || f === 'other') return 'portrait';
-	return 'square';
+/** The glyph `TypeIcon` draws: families, with media split into video and audio. */
+export type TypeGlyph = 'folder' | 'pdf' | 'doc' | 'sheet' | 'slides' | 'image' | 'video' | 'audio' | 'archive' | 'other';
+
+export function glyphOf(e: Entry): TypeGlyph {
+	const family = familyOf(e);
+	if (family === 'media') return e.kind === 'audio' ? 'audio' : 'video';
+	return family;
 }
+
+/** OS litter that folder uploads skip. */
+export const junkNames = new Set(['.DS_Store', 'Thumbs.db', 'desktop.ini']);
+
+/** A half-written upload: never shown as a file. */
+export const isUploadTemp = (name: string) => /^\..+\.kestrel-upload$/.test(name);
+
+/** The `Icon` each glyph draws and the `--t-*` colour it takes. */
+export const glyphIcons: Record<TypeGlyph, { icon: string; tone: string }> = {
+	folder: { icon: 'folder', tone: 'folder' },
+	pdf: { icon: 'pdf', tone: 'pdf' },
+	doc: { icon: 'document', tone: 'doc' },
+	sheet: { icon: 'sheet', tone: 'sheet' },
+	slides: { icon: 'slides', tone: 'slides' },
+	image: { icon: 'image', tone: 'image' },
+	video: { icon: 'video', tone: 'media' },
+	audio: { icon: 'audio', tone: 'media' },
+	archive: { icon: 'archive', tone: 'archive' },
+	other: { icon: 'other', tone: 'other' }
+};

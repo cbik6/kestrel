@@ -23,6 +23,14 @@ const Dimensions = 512
 // ErrDisabled is returned when no ML service is configured.
 var ErrDisabled = errors.New("ML service is not configured")
 
+// States of the ML service, as reported by State.
+const (
+	StateOff     = "off"     // no ML service is configured
+	StateLoading = "loading" // up, but still loading its models
+	StateDown    = "down"    // unreachable or failing
+	StateOK      = "ok"
+)
+
 // Embedding is one vector returned by the ML service.
 type Embedding struct {
 	Vector []float32 `json:"embedding"`
@@ -36,7 +44,7 @@ type Client struct {
 
 	mu      sync.Mutex
 	checked time.Time
-	up      bool
+	state   string
 }
 
 // New returns a client for base, or nil when base is empty.
@@ -51,29 +59,39 @@ func New(base string) *Client {
 func (c *Client) Enabled() bool { return c != nil }
 
 // Available reports whether the service is up and its models are loaded.
-// The answer is cached for 30 seconds.
 func (c *Client) Available(ctx context.Context) bool {
+	return c.State(ctx) == StateOK
+}
+
+// State reports whether the service is off, loading its models, down or
+// ready. The answer is cached for 30 seconds.
+func (c *Client) State(ctx context.Context) string {
 	if c == nil {
-		return false
+		return StateOff
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if time.Since(c.checked) < 30*time.Second {
-		return c.up
+		return c.state
 	}
 	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
-	c.up = false
+	c.state = StateDown
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.base+"/health", nil)
 	if err == nil {
 		resp, err := c.http.Do(req)
 		if err == nil {
-			c.up = resp.StatusCode == http.StatusOK
+			switch resp.StatusCode {
+			case http.StatusOK:
+				c.state = StateOK
+			case http.StatusServiceUnavailable:
+				c.state = StateLoading
+			}
 			resp.Body.Close()
 		}
 	}
 	c.checked = time.Now()
-	return c.up
+	return c.state
 }
 
 // EmbedText returns the CLIP text embedding for a search query.

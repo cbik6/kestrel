@@ -35,6 +35,12 @@ func (s *Server) webHandler() http.Handler {
 				return
 			}
 		}
+		// A missing build asset is a 404, not the app shell: a stale tab
+		// asking for a script from an older build must not get HTML.
+		if strings.HasPrefix(p, "_app/") {
+			writeError(w, http.StatusNotFound, "not found")
+			return
+		}
 		if indexErr != nil {
 			http.Error(w, "index.html missing from web build", http.StatusInternalServerError)
 			return

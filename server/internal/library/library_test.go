@@ -1,10 +1,13 @@
 package library
 
 import (
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
+	"time"
 )
 
 func TestClean(t *testing.T) {
@@ -131,6 +134,47 @@ func TestThumbSource(t *testing.T) {
 	for name, want := range cases {
 		if got := ThumbSource(name); got != want {
 			t.Errorf("ThumbSource(%q) = %q, want %q", name, got, want)
+		}
+	}
+}
+
+func TestListHidesJunkAndInvalidNames(t *testing.T) {
+	dir := t.TempDir()
+	for _, name := range []string{"a.txt", ".dotfile", ".DS_Store", ".x" + UploadTempSuffix} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Mkdir(filepath.Join(dir, "@eaDir"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	// Not every filesystem can store a name that isn't UTF-8.
+	_ = os.WriteFile(filepath.Join(dir, "bad\xff.txt"), []byte("x"), 0o644)
+
+	l, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer l.Close()
+	entries, err := l.List("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, e := range entries {
+		got = append(got, e.Name)
+	}
+	slices.Sort(got)
+	if want := []string{".dotfile", "a.txt"}; !slices.Equal(got, want) {
+		t.Errorf("listed %q, want %q", got, want)
+	}
+}
+
+func TestNewEntryClampsModTime(t *testing.T) {
+	for _, mt := range []time.Time{time.Unix(1<<40, 0), time.Unix(-1<<40, 0)} {
+		e := NewEntry("a.txt", false, 1, mt)
+		if _, err := json.Marshal(e); err != nil {
+			t.Errorf("entry with mtime in year %d can't be sent as JSON: %v", mt.Year(), err)
 		}
 	}
 }

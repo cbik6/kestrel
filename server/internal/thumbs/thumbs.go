@@ -1,8 +1,9 @@
 // Package thumbs creates and caches JPEG thumbnails for images, videos, PDFs
 // and Office/ODF documents that carry a saved preview.
 //
-// Thumbnails are keyed by path, size and modification time, so a changed
-// file gets a new thumbnail automatically and the cache never needs the
+// Thumbnails are keyed by the file's identity (device and inode), size and
+// modification time, so a changed file gets a new thumbnail automatically, a
+// renamed or moved one keeps its thumbnail, and the cache never needs the
 // database.
 package thumbs
 
@@ -60,12 +61,8 @@ func (s Size) pixels() int {
 // ErrUnsupported means Kestrel can't make a thumbnail for the file.
 var ErrUnsupported = errors.New("thumbnail not supported for this file")
 
-// background fills transparent areas of images, matching the UI's tile
-// color; paper does the same for document pages.
-var (
-	background = color.NRGBA{R: 0x1e, G: 0x20, B: 0x24, A: 0xff}
-	paper      = color.NRGBA{R: 0xff, G: 0xff, B: 0xff, A: 0xff}
-)
+// paper fills the transparent areas of images and document pages.
+var paper = color.NRGBA{R: 0xff, G: 0xff, B: 0xff, A: 0xff}
 
 // Limits for previews stored inside Office files, which are untrusted.
 const (
@@ -73,11 +70,22 @@ const (
 	maxPreviewPixels = 40_000_000
 )
 
-// Service generates thumbnails, at most `concurrency` at a time.
+// maxImagePixels is the largest image decoded in Go. A decoded image takes
+// about 4 bytes per pixel, so anything larger could use up the memory.
+const maxImagePixels = 100_000_000
+
+// renderTimeout bounds one render, including the wait for a free slot.
+const renderTimeout = 2 * time.Minute
+
+// Service generates thumbnails, at most `concurrency` at a time for requests
+// and one fewer for background jobs.
 type Service struct {
-	lib    *library.Library
-	dir    string
-	sem    chan struct{}
+	lib *library.Library
+	dir string
+	// Requests and background jobs have separate limits, so a busy job
+	// queue never holds up a thumbnail someone is waiting for.
+	sem      chan struct{}
+	jobSem   chan struct{}
 	group    singleflight.Group
 	ffmpeg   string
 	pdftoppm string
@@ -85,23 +93,57 @@ type Service struct {
 
 // New creates a Service that stores thumbnails under dir.
 func New(lib *library.Library, dir string, concurrency int) (*Service, error) {
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return nil, err
+	// Check every folder New creates, so a cache that belongs to another
+	// user (a changed PUID) fails here, not on every thumbnail later.
+	for _, d := range []string{dir, filepath.Join(dir, string(Small)), filepath.Join(dir, string(Large))} {
+		if err := mkdirShared(d); err != nil {
+			return nil, err
+		}
+		probe, err := os.CreateTemp(d, ".probe-*")
+		if err != nil {
+			return nil, fmt.Errorf("%s is not writable by user %d (was it created with a different PUID? "+
+				"change its owner or delete the cache volume): %w", d, os.Getuid(), err)
+		}
+		probe.Close()
+		os.Remove(probe.Name())
 	}
 	ffmpeg, _ := exec.LookPath("ffmpeg")
 	pdftoppm, _ := exec.LookPath("pdftoppm")
+	concurrency = max(1, concurrency)
 	return &Service{
 		lib:      lib,
 		dir:      dir,
-		sem:      make(chan struct{}, max(1, concurrency)),
+		sem:      make(chan struct{}, concurrency),
+		jobSem:   make(chan struct{}, max(1, concurrency-1)),
 		ffmpeg:   ffmpeg,
 		pdftoppm: pdftoppm,
 	}, nil
 }
 
+// mkdirShared creates dir, world-writable so the cache keeps working when
+// the server later runs as a different user (PUID). The explicit chmod is
+// needed because the umask applies to Mkdir; it fails harmlessly on a
+// folder that another user created.
+func mkdirShared(dir string) error {
+	if err := os.MkdirAll(dir, 0o777); err != nil {
+		return err
+	}
+	_ = os.Chmod(dir, 0o777)
+	return nil
+}
+
 // Get returns the path of the cached thumbnail for rel, creating it first if
 // needed. Concurrent requests for the same thumbnail share one render.
 func (s *Service) Get(ctx context.Context, rel string, info fs.FileInfo, size Size) (string, error) {
+	return s.get(ctx, rel, info, size, s.sem)
+}
+
+// GetForJob is Get for background jobs, which have their own, lower limit.
+func (s *Service) GetForJob(ctx context.Context, rel string, info fs.FileInfo, size Size) (string, error) {
+	return s.get(ctx, rel, info, size, s.jobSem)
+}
+
+func (s *Service) get(ctx context.Context, rel string, info fs.FileInfo, size Size, sem chan struct{}) (string, error) {
 	src := library.ThumbSource(rel)
 	if info.IsDir() || src == library.ThumbNone {
 		return "", ErrUnsupported
@@ -112,16 +154,21 @@ func (s *Service) Get(ctx context.Context, rel string, info fs.FileInfo, size Si
 		return dst, nil
 	}
 
-	_, err, _ := s.group.Do(dst, func() (any, error) {
+	// The render is shared, so it must not stop when the first caller goes
+	// away: it runs under its own deadline, and each caller waits only as
+	// long as its own context allows.
+	done := s.group.DoChan(dst, func() (any, error) {
 		if _, err := os.Stat(dst); err == nil {
 			return nil, nil
 		}
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), renderTimeout)
+		defer cancel()
 		select {
-		case s.sem <- struct{}{}:
+		case sem <- struct{}{}:
 		case <-ctx.Done():
 			return nil, ctx.Err()
 		}
-		defer func() { <-s.sem }()
+		defer func() { <-sem }()
 
 		data, err := s.render(ctx, rel, src, size.pixels())
 		if err != nil {
@@ -129,10 +176,15 @@ func (s *Service) Get(ctx context.Context, rel string, info fs.FileInfo, size Si
 		}
 		return nil, writeAtomic(dst, data)
 	})
-	if err != nil {
-		return "", err
+	select {
+	case res := <-done:
+		if res.Err != nil {
+			return "", res.Err
+		}
+		return dst, nil
+	case <-ctx.Done():
+		return "", ctx.Err()
 	}
-	return dst, nil
 }
 
 func (s *Service) render(ctx context.Context, rel, src string, px int) ([]byte, error) {
@@ -143,7 +195,7 @@ func (s *Service) render(ctx context.Context, rel, src string, px int) ([]byte, 
 		return s.renderPackage(rel, px)
 	case library.ThumbImage:
 		data, err := s.renderImage(rel, px)
-		if err == nil || s.ffmpeg == "" {
+		if err == nil || s.ffmpeg == "" || errors.Is(err, ErrUnsupported) {
 			return data, err
 		}
 		// Go can't decode some formats (HEIC, AVIF); let ffmpeg try.
@@ -160,11 +212,22 @@ func (s *Service) renderImage(rel string, px int) ([]byte, error) {
 		return nil, err
 	}
 	defer f.Close()
+	// Check the size in the header before decoding the whole image.
+	cfg, _, err := image.DecodeConfig(f)
+	if err != nil {
+		return nil, err
+	}
+	if int64(cfg.Width)*int64(cfg.Height) > maxImagePixels {
+		return nil, ErrUnsupported
+	}
+	if _, err := f.Seek(0, io.SeekStart); err != nil {
+		return nil, err
+	}
 	img, err := imaging.Decode(f, imaging.AutoOrientation(true))
 	if err != nil {
 		return nil, err
 	}
-	return encode(img, px, background)
+	return encode(img, px)
 }
 
 // renderPDF renders the first page with pdftoppm (poppler-utils), scaled so
@@ -238,14 +301,14 @@ func (s *Service) renderPackage(rel string, px int) ([]byte, error) {
 			return nil, err
 		}
 		cfg, _, err := image.DecodeConfig(bytes.NewReader(data))
-		if err != nil || cfg.Width*cfg.Height > maxPreviewPixels {
+		if err != nil || int64(cfg.Width)*int64(cfg.Height) > maxPreviewPixels {
 			return nil, ErrUnsupported
 		}
 		img, err := imaging.Decode(bytes.NewReader(data))
 		if err != nil {
 			return nil, ErrUnsupported
 		}
-		return encode(img, px, paper)
+		return encode(img, px)
 	}
 	return nil, ErrUnsupported
 }
@@ -259,14 +322,14 @@ func isPackagePreview(name string) bool {
 	return false
 }
 
-func encode(img image.Image, px int, bg color.NRGBA) ([]byte, error) {
+func encode(img image.Image, px int) ([]byte, error) {
 	b := img.Bounds()
 	if b.Dx() > px || b.Dy() > px {
 		img = imaging.Fit(img, px, px, imaging.CatmullRom)
 	}
-	// JPEG has no alpha channel, so flatten onto the tile color.
+	// JPEG has no alpha channel, so flatten onto white.
 	b = img.Bounds()
-	flat := imaging.New(b.Dx(), b.Dy(), bg)
+	flat := imaging.New(b.Dx(), b.Dy(), paper)
 	flat = imaging.Overlay(flat, img, image.Pt(0, 0), 1.0)
 
 	var buf bytes.Buffer
@@ -311,7 +374,7 @@ func (s *Service) renderFFmpeg(ctx context.Context, rel string, video bool, px i
 func cacheKey(rel string, info fs.FileInfo, size Size) string {
 	h := sha256.New()
 	for _, part := range []string{
-		rel,
+		fileID(rel, info),
 		strconv.FormatInt(info.Size(), 10),
 		strconv.FormatInt(info.ModTime().UnixNano(), 10),
 		string(size),
@@ -324,7 +387,7 @@ func cacheKey(rel string, info fs.FileInfo, size Size) string {
 
 func writeAtomic(dst string, data []byte) error {
 	dir := filepath.Dir(dst)
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := mkdirShared(dir); err != nil {
 		return err
 	}
 	tmp, err := os.CreateTemp(dir, ".tmp-*")
@@ -332,6 +395,12 @@ func writeAtomic(dst string, data []byte) error {
 		return err
 	}
 	if _, err := tmp.Write(data); err != nil {
+		tmp.Close()
+		os.Remove(tmp.Name())
+		return err
+	}
+	// CreateTemp makes the file private; see mkdirShared.
+	if err := tmp.Chmod(0o644); err != nil {
 		tmp.Close()
 		os.Remove(tmp.Name())
 		return err

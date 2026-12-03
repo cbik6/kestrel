@@ -1,23 +1,42 @@
 <script lang="ts">
-	import { api, errorMessage } from '#lib/api.ts';
+	import { onMount } from 'svelte';
+	import { asset } from '$app/paths';
+	import { api, ApiError, errorMessage } from '#lib/api.ts';
+
+	// Sign in, or on first run create the admin account.
 
 	let { setup, onDone }: { setup: boolean; onDone: () => void } = $props();
 
+	const uid = $props.id();
 	let username = $state('');
 	let password = $state('');
 	let busy = $state(false);
 	let error = $state('');
+	let first = $state<HTMLInputElement>();
+
+	// `autofocus` does nothing once the page has loaded: focus by hand.
+	onMount(() => first?.focus());
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
+		if (busy) return;
 		busy = true;
 		error = '';
+		const creating = setup;
 		try {
-			if (setup) await api.setup(username, password);
+			if (creating) await api.setup(username, password);
 			else await api.login(username, password);
 			onDone();
 		} catch (e) {
-			error = errorMessage(e);
+			if (creating && e instanceof ApiError && e.status === 409) {
+				// The account was created somewhere else in the meantime. Read the
+				// status again, which turns this form into the sign-in form.
+				error = 'Kestrel has already been set up. Sign in with the admin account.';
+				password = '';
+				onDone();
+			} else {
+				error = errorMessage(e);
+			}
 		} finally {
 			busy = false;
 		}
@@ -25,82 +44,122 @@
 </script>
 
 <main class="center">
-	<form class="unit" onsubmit={submit}>
-		<h1><i class="dot" aria-hidden="true"></i>Kestrel</h1>
-		<p class="muted">
-			{setup
-				? 'Create the admin account to finish setting up your file browser.'
-				: 'Sign in to your file browser.'}
-		</p>
-		<label>
-			<span class="label">Username</span>
-			<input class="field" bind:value={username} autocomplete="username" required />
-		</label>
-		<label>
-			<span class="label">Password</span>
-			<input
-				class="field"
-				type="password"
-				bind:value={password}
-				autocomplete={setup ? 'new-password' : 'current-password'}
-				minlength={setup ? 8 : undefined}
-				required
-			/>
-			{#if setup}<span class="hint">At least 8 characters.</span>{/if}
-		</label>
+	<form class="card" onsubmit={submit}>
+		<img src={asset('favicon.svg')} alt="" width="40" height="40" />
+		<p class="brand">Kestrel</p>
+		<p class="tagline">A self-hosted file browser</p>
+
+		<h1>{setup ? 'Create the admin account' : 'Sign in'}</h1>
+
+		<label for="{uid}-user">Username</label>
+		<input
+			bind:this={first}
+			bind:value={username}
+			id="{uid}-user"
+			class="field"
+			name="username"
+			autocomplete="username"
+			autocapitalize="off"
+			spellcheck="false"
+			required
+		/>
+
+		<label for="{uid}-pass">Password</label>
+		<input
+			bind:value={password}
+			id="{uid}-pass"
+			class="field"
+			type="password"
+			name="password"
+			autocomplete={setup ? 'new-password' : 'current-password'}
+			minlength={setup ? 8 : undefined}
+			aria-describedby={setup ? `${uid}-hint` : undefined}
+			required
+		/>
+		{#if setup}<p class="hint" id="{uid}-hint">At least 8 characters.</p>{/if}
+
 		{#if error}<p class="error" role="alert">{error}</p>{/if}
-		<button class="key signal" type="submit" disabled={busy}>
+
+		<button class="btn btn-filled" type="submit" disabled={busy}>
 			{busy ? 'One moment…' : setup ? 'Create account' : 'Sign in'}
 		</button>
 	</form>
 </main>
 
 <style>
-	.unit {
-		display: grid;
-		gap: 1.1rem;
-		width: min(100%, 23rem);
-		padding: 2.25rem 2rem 2rem;
-		border-radius: 12px;
-		background: var(--panel);
-		box-shadow:
-			0 1px 0 var(--key-light) inset,
-			0 2px 0 var(--key-skirt),
-			var(--shadow-page);
+	.card {
+		display: flex;
+		flex-direction: column;
+		width: min(100%, 400px);
+		padding: var(--s-8);
+		border-radius: var(--r-xl);
+		background: var(--surface);
+		text-align: left;
+	}
+
+	.brand {
+		margin-top: var(--s-4);
+		color: var(--text);
+		font-size: var(--text-2xl);
+		line-height: var(--leading-2xl);
+		font-weight: 600;
+	}
+
+	.tagline {
+		color: var(--text-2);
 	}
 
 	h1 {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		font-size: 1.6rem;
-		font-weight: 700;
-		letter-spacing: -0.02em;
-	}
-
-	.dot {
-		width: 0.85rem;
-		height: 0.85rem;
-		border-radius: 50%;
-		background: var(--signal);
+		margin-top: var(--s-8);
+		color: var(--text);
+		font-size: var(--text-lg);
+		line-height: var(--leading-lg);
 	}
 
 	label {
-		display: grid;
-		gap: 0.4rem;
+		margin: var(--s-4) 0 var(--s-1);
+		color: var(--text-2);
+		font-size: var(--text-sm);
+		line-height: var(--leading-sm);
+		font-weight: 500;
 	}
 
 	.field {
-		background: var(--housing);
+		height: 56px;
 	}
 
 	.hint {
-		color: var(--ink-3);
-		font-size: 0.82rem;
+		margin-top: var(--s-1);
+		color: var(--text-3);
+		font-size: var(--text-xs);
+		line-height: var(--leading-xs);
 	}
 
-	.key {
-		height: 2.6rem;
-		margin-top: 0.4rem;
+	.error {
+		margin-top: var(--s-4);
+		color: var(--danger);
+		font-size: var(--text-sm);
+		line-height: var(--leading-sm);
+	}
+
+	.btn {
+		align-self: flex-start;
+		margin-top: var(--s-6);
+	}
+
+	@media (max-width: 767px) {
+		.card {
+			padding: var(--s-6);
+		}
+
+		.btn {
+			align-self: stretch;
+		}
+	}
+
+	@media (forced-colors: active) {
+		.card {
+			border: 1px solid CanvasText;
+		}
 	}
 </style>

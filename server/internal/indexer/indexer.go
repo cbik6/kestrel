@@ -9,9 +9,13 @@ import (
 	"io/fs"
 	"log/slog"
 	"path"
+	"strings"
 	"sync/atomic"
 	"time"
+	"unicode/utf8"
 
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/cbik6/kestrel/server/internal/jobs"
@@ -22,6 +26,10 @@ import (
 var ErrScanRunning = errors.New("a scan is already running")
 
 const batchSize = 1000
+
+// uploadTempMaxAge is how old an upload's temporary file must be before a
+// scan removes it as left over from an interrupted upload.
+const uploadTempMaxAge = 24 * time.Hour
 
 // Indexer scans the library into Postgres.
 type Indexer struct {
@@ -136,12 +144,71 @@ func (ix *Indexer) IndexPath(ctx context.Context, rel string) error {
 	return ix.queue.EnqueuePending(ctx)
 }
 
+// renameSQL moves the row for $1, and every row below it, to $2. Keeping the
+// rows keeps their embeddings and their thumb_done and ml_done flags.
+const renameSQL = `
+UPDATE files SET
+    path   = $2::text || substr(path, char_length($1::text) + 1),
+    parent = CASE WHEN path = $1 THEN $3::text
+                  ELSE $2::text || substr(parent, char_length($1::text) + 1) END,
+    name   = CASE WHEN path = $1 THEN $4::text ELSE name END
+WHERE path = $1 OR path LIKE $5`
+
+// renameArgs returns the arguments of renameSQL.
+func renameArgs(from, to string) []any {
+	return []any{from, to, library.Parent(to), path.Base(to), library.EscapeLike(from) + "/%"}
+}
+
+// Rename updates the index after from was renamed or moved to to on disk.
+func (ix *Indexer) Rename(ctx context.Context, from, to string) error {
+	info, err := ix.lib.Root().Lstat(library.OSName(to))
+	// A file's kind follows its extension, and so does the work it needs.
+	// If that changed, index it again from scratch.
+	keep := err == nil && (info.IsDir() || strings.EqualFold(path.Ext(from), path.Ext(to)))
+	if keep {
+		err = pgx.BeginFunc(ctx, ix.pool, func(tx pgx.Tx) error {
+			// Rows for something that used to be at the new path are stale.
+			if _, err := tx.Exec(ctx,
+				"DELETE FROM files WHERE path = $1 OR path LIKE $2",
+				to, library.EscapeLike(to)+"/%"); err != nil {
+				return err
+			}
+			_, err := tx.Exec(ctx, renameSQL, renameArgs(from, to)...)
+			return err
+		})
+		if err != nil {
+			slog.Warn("rename in index failed; indexing again", "from", from, "to", to, "err", err)
+		}
+	}
+	if err := ix.IndexPath(ctx, from); err != nil {
+		return err
+	}
+	return ix.IndexPath(ctx, to)
+}
+
 // walk records rel and everything below it, stamped with gen.
 func (ix *Indexer) walk(ctx context.Context, rel string, gen int64) (int, error) {
-	start := library.FSName(rel)
 	b := &batch{}
 	count := 0
-	err := fs.WalkDir(ix.lib.FS(), start, func(p string, d fs.DirEntry, err error) error {
+	err := walkTree(ctx, ix.lib, rel, func(p string, info fs.FileInfo) error {
+		b.add(p, info)
+		count++
+		if b.len() >= batchSize {
+			return ix.flush(ctx, b, gen)
+		}
+		return nil
+	})
+	if err != nil {
+		return count, err
+	}
+	return count, ix.flush(ctx, b, gen)
+}
+
+// walkTree calls visit for rel and everything below it that belongs in the
+// index.
+func walkTree(ctx context.Context, lib *library.Library, rel string, visit func(p string, info fs.FileInfo) error) error {
+	start := library.FSName(rel)
+	return fs.WalkDir(lib.FS(), start, func(p string, d fs.DirEntry, err error) error {
 		if ctxErr := ctx.Err(); ctxErr != nil {
 			return ctxErr
 		}
@@ -162,6 +229,16 @@ func (ix *Indexer) walk(ctx context.Context, rel string, gen int64) (int, error)
 			if d.IsDir() {
 				return fs.SkipDir
 			}
+			sweepUploadTemp(lib, p, d)
+			return nil
+		}
+		// Postgres only stores valid UTF-8, and the API couldn't name the
+		// file in JSON either.
+		if !utf8.ValidString(d.Name()) {
+			slog.Warn("scan: skipping a name that is not valid UTF-8", "path", strings.ToValidUTF8(p, "\uFFFD"))
+			if d.IsDir() {
+				return fs.SkipDir
+			}
 			return nil
 		}
 		if d.Type()&fs.ModeSymlink != 0 {
@@ -171,17 +248,23 @@ func (ix *Indexer) walk(ctx context.Context, rel string, gen int64) (int, error)
 		if err != nil {
 			return nil // removed while we were walking
 		}
-		b.add(p, info)
-		count++
-		if b.len() >= batchSize {
-			return ix.flush(ctx, b, gen)
-		}
-		return nil
+		return visit(p, info)
 	})
-	if err != nil {
-		return count, err
+}
+
+// sweepUploadTemp removes the temporary file of an upload that was
+// interrupted long ago (by a restart, for example).
+func sweepUploadTemp(lib *library.Library, p string, d fs.DirEntry) {
+	if d.IsDir() || !strings.HasSuffix(d.Name(), library.UploadTempSuffix) {
+		return
 	}
-	return count, ix.flush(ctx, b, gen)
+	info, err := d.Info()
+	if err != nil || time.Since(info.ModTime()) < uploadTempMaxAge {
+		return
+	}
+	if err := lib.Root().Remove(library.OSName(p)); err != nil {
+		slog.Warn("scan: remove leftover upload", "path", p, "err", err)
+	}
 }
 
 // batch collects rows column by column so a whole batch is written with a
@@ -237,11 +320,32 @@ func (ix *Indexer) flush(ctx context.Context, b *batch, gen int64) error {
 	if b.len() == 0 {
 		return nil
 	}
+	defer b.reset()
 	_, err := ix.pool.Exec(ctx, upsertSQL,
 		b.paths, b.parents, b.names, b.isDirs, b.sizes, b.mtimes, b.kinds, b.mimes, gen)
-	if err != nil {
-		return fmt.Errorf("save scan batch: %w", err)
+	// 22xxx is a data exception: a value the database won't take, such as
+	// a timestamp out of range. One such row must not lose the whole batch,
+	// or the scan, so save the rows one at a time and leave the bad ones out.
+	var pgErr *pgconn.PgError
+	if err == nil || !errors.As(err, &pgErr) || !strings.HasPrefix(pgErr.Code, "22") {
+		return wrapFlush(err)
 	}
-	b.reset()
+	for i := range b.len() {
+		if _, err := ix.pool.Exec(ctx, upsertSQL,
+			b.paths[i:i+1], b.parents[i:i+1], b.names[i:i+1], b.isDirs[i:i+1], b.sizes[i:i+1],
+			b.mtimes[i:i+1], b.kinds[i:i+1], b.mimes[i:i+1], gen); err != nil {
+			if !errors.As(err, &pgErr) || !strings.HasPrefix(pgErr.Code, "22") {
+				return wrapFlush(err)
+			}
+			slog.Warn("scan: skipping a file the database rejected", "path", b.paths[i], "err", err)
+		}
+	}
 	return nil
+}
+
+func wrapFlush(err error) error {
+	if err == nil {
+		return nil
+	}
+	return fmt.Errorf("save scan batch: %w", err)
 }

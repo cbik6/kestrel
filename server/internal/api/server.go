@@ -4,10 +4,14 @@ package api
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"io/fs"
 	"log/slog"
 	"net/http"
+	"runtime/debug"
+	"strings"
+	"syscall"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -47,9 +51,16 @@ func New(d Deps) *Server {
 // Handler returns the root HTTP handler.
 func (s *Server) Handler() http.Handler {
 	r := chi.NewRouter()
-	r.Use(middleware.RequestID, middleware.Logger, middleware.Recoverer)
+	r.Use(middleware.RequestID, middleware.Logger, recoverer, middleware.GetHead)
 
 	r.Route("/api", func(r chi.Router) {
+		r.NotFound(func(w http.ResponseWriter, r *http.Request) {
+			writeError(w, http.StatusNotFound, "not found")
+		})
+		r.MethodNotAllowed(func(w http.ResponseWriter, r *http.Request) {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+		})
+
 		r.Get("/health", s.health)
 		r.Get("/auth/status", s.authStatus)
 		r.Post("/auth/setup", s.setup)
@@ -62,6 +73,7 @@ func (s *Server) Handler() http.Handler {
 			r.Get("/files/raw", s.rawFile)
 			r.Get("/files/thumb", s.thumbnail)
 			r.Get("/search", s.search)
+			r.Get("/recent", s.recent)
 			r.Get("/stats", s.stats)
 
 			r.Group(func(r chi.Router) {
@@ -79,7 +91,29 @@ func (s *Server) Handler() http.Handler {
 	r.With(middleware.Compress(5)).Handle("/*", s.webHandler())
 
 	// Reject cross-site browser requests that change state (CSRF).
-	return http.NewCrossOriginProtection().Handler(r)
+	csrf := http.NewCrossOriginProtection()
+	csrf.SetDenyHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		writeError(w, http.StatusForbidden, "cross-site request blocked")
+	}))
+	return csrf.Handler(r)
+}
+
+// recoverer turns a panic in a handler into a JSON 500 response.
+func recoverer(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		defer func() {
+			v := recover()
+			if v == nil {
+				return
+			}
+			if v == http.ErrAbortHandler {
+				panic(v)
+			}
+			slog.Error("panic", "method", r.Method, "path", r.URL.Path, "err", v, "stack", string(debug.Stack()))
+			writeError(w, http.StatusInternalServerError, "internal error")
+		}()
+		next.ServeHTTP(w, r)
+	})
 }
 
 func (s *Server) health(w http.ResponseWriter, r *http.Request) {
@@ -90,10 +124,17 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 }
 
+// writeJSON encodes v before it writes anything, so a value that can't be
+// encoded becomes an error response, not a 200 with half a body.
 func writeJSON(w http.ResponseWriter, status int, v any) {
+	body, err := json.Marshal(v)
+	if err != nil {
+		slog.Error("encode response", "err", err)
+		status, body = http.StatusInternalServerError, []byte(`{"error":"internal error"}`)
+	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(v)
+	_, _ = w.Write(append(body, '\n'))
 }
 
 func writeError(w http.ResponseWriter, status int, msg string) {
@@ -102,21 +143,46 @@ func writeError(w http.ResponseWriter, status int, msg string) {
 
 // writeFSError maps filesystem errors to HTTP status codes.
 func writeFSError(w http.ResponseWriter, err error) {
+	status, msg := fsError(err)
+	writeError(w, status, msg)
+}
+
+// fsError returns the HTTP status and message for a filesystem error.
+func fsError(err error) (int, string) {
+	var tooLarge *http.MaxBytesError
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
-		writeError(w, http.StatusNotFound, "not found")
+		return http.StatusNotFound, "not found"
 	case errors.Is(err, fs.ErrExist):
-		writeError(w, http.StatusConflict, "already exists")
+		return http.StatusConflict, "already exists"
+	case errors.Is(err, syscall.EROFS):
+		return http.StatusForbidden, "the library is read-only"
 	case errors.Is(err, fs.ErrPermission):
-		writeError(w, http.StatusForbidden, "permission denied")
+		return http.StatusForbidden, "permission denied"
 	case errors.Is(err, library.ErrNotDir):
-		writeError(w, http.StatusBadRequest, "not a folder")
+		return http.StatusBadRequest, "not a folder"
 	case errors.Is(err, library.ErrInvalidPath):
-		writeError(w, http.StatusBadRequest, "invalid path")
-	default:
-		slog.Error("filesystem error", "err", err)
-		writeError(w, http.StatusInternalServerError, "filesystem error")
+		return http.StatusBadRequest, "invalid path"
+	case errors.Is(err, syscall.ENOSPC), errors.Is(err, syscall.EDQUOT):
+		return http.StatusInsufficientStorage, "Not enough free space on the server"
+	case errors.Is(err, syscall.ENOTDIR):
+		return http.StatusBadRequest, "part of that path is a file, not a folder"
+	case errors.Is(err, syscall.EISDIR):
+		return http.StatusBadRequest, "that is a folder"
+	case errors.Is(err, syscall.EXDEV):
+		return http.StatusBadRequest, "can't move between different disks"
+	case errors.Is(err, syscall.ENAMETOOLONG):
+		return http.StatusBadRequest, "the name is too long"
+	case errors.As(err, &tooLarge):
+		return http.StatusRequestEntityTooLarge,
+			fmt.Sprintf("the upload is larger than the limit of %d MB", tooLarge.Limit>>20)
+	// os.Root refuses paths that leave the library through a symlink; the
+	// error it returns isn't exported.
+	case strings.Contains(err.Error(), "path escapes"):
+		return http.StatusForbidden, "that path leads outside the library"
 	}
+	slog.Error("filesystem error", "err", err)
+	return http.StatusInternalServerError, "filesystem error"
 }
 
 func decodeJSON(r *http.Request, v any) error {

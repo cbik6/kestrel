@@ -9,10 +9,12 @@ import (
 	"io/fs"
 	"log/slog"
 	"os"
+	"strings"
 	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/cbik6/kestrel/server/internal/library"
@@ -74,8 +76,7 @@ func (q *Queue) EnqueuePending(ctx context.Context) error {
 
 // Run starts `workers` workers and blocks until ctx is cancelled.
 func (q *Queue) Run(ctx context.Context, workers int) {
-	// Jobs left running by a crash or restart go back in the queue.
-	if _, err := q.pool.Exec(ctx, "UPDATE jobs SET status = 'pending' WHERE status = 'running'"); err != nil {
+	if err := recoverJobs(ctx, q.pool); err != nil {
 		slog.Error("reset running jobs", "err", err)
 	}
 	var wg sync.WaitGroup
@@ -87,6 +88,35 @@ func (q *Queue) Run(ctx context.Context, workers int) {
 		}()
 	}
 	wg.Wait()
+}
+
+// execer is the part of the connection pool that recoverJobs needs.
+type execer interface {
+	Exec(ctx context.Context, sql string, args ...any) (pgconn.CommandTag, error)
+}
+
+// recoverJobs puts jobs left running by a crash or restart back in the
+// queue. A job that was already on its last attempt is dropped instead and
+// its file marked done, the same as in fail: a file that crashes the server
+// every time it is processed would otherwise be retried on every start.
+func recoverJobs(ctx context.Context, db execer) error {
+	for _, sql := range []string{
+		`UPDATE files SET thumb_done = true WHERE id IN (
+			SELECT file_id FROM jobs WHERE status = 'running' AND attempts >= $1 AND kind = 'thumb')`,
+		`UPDATE files SET ml_done = true WHERE id IN (
+			SELECT file_id FROM jobs WHERE status = 'running' AND attempts >= $1 AND kind = 'embed')`,
+		`DELETE FROM jobs WHERE status = 'running' AND attempts >= $1`,
+	} {
+		tag, err := db.Exec(ctx, sql, maxAttempts)
+		if err != nil {
+			return err
+		}
+		if n := tag.RowsAffected(); n > 0 && strings.HasPrefix(sql, "DELETE") {
+			slog.Warn("dropped jobs that never finished", "jobs", n)
+		}
+	}
+	_, err := db.Exec(ctx, "UPDATE jobs SET status = 'pending' WHERE status = 'running'")
+	return err
 }
 
 type job struct {
@@ -153,14 +183,7 @@ func (q *Queue) process(ctx context.Context, j *job) {
 		return // the file was removed; its job went with it (ON DELETE CASCADE)
 	}
 	if err == nil {
-		switch j.kind {
-		case KindThumb:
-			err = q.makeThumb(ctx, j.fileID, rel)
-		case KindEmbed:
-			err = q.embed(ctx, j.fileID, rel)
-		default:
-			err = fmt.Errorf("unknown job kind %q", j.kind)
-		}
+		err = q.run(ctx, j, rel)
 	}
 	if ctx.Err() != nil {
 		return // shutting down; Run resets the job on the next start
@@ -174,7 +197,34 @@ func (q *Queue) process(ctx context.Context, j *job) {
 	q.fail(ctx, j, rel, err)
 }
 
+// run does the work of one job. A panic (a decoder bug on a damaged file,
+// say) fails the job instead of stopping the server.
+func (q *Queue) run(ctx context.Context, j *job, rel string) (err error) {
+	defer func() {
+		if v := recover(); v != nil {
+			err = fmt.Errorf("panic: %v", v)
+		}
+	}()
+	switch j.kind {
+	case KindThumb:
+		return q.makeThumb(ctx, j.fileID, rel)
+	case KindEmbed:
+		return q.embed(ctx, j.fileID, rel)
+	}
+	return fmt.Errorf("unknown job kind %q", j.kind)
+}
+
 func (q *Queue) fail(ctx context.Context, j *job, rel string, cause error) {
+	// A cancelled job says nothing about the file: give the attempt back.
+	if errors.Is(cause, context.Canceled) {
+		if _, err := q.pool.Exec(ctx, `
+			UPDATE jobs SET status = 'pending', attempts = attempts - 1,
+			                run_after = now() + interval '1 minute', updated_at = now()
+			WHERE id = $1`, j.id); err != nil {
+			slog.Error("requeue job", "id", j.id, "err", err)
+		}
+		return
+	}
 	permanent := j.attempts >= maxAttempts ||
 		errors.Is(cause, thumbs.ErrUnsupported) ||
 		errors.Is(cause, fs.ErrNotExist)
@@ -208,7 +258,7 @@ func (q *Queue) makeThumb(ctx context.Context, fileID int64, rel string) error {
 	if err != nil {
 		return err
 	}
-	if _, err := q.thumbs.Get(ctx, rel, info, thumbs.Small); err != nil {
+	if _, err := q.thumbs.GetForJob(ctx, rel, info, thumbs.Small); err != nil {
 		return err
 	}
 	_, err = q.pool.Exec(ctx, "UPDATE files SET thumb_done = true WHERE id = $1", fileID)
@@ -222,7 +272,7 @@ func (q *Queue) embed(ctx context.Context, fileID int64, rel string) error {
 	}
 	// The small thumbnail is already decoded, oriented and resized, so it's
 	// much cheaper to send than the original (CLIP only needs 224 px).
-	thumbPath, err := q.thumbs.Get(ctx, rel, info, thumbs.Small)
+	thumbPath, err := q.thumbs.GetForJob(ctx, rel, info, thumbs.Small)
 	if err != nil {
 		return err
 	}

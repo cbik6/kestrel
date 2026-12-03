@@ -10,10 +10,19 @@ services:
     ports:
       - "${KESTREL_PORT:-8080}:8080"
     environment:
-      KESTREL_DATABASE_URL: postgres://kestrel:${DB_PASSWORD:?set DB_PASSWORD in .env}@database:5432/kestrel?sslmode=disable
+      # The database settings are separate variables, not one URL, so the
+      # password can contain any character (@ / : # % ...).
+      PGHOST: database
+      PGPORT: "5432"
+      PGUSER: kestrel
+      PGPASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      PGDATABASE: kestrel
+      PGSSLMODE: disable
       KESTREL_ML_URL: http://kestrel-ml:3003
       KESTREL_READ_ONLY: ${KESTREL_READ_ONLY:-false}
       KESTREL_SCAN_INTERVAL: ${KESTREL_SCAN_INTERVAL:-6h}
+      KESTREL_WORKERS: ${KESTREL_WORKERS:-}
+      KESTREL_MAX_UPLOAD: ${KESTREL_MAX_UPLOAD:-}
     volumes:
       - ${LIBRARY_PATH:?set LIBRARY_PATH in .env}:/data
       - kestrel-cache:/cache
@@ -25,6 +34,8 @@ services:
   kestrel-ml:
     build: ./ml
     restart: unless-stopped
+    environment:
+      ML_THREADS: ${ML_THREADS:-0}
     volumes:
       - ml-models:/cache
 

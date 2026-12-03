@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 var (
@@ -65,11 +66,26 @@ type Entry struct {
 	// Thumb is true when Kestrel may be able to make a thumbnail. Office
 	// files only have one if the app that saved them stored a preview.
 	Thumb bool `json:"thumb,omitempty"`
+	// Score is the cosine similarity (0 to 1) of a smart-search result.
+	Score *float64 `json:"score,omitempty"`
 }
+
+// Modification times are clamped to this range: JSON can't carry years
+// outside 0..9999, and a broken clock or filesystem can produce them.
+var (
+	minModTime = time.Date(1, 1, 1, 0, 0, 0, 0, time.UTC)
+	maxModTime = time.Date(9999, 12, 31, 23, 59, 59, 0, time.UTC)
+)
 
 // NewEntry builds an Entry for the slash-separated relative path p.
 func NewEntry(p string, isDir bool, size int64, modTime time.Time) Entry {
-	e := Entry{Name: path.Base(p), Path: p, IsDir: isDir, ModTime: modTime.UTC()}
+	modTime = modTime.UTC()
+	if modTime.Before(minModTime) {
+		modTime = minModTime
+	} else if modTime.After(maxModTime) {
+		modTime = maxModTime
+	}
+	e := Entry{Name: path.Base(p), Path: p, IsDir: isDir, ModTime: modTime}
 	if p == "" {
 		e.Name = ""
 	}
@@ -103,6 +119,11 @@ func (l *Library) List(rel string) ([]Entry, error) {
 	}
 	out := make([]Entry, 0, len(des))
 	for _, de := range des {
+		// A name that isn't valid UTF-8 can't be sent as JSON or stored in
+		// the index, so it couldn't be opened from the UI anyway.
+		if Junk(de.Name()) || !utf8.ValidString(de.Name()) {
+			continue
+		}
 		p := Join(rel, de.Name())
 		info, err := de.Info()
 		if err != nil {
@@ -170,15 +191,22 @@ func EscapeLike(s string) string {
 	return strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(s)
 }
 
+// UploadTempSuffix ends the name of the hidden temporary file an upload is
+// written to before it is renamed into place.
+const UploadTempSuffix = ".kestrel-upload"
+
 // Skip reports whether the scanner should ignore a file or folder name:
 // hidden files and the system folders NAS boxes and OSes leave behind.
 func Skip(name string) bool {
-	if strings.HasPrefix(name, ".") {
-		return true
-	}
+	return strings.HasPrefix(name, ".") || Junk(name)
+}
+
+// Junk reports whether a name is left out of folder listings as well as the
+// index: system folders, and uploads that are still in progress.
+func Junk(name string) bool {
 	switch name {
-	case "@eaDir", "#recycle", "#snapshot", "$RECYCLE.BIN", "System Volume Information", "lost+found":
+	case "@eaDir", "#recycle", "#snapshot", "$RECYCLE.BIN", "System Volume Information", "lost+found", ".DS_Store":
 		return true
 	}
-	return false
+	return strings.HasSuffix(name, UploadTempSuffix)
 }

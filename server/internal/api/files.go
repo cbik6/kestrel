@@ -2,15 +2,18 @@ package api
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"io"
 	"io/fs"
 	"log/slog"
 	"mime"
+	"mime/multipart"
 	"net/http"
 	"os"
 	"path"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/cbik6/kestrel/server/internal/library"
 	"github.com/cbik6/kestrel/server/internal/thumbs"
@@ -54,9 +57,13 @@ func (s *Server) rawFile(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h := w.Header()
+	// Always send the name, so a file opened in the browser and then saved
+	// from there keeps it.
+	disposition := "inline"
 	if r.URL.Query().Get("download") == "1" {
-		h.Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": info.Name()}))
+		disposition = "attachment"
 	}
+	h.Set("Content-Disposition", mime.FormatMediaType(disposition, map[string]string{"filename": info.Name()}))
 	h.Set("X-Content-Type-Options", "nosniff")
 	// Files in the library are untrusted. Sandboxing stops an uploaded HTML
 	// or SVG file from running scripts as the signed-in user. PDFs are
@@ -148,22 +155,32 @@ func (s *Server) rename(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid path")
 		return
 	}
-	if to == from || strings.HasPrefix(to, from+"/") {
+	if to == from {
+		s.writeEntry(w, to) // nothing to do
+		return
+	}
+	if strings.HasPrefix(to, from+"/") {
 		writeError(w, http.StatusBadRequest, "can't move a folder into itself")
 		return
 	}
 	root := s.Library.Root()
-	// Rename silently replaces an existing file, so check first.
-	if _, err := root.Lstat(library.OSName(to)); err == nil {
-		writeError(w, http.StatusConflict, "something with that name already exists")
-		return
+	// Rename silently replaces an existing file, so check first. On a
+	// case-insensitive disk, "Photo.JPG" -> "photo.jpg" finds the file itself:
+	// that is a rename of the same file, not a clash.
+	if toInfo, err := root.Lstat(library.OSName(to)); err == nil {
+		fromInfo, ferr := root.Lstat(library.OSName(from))
+		if ferr != nil || !strings.EqualFold(from, to) || !os.SameFile(fromInfo, toInfo) {
+			writeError(w, http.StatusConflict, "something with that name already exists")
+			return
+		}
 	}
 	if err := root.Rename(library.OSName(from), library.OSName(to)); err != nil {
 		writeFSError(w, err)
 		return
 	}
-	s.reindex(r.Context(), from)
-	s.reindex(r.Context(), to)
+	if err := s.Indexer.Rename(context.WithoutCancel(r.Context()), from, to); err != nil {
+		slog.Warn("reindex failed", "from", from, "to", to, "err", err)
+	}
 	s.writeEntry(w, to)
 }
 
@@ -178,16 +195,33 @@ func (s *Server) deleteFile(w http.ResponseWriter, r *http.Request) {
 		writeFSError(w, err)
 		return
 	}
-	if err := root.RemoveAll(library.OSName(rel)); err != nil {
+	err = root.RemoveAll(library.OSName(rel))
+	// Reindex even after an error: part of a folder may be gone.
+	s.reindex(r.Context(), rel)
+	if err != nil {
 		writeFSError(w, err)
 		return
 	}
-	s.reindex(r.Context(), rel)
 	w.WriteHeader(http.StatusNoContent)
 }
 
+var (
+	errMalformedUpload = errors.New("malformed upload")
+	errInvalidName     = errors.New("invalid file name")
+)
+
+// fileError is an error about one file of an upload.
+type fileError struct {
+	name string
+	err  error
+}
+
+func (e *fileError) Error() string { return e.name + ": " + e.err.Error() }
+func (e *fileError) Unwrap() error { return e.err }
+
 // upload streams multipart files straight to disk without buffering them in
-// memory. Add ?overwrite=1 to replace existing files.
+// memory. A file whose name is taken is skipped and reported in "conflicts";
+// add ?overwrite=1 to replace existing files instead.
 func (s *Server) upload(w http.ResponseWriter, r *http.Request) {
 	dir, err := queryPath(r, "dir")
 	if err != nil {
@@ -204,58 +238,105 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "upload target is not a folder")
 		return
 	}
+	// The body as sent, kept so an error can drain it: once the limit reader
+	// has failed it returns nothing more.
+	body := r.Body
+	if s.Config.MaxUpload > 0 {
+		r.Body = http.MaxBytesReader(w, r.Body, s.Config.MaxUpload)
+	}
 	mr, err := r.MultipartReader()
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "expected a multipart upload")
 		return
 	}
 
-	saved := []library.Entry{}
+	saved, conflicts, err := s.saveUploads(mr, dir, overwrite)
+	// Files saved before an error are kept, so they are indexed either way.
+	for _, e := range saved {
+		s.reindex(r.Context(), e.Path)
+	}
+	if err != nil {
+		// A browser doesn't read the response until it has sent the whole
+		// upload, and reports a network error if the connection closes
+		// first. Read the rest so that the message arrives.
+		// Bounded, so a huge upload can't keep the handler reading forever.
+		_, _ = io.Copy(io.Discard, io.LimitReader(body, maxUploadDrain))
+		status, msg := http.StatusBadRequest, err.Error()
+		var fe *fileError
+		named := errors.As(err, &fe)
+		if !errors.Is(err, errMalformedUpload) && !errors.Is(err, errInvalidName) {
+			status, msg = fsError(err)
+			if named {
+				msg = fe.name + ": " + msg
+			}
+		}
+		writeError(w, status, msg)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"files": saved, "conflicts": conflicts})
+}
+
+// maxUploadDrain is how much of a failed upload is read and thrown away so
+// the browser gets the error response; past it the connection is closed.
+const maxUploadDrain = 1 << 30
+
+// saveUploads saves every file in the upload to dir. It returns the files
+// it saved and the names it skipped because they were taken, also when it
+// stops early with an error.
+func (s *Server) saveUploads(mr *multipart.Reader, dir string, overwrite bool) (saved []library.Entry, conflicts []string, err error) {
+	saved, conflicts = []library.Entry{}, []string{}
 	for {
 		part, err := mr.NextPart()
 		if err == io.EOF {
-			break
+			return saved, conflicts, nil
 		}
 		if err != nil {
-			writeError(w, http.StatusBadRequest, "malformed upload")
-			return
+			var tooLarge *http.MaxBytesError
+			if !errors.As(err, &tooLarge) {
+				err = errMalformedUpload
+			}
+			return saved, conflicts, err
 		}
-		name := path.Base(strings.ReplaceAll(part.FileName(), "\\", "/"))
 		if part.FileName() == "" {
 			part.Close()
 			continue
 		}
-		if name == "." || name == ".." || name == "/" {
+		name := path.Base(strings.ReplaceAll(part.FileName(), "\\", "/"))
+		if name == "." || name == ".." || name == "/" || !utf8.ValidString(name) || strings.ContainsRune(name, 0) {
 			part.Close()
-			writeError(w, http.StatusBadRequest, "invalid file name")
-			return
+			return saved, conflicts, &fileError{strings.ToValidUTF8(part.FileName(), "\uFFFD"), errInvalidName}
 		}
 		entry, err := s.saveUpload(library.Join(dir, name), part, overwrite)
+		if errors.Is(err, fs.ErrExist) {
+			// Skip this file's data and carry on with the rest.
+			_, err = io.Copy(io.Discard, part)
+			conflicts = append(conflicts, name)
+		} else if err == nil {
+			saved = append(saved, entry)
+		}
 		part.Close()
 		if err != nil {
-			writeFSError(w, err)
-			return
+			var tooLarge *http.MaxBytesError
+			if !errors.As(err, &tooLarge) && errors.Is(err, io.ErrUnexpectedEOF) {
+				return saved, conflicts, errMalformedUpload
+			}
+			return saved, conflicts, &fileError{name, err}
 		}
-		saved = append(saved, entry)
 	}
-	for _, e := range saved {
-		s.reindex(r.Context(), e.Path)
-	}
-	writeJSON(w, http.StatusOK, map[string]any{"files": saved})
 }
 
 // saveUpload writes to a hidden temporary file first and renames it into
 // place, so an interrupted upload never leaves a half-written file behind.
+// The temporary name is random: two uploads of the same name don't share
+// it, and it is short however long the real name is.
 func (s *Server) saveUpload(rel string, src io.Reader, overwrite bool) (library.Entry, error) {
 	root := s.Library.Root()
 	name := library.OSName(rel)
-	if !overwrite {
-		if _, err := root.Lstat(name); err == nil {
-			return library.Entry{}, fs.ErrExist
-		}
+	if info, err := root.Lstat(name); err == nil && (!overwrite || info.IsDir()) {
+		return library.Entry{}, fs.ErrExist
 	}
-	tmp := library.OSName(library.Join(library.Parent(rel), "."+path.Base(rel)+".kestrel-upload"))
-	f, err := root.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o644)
+	tmp := library.OSName(library.Join(library.Parent(rel), "."+rand.Text()+library.UploadTempSuffix))
+	f, err := root.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
 	if err != nil {
 		return library.Entry{}, err
 	}

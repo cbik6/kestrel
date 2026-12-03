@@ -18,7 +18,9 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/kestrel ./cmd/kest
 
 FROM alpine:3.22
 # mailcap provides /etc/mime.types, so files are served with the right type.
-RUN apk add --no-cache ffmpeg poppler-utils mailcap ca-certificates tzdata \
+# poppler-data and font-liberation let PDF thumbnails show CJK text and text
+# in the common fonts that PDFs don't embed.
+RUN apk add --no-cache ffmpeg poppler-utils poppler-data font-liberation mailcap ca-certificates tzdata \
     && adduser -D -u 1000 kestrel \
     && mkdir -p /data /cache \
     && chmod 1777 /cache
@@ -26,8 +28,10 @@ RUN apk add --no-cache ffmpeg poppler-utils mailcap ca-certificates tzdata \
 # any PUID/PGID, not just 1000; a new named volume copies these permissions.
 COPY --from=server /out/kestrel /usr/local/bin/kestrel
 USER kestrel
+# HOME must be writable for any PUID: fontconfig keeps its cache there.
 ENV KESTREL_LIBRARY=/data \
-    KESTREL_CACHE=/cache
+    KESTREL_CACHE=/cache \
+    HOME=/tmp
 VOLUME /cache
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s \

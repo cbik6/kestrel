@@ -1,105 +1,259 @@
 /*
- * Kestrel: a file browser built like a well-made appliance.
- * Warm grey housing, charcoal type, one signal orange, and a fixed colour
- * for each kind of file.
+ * Kestrel: a calm file browser. A quiet canvas, one floating content panel,
+ * one teal accent, and a fixed colour for each kind of file.
+ *
+ * Stream A owns this file. Components use these tokens only: no raw hex,
+ * no raw durations or easings. Ask for a token rather than adding one locally.
  */
 
+/* ------------------------------------------------------------------ tokens */
+
 :root {
-	color-scheme: light;
+	color-scheme: light dark;
 
-	/* Housing */
-	--housing: #e7e5e0;
-	--panel: #f6f5f2;
-	--well: #dedbd5;
-	--paper: #ffffff;
-	--rule: #d3d0c9;
-	--rule-soft: #dcd9d3;
+	/* Type. Sizes are rem so text zooms; the px values assume a 16px root. */
+	--font-ui: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	--font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+	--text-xs: 0.75rem; /* 12 */
+	--leading-xs: 1rem; /* 16 */
+	--text-sm: 0.8125rem; /* 13 */
+	--leading-sm: 1.25rem; /* 20 */
+	--text-md: 0.875rem; /* 14 */
+	--leading-md: 1.25rem; /* 20 */
+	--text-lg: 1rem; /* 16 */
+	--leading-lg: 1.5rem; /* 24 */
+	--text-xl: 1.125rem; /* 18 */
+	--leading-xl: 1.5rem; /* 24 */
+	--text-2xl: 1.375rem; /* 22 */
+	--leading-2xl: 1.75rem; /* 28 */
 
-	/* Type */
-	--ink: #2a2a28;
-	--ink-2: #5a574f;
-	--ink-3: #67645c;
+	/* Colour: light */
+	--bg: #f4f6f5;
+	--surface: #ffffff;
+	--surface-2: #edf0ef;
+	--surface-3: #e3e7e6;
+	--border: #dadfdd;
+	--border-strong: #7c8683;
+	--text: #1c2120;
+	--text-2: #4a5351;
+	--text-3: #616b68;
+	--accent: #0b6b62;
+	--accent-hover: #095a52;
+	--accent-press: #074a44;
+	--on-accent: #ffffff;
+	--accent-container: #d3ece8;
+	--accent-container-hover: #c2e3de;
+	--on-accent-container: #06403a;
+	--focus: #0b6b62;
+	--danger: #b3261e;
+	--on-danger: #ffffff;
+	--danger-container: #fbe9e7;
+	--ok: #1e6b3a;
+	--warn: #8a5300;
+	--inverse: #2a302e;
+	--on-inverse: #f1f4f3;
+	--inverse-accent: #8fe0d4;
+	--scrim: rgb(17 20 19 / 0.4);
 
-	/* Signal */
-	/* Deep enough for white key labels (4.6:1) and focus rings on the housing (3.7:1). */
-	--signal: #c64f19;
-	--signal-press: #a8410f;
-	--signal-ink: #ffffff;
-	--danger: #b8321f;
-	--ok: #2e7d4f;
-
-	/* File families */
-	--t-pdf: #c2412d;
-	--t-doc: #2f5fa7;
-	--t-sheet: #2e7d4f;
-	--t-slides: #a8590f;
-	--t-image: #6b6860;
+	/* File types (icons only, never text) */
+	--t-folder: #56605d;
+	--t-pdf: #c0362c;
+	--t-doc: #3b5ba9;
+	--t-sheet: #2e7d32;
+	--t-slides: #b25e09;
+	--t-image: #9c3d7a;
 	--t-media: #6a4c93;
-	--t-archive: #5f5c55;
-	--t-other: #5f5c55;
-	--t-folder: #2a2a28;
+	--t-archive: #5f6664;
+	--t-other: #5f6664;
 
-	/* Keys: a raised top edge and a 2px skirt that disappears on press */
-	--key-face: #f6f5f2;
-	--key-skirt: #c4c1b9;
-	--key-light: #ffffff;
-	--key-pressed: #ecebe6;
+	/* The viewer is dark in both themes. */
+	--viewer-bg: rgb(14 16 15 / 0.94);
+	--viewer-bar: #191d1c;
+	--viewer-text: #e6eae9;
+	--viewer-text-2: #b4bcba;
+	--viewer-accent: #62cfc1;
+	--viewer-on-accent: #06302c;
+	--viewer-control: rgb(255 255 255 / 0.08);
+	--viewer-control-hover: rgb(255 255 255 / 0.16);
 
-	--shadow-page: 0 1px 2px rgb(40 36 30 / 0.14), 0 8px 24px rgb(40 36 30 / 0.08);
-	--shadow-float: 0 2px 6px rgb(40 36 30 / 0.12), 0 18px 48px rgb(40 36 30 / 0.18);
+	/* Paper: text and table previews are light in both themes. */
+	--paper: #ffffff;
+	--paper-text: #1c2120;
+	--paper-text-3: #616b68;
+	--paper-head: #edf0ef;
+	--paper-rule: #dadfdd;
 
+	/* Shape */
+	--r-sm: 4px;
+	--r-md: 8px;
+	--r-lg: 12px;
+	--r-xl: 16px;
+	--r-full: 9999px;
+
+	/* Spacing: 4, 8, 12, 16, 20, 24, 32, 48. Nothing else. */
+	--s-1: 4px;
+	--s-2: 8px;
+	--s-3: 12px;
+	--s-4: 16px;
+	--s-5: 20px;
+	--s-6: 24px;
+	--s-8: 32px;
+	--s-12: 48px;
+
+	/* Elevation. Floating surfaces also take `border: var(--float-border)`. */
+	--shadow-1: 0 1px 2px rgb(0 0 0 / 0.08), 0 1px 3px rgb(0 0 0 / 0.06);
+	--shadow-2: 0 2px 6px rgb(0 0 0 / 0.1), 0 8px 24px rgb(0 0 0 / 0.12);
+	--shadow-3: 0 4px 12px rgb(0 0 0 / 0.12), 0 16px 48px rgb(0 0 0 / 0.18);
+	--float-border: 0 solid transparent;
+
+	/* Layout */
+	--topbar-h: 64px;
+	--nav-w: 256px;
+	--details-w: 360px;
+	--gutter: 16px;
+
+	/* Stacking below the top layer. No other z-index values. */
+	--z-fab: 20;
+	--z-uploads: 30;
+	--z-toast: 40;
+
+	/* Disabled controls */
+	--disabled-opacity: 0.38;
+
+	/* Motion: one curve, nothing over 250ms, exits shorter than entries. */
 	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-	--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-
-	--radius: 6px;
-	--rail: 224px;
-	--preview: 380px;
-
-	font-family: 'Archivo Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-	font-size: 14px;
-	line-height: 1.45;
-	font-variant-numeric: tabular-nums;
-	color: var(--ink);
-	background: var(--housing);
-	-webkit-font-smoothing: antialiased;
-	-webkit-tap-highlight-color: transparent;
-	accent-color: var(--signal);
-	caret-color: var(--signal);
+	--dur-hover: 100ms;
+	--dur-press: 100ms;
+	--dur-menu-in: 140ms;
+	--dur-menu-out: 100ms;
+	--dur-tip-in: 100ms;
+	--dur-tip-out: 80ms;
+	--dur-dialog-in: 200ms;
+	--dur-dialog-out: 150ms;
+	--dur-viewer-in: 200ms;
+	--dur-viewer-out: 150ms;
+	--dur-drawer-in: 240ms;
+	--dur-drawer-out: 200ms;
+	--dur-sheet-in: 240ms;
+	--dur-sheet-out: 200ms;
+	--dur-panel-in: 200ms;
+	--dur-panel-out: 150ms;
+	--dur-toast-in: 180ms;
+	--dur-toast-out: 120ms;
+	--dur-pill-in: 150ms;
+	--dur-pill-out: 100ms;
+	--dur-fade: 150ms;
+	--dur-layout: 200ms;
+	--dur-ring: 150ms;
+	--loop-pulse: 1.2s;
+	--loop-bar: 1.5s;
+	--loop-spin: 0.8s;
+	/* Entry transforms. Reduced motion sets the scales to 1 and --motion to 0,
+	   so `translateY(calc(100% * var(--motion)))` becomes "appear in place". */
+	--scale-in: 0.97;
+	--scale-in-viewer: 0.98;
+	--scale-press: 0.97;
+	--motion: 1;
 }
 
 @media (prefers-color-scheme: dark) {
-	:root {
-		color-scheme: dark;
-		--housing: #1f1f1d;
-		--panel: #282826;
-		--well: #171716;
-		--paper: #f4f3ef;
-		--rule: #3a3936;
-		--rule-soft: #31302d;
-		--ink: #ecebe6;
-		--ink-2: #b9b6ae;
-		--ink-3: #9a978f;
-		--signal: #ee7230;
-		--signal-press: #d9621f;
-		--signal-ink: #141413;
-		--danger: #f0705c;
-		--t-pdf: #e0614c;
-		--t-doc: #6b97e0;
-		--t-sheet: #4fae77;
-		--t-slides: #e59a45;
-		--t-image: #a8a59d;
-		--t-media: #a88bd6;
-		--t-archive: #9a978f;
-		--t-other: #9a978f;
-		--t-folder: #ecebe6;
-		--key-face: #383834;
-		--key-skirt: #050505;
-		--key-light: #4a4a45;
-		--key-pressed: #262624;
-		--shadow-page: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.3);
-		--shadow-float: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 48px rgb(0 0 0 / 0.5);
+	:root:not([data-theme='light']) {
+		--bg: #111413;
+		--surface: #191d1c;
+		--surface-2: #232827;
+		--surface-3: #2c3231;
+		--border: #323938;
+		--border-strong: #75807d;
+		--text: #e6eae9;
+		--text-2: #b4bcba;
+		--text-3: #939d9a;
+		--accent: #62cfc1;
+		--accent-hover: #7adacd;
+		--accent-press: #4bbdaf;
+		--on-accent: #06302c;
+		--accent-container: #1d4a45;
+		--accent-container-hover: #24574f;
+		--on-accent-container: #cdf3ee;
+		--focus: #62cfc1;
+		--danger: #f2877d;
+		--on-danger: #3b0d0a;
+		--danger-container: #4a1f1b;
+		--ok: #7cc98a;
+		--warn: #f0a955;
+		--inverse: #e6eae9;
+		--on-inverse: #1c2120;
+		--inverse-accent: #0b6b62;
+		--scrim: rgb(0 0 0 / 0.56);
+
+		--t-folder: #a9b2b0;
+		--t-pdf: #f0857a;
+		--t-doc: #9db4f5;
+		--t-sheet: #7cc98a;
+		--t-slides: #f0a955;
+		--t-image: #e59ac6;
+		--t-media: #b9a2e3;
+		--t-archive: #a3acaa;
+		--t-other: #a3acaa;
+
+		--shadow-1: 0 1px 2px rgb(0 0 0 / 0.2), 0 1px 3px rgb(0 0 0 / 0.15);
+		--shadow-2: 0 2px 6px rgb(0 0 0 / 0.25), 0 8px 24px rgb(0 0 0 / 0.3);
+		--shadow-3: 0 4px 12px rgb(0 0 0 / 0.3), 0 16px 48px rgb(0 0 0 / 0.45);
+		--float-border: 1px solid var(--border);
 	}
 }
+
+/* The same values again: an explicit choice in the account menu wins over the system. */
+:root[data-theme='dark'] {
+	color-scheme: dark;
+
+	--bg: #111413;
+	--surface: #191d1c;
+	--surface-2: #232827;
+	--surface-3: #2c3231;
+	--border: #323938;
+	--border-strong: #75807d;
+	--text: #e6eae9;
+	--text-2: #b4bcba;
+	--text-3: #939d9a;
+	--accent: #62cfc1;
+	--accent-hover: #7adacd;
+	--accent-press: #4bbdaf;
+	--on-accent: #06302c;
+	--accent-container: #1d4a45;
+	--accent-container-hover: #24574f;
+	--on-accent-container: #cdf3ee;
+	--focus: #62cfc1;
+	--danger: #f2877d;
+	--on-danger: #3b0d0a;
+	--danger-container: #4a1f1b;
+	--ok: #7cc98a;
+	--warn: #f0a955;
+	--inverse: #e6eae9;
+	--on-inverse: #1c2120;
+	--inverse-accent: #0b6b62;
+	--scrim: rgb(0 0 0 / 0.56);
+
+	--t-folder: #a9b2b0;
+	--t-pdf: #f0857a;
+	--t-doc: #9db4f5;
+	--t-sheet: #7cc98a;
+	--t-slides: #f0a955;
+	--t-image: #e59ac6;
+	--t-media: #b9a2e3;
+	--t-archive: #a3acaa;
+	--t-other: #a3acaa;
+
+	--shadow-1: 0 1px 2px rgb(0 0 0 / 0.2), 0 1px 3px rgb(0 0 0 / 0.15);
+	--shadow-2: 0 2px 6px rgb(0 0 0 / 0.25), 0 8px 24px rgb(0 0 0 / 0.3);
+	--shadow-3: 0 4px 12px rgb(0 0 0 / 0.3), 0 16px 48px rgb(0 0 0 / 0.45);
+	--float-border: 1px solid var(--border);
+}
+
+:root[data-theme='light'] {
+	color-scheme: light;
+}
+
+/* ------------------------------------------------------------------- reset */
 
 *,
 *::before,
@@ -107,18 +261,57 @@
 	box-sizing: border-box;
 }
 
+html {
+	height: 100%;
+	font-size: 100%;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
 body {
+	min-height: 100%;
 	margin: 0;
-	min-height: 100dvh;
+	background: var(--bg);
+	color: var(--text);
+	font-family: var(--font-ui);
+	font-size: var(--text-md);
+	line-height: var(--leading-md);
+	font-weight: 400;
+	font-synthesis: none;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	-webkit-tap-highlight-color: transparent;
+	caret-color: var(--accent);
+	scrollbar-color: var(--border-strong) transparent;
 }
 
 h1,
 h2,
 h3,
+h4,
 p,
+ol,
+ul,
 dl,
-dd {
+dd,
+figure {
 	margin: 0;
+}
+
+ol,
+ul {
+	padding: 0;
+	list-style: none;
+}
+
+h1,
+h2,
+h3,
+h4 {
+	font-size: inherit;
+	line-height: inherit;
+	font-weight: 500;
+	text-wrap: balance;
 }
 
 a {
@@ -130,196 +323,502 @@ button,
 input,
 select,
 textarea {
+	margin: 0;
 	font: inherit;
 	color: inherit;
 	letter-spacing: inherit;
 }
 
 button {
+	padding: 0;
+	border: 0;
+	background: none;
 	cursor: pointer;
+	touch-action: manipulation;
 }
 
-::selection {
-	background: color-mix(in srgb, var(--signal) 28%, transparent);
-	color: var(--ink);
+button:disabled,
+[aria-disabled='true'] {
+	cursor: default;
 }
 
-:focus-visible {
-	outline: 2px solid var(--signal);
-	outline-offset: 2px;
+img,
+svg,
+video {
+	display: block;
+	max-width: 100%;
 }
 
-* {
-	scrollbar-width: thin;
-	scrollbar-color: var(--rule) transparent;
-}
-
-/* Browser search fields draw their own clear button; Kestrel has its own. */
-input[type='search'] {
-	appearance: none;
+svg {
+	flex: none;
 }
 
 input[type='search']::-webkit-search-cancel-button,
 input[type='search']::-webkit-search-decoration {
+	-webkit-appearance: none;
 	appearance: none;
 }
 
-/* Keys: the one control shape in Kestrel, from the calculator keypad. */
-.key {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: 0.45rem;
-	height: 2.25rem;
-	padding: 0 0.9rem;
-	border: 0;
-	border-radius: var(--radius);
-	background: var(--key-face);
-	box-shadow:
-		0 2px 0 var(--key-skirt),
-		inset 0 1px 0 var(--key-light);
-	color: var(--ink);
-	font-weight: 600;
-	white-space: nowrap;
-	user-select: none;
-	transition:
-		transform 100ms var(--ease-out),
-		box-shadow 100ms var(--ease-out),
-		background-color 120ms ease;
+::placeholder {
+	color: var(--text-3);
+	opacity: 1;
 }
 
-.key:active:not(:disabled),
-.key[aria-pressed='true'] {
-	transform: translateY(2px);
-	background: var(--key-pressed);
-	box-shadow:
-		0 0 0 var(--key-skirt),
-		inset 0 1px 3px rgb(0 0 0 / 0.16);
+::selection {
+	background: var(--accent-container);
+	color: var(--on-accent-container);
 }
 
-.key.signal {
-	background: var(--signal);
-	color: var(--signal-ink);
-	box-shadow:
-		0 2px 0 var(--signal-press),
-		inset 0 1px 0 rgb(255 255 255 / 0.25);
+[hidden] {
+	display: none !important;
 }
 
-.key.signal:active:not(:disabled) {
-	background: var(--signal-press);
-	box-shadow:
-		0 0 0 var(--signal-press),
-		inset 0 1px 3px rgb(0 0 0 / 0.2);
+/* Never removed. Items in the file collection set `outline-offset: -2px`. */
+:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 2px;
 }
 
-.key.icon {
-	width: 2.25rem;
+/* Top-layer surfaces start from the UA sheet; give them the app's defaults. */
+dialog,
+[popover] {
 	padding: 0;
-}
-
-.key.quiet {
-	background: transparent;
-	box-shadow: none;
-	color: var(--ink-2);
-}
-
-.key.danger {
-	color: var(--danger);
-}
-
-.key:disabled {
-	opacity: 0.5;
-	cursor: default;
-}
-
-@media (hover: hover) and (pointer: fine) {
-	.key:not(.signal):not(:disabled):hover {
-		background: var(--key-pressed);
-	}
-	.key.quiet:not(:disabled):hover {
-		color: var(--ink);
-	}
-	.key.signal:not(:disabled):hover {
-		background: color-mix(in srgb, var(--signal) 92%, black);
-	}
-}
-
-/* Recessed wells for text entry. */
-.field {
-	height: 2.4rem;
-	min-width: 0;
-	padding: 0 0.8rem;
 	border: 0;
-	border-radius: var(--radius);
-	background: var(--panel);
-	box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.1);
-	outline: none;
+	background: none;
+	color: var(--text);
 }
 
-.field:focus-visible {
-	box-shadow:
-		inset 0 1px 2px rgb(0 0 0 / 0.1),
-		0 0 0 2px var(--signal);
+/* A dialog stays centred by the UA sheet (inset 0, margin auto) unless it says otherwise. */
+dialog {
+	max-width: none;
+	max-height: none;
 }
 
-.field::placeholder {
-	color: var(--ink-3);
+/* Popovers are placed by their owner with left/top. */
+[popover] {
+	position: fixed;
+	inset: auto;
+	margin: 0;
+	overflow: visible;
 }
 
-.label {
-	font-size: 0.72rem;
-	font-weight: 600;
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
-	color: var(--ink-3);
+/* ----------------------------------------------------------------- helpers */
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
 }
 
-.muted {
-	color: var(--ink-2);
+.truncate {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
-.error {
-	color: var(--danger);
+/* Size and Modified columns, counters and progress only. */
+.tabular {
+	font-variant-numeric: tabular-nums;
+}
+
+.link {
+	color: var(--accent);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
 }
 
 .center {
 	display: grid;
 	place-items: center;
 	min-height: 100dvh;
-	padding: 1.5rem;
+	padding: var(--s-6);
+	text-align: center;
+}
+
+/* ----------------------------------------------------------------- buttons */
+
+.btn {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	gap: var(--s-2);
+	height: 40px;
+	padding: 0 var(--s-6);
+	/* Transparent until forced colours draws it. */
+	border: 1px solid transparent;
+	border-radius: var(--r-full);
+	background: transparent;
+	color: var(--text);
+	font-size: var(--text-md);
+	line-height: var(--leading-md);
+	font-weight: 500;
+	white-space: nowrap;
+	user-select: none;
+	transition:
+		background-color var(--dur-hover) var(--ease-out),
+		transform var(--dur-press) var(--ease-out);
+}
+
+.btn-sm {
+	height: 32px;
+}
+
+.btn-filled {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+.btn-tonal {
+	background: var(--accent-container);
+	color: var(--on-accent-container);
+}
+
+.btn-text {
+	padding: 0 var(--s-3);
+	color: var(--accent);
+}
+
+.btn-danger {
+	background: var(--danger);
+	color: var(--on-danger);
+}
+
+.btn:active:not(:disabled, [aria-disabled='true']),
+.icon-btn:active:not(:disabled, [aria-disabled='true']) {
+	transform: scale(var(--scale-press));
+}
+
+.btn-filled:active:not(:disabled, [aria-disabled='true']) {
+	background: var(--accent-press);
+}
+
+.btn:disabled,
+.btn[aria-disabled='true'],
+.icon-btn:disabled,
+.icon-btn[aria-disabled='true'],
+.chip:disabled,
+.chip[aria-disabled='true'] {
+	opacity: var(--disabled-opacity);
+	cursor: default;
+}
+
+/* 40px circle. Sits on --surface or --bg by default; on a --surface-2 parent
+   add .on-2 so hover steps one shade further. */
+.icon-btn {
+	--icon-btn-hover: var(--surface-2);
+	display: inline-grid;
+	flex: none;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	border: 1px solid transparent;
+	border-radius: var(--r-full);
+	background: transparent;
+	color: var(--text-2);
+	user-select: none;
+	transition:
+		background-color var(--dur-hover) var(--ease-out),
+		transform var(--dur-press) var(--ease-out);
+}
+
+.icon-btn.on-2 {
+	--icon-btn-hover: var(--surface-3);
+}
+
+.icon-btn-sm {
+	width: 32px;
+	height: 32px;
+}
+
+.icon-btn:active:not(:disabled, [aria-disabled='true']),
+.icon-btn[aria-pressed='true'],
+.icon-btn[aria-checked='true'] {
+	background: var(--accent-container);
+	color: var(--on-accent-container);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.btn-filled:hover:not(:disabled, [aria-disabled='true'], :active) {
+		background: var(--accent-hover);
+	}
+
+	.btn-tonal:hover:not(:disabled, [aria-disabled='true']) {
+		background: var(--accent-container-hover);
+	}
+
+	.btn-text:hover:not(:disabled, [aria-disabled='true']) {
+		background: var(--surface-2);
+	}
+
+	.btn-danger:hover:not(:disabled, [aria-disabled='true']) {
+		background: color-mix(in srgb, var(--danger) 88%, var(--text));
+	}
+
+	.icon-btn:hover:not(
+			:disabled,
+			[aria-disabled='true'],
+			[aria-pressed='true'],
+			[aria-checked='true'],
+			:active
+		) {
+		background: var(--icon-btn-hover);
+	}
+
+	.icon-btn[aria-pressed='true']:hover,
+	.icon-btn[aria-checked='true']:hover {
+		background: var(--accent-container-hover);
+	}
+}
+
+@media (pointer: coarse) {
+	.icon-btn,
+	.icon-btn-sm {
+		width: 44px;
+		height: 44px;
+	}
+
+	.btn-sm {
+		height: 44px;
+	}
+}
+
+/* ------------------------------------------------------------------ fields */
+
+.field {
+	display: block;
+	width: 100%;
+	height: 48px;
+	padding: 0 var(--s-4);
+	border: 1px solid var(--border-strong);
+	border-radius: var(--r-md);
+	background: var(--surface);
+	color: var(--text);
+	font-size: var(--text-md);
+	line-height: var(--leading-md);
+}
+
+dialog .field {
+	height: 56px;
+}
+
+/* A 2px border without moving the text: the ring is drawn on the border box. */
+.field:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: -2px;
+	border-color: var(--focus);
+}
+
+.field[aria-invalid='true'] {
+	outline: 2px solid var(--danger);
+	outline-offset: -2px;
+	border-color: var(--danger);
+}
+
+.field-error {
+	margin-top: var(--s-1);
+	color: var(--danger);
+	font-size: var(--text-xs);
+	line-height: var(--leading-xs);
+}
+
+/* 16px inputs stop iOS from zooming the page on focus. */
+@media (pointer: coarse) {
+	input,
+	textarea,
+	select,
+	.field {
+		font-size: var(--text-lg);
+	}
+}
+
+/* ------------------------------------------------------------------- chips */
+
+.chip {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: var(--s-2);
+	height: 32px;
+	padding: 0 var(--s-3);
+	border: 1px solid var(--border-strong);
+	border-radius: var(--r-md);
+	background: transparent;
+	color: var(--text-2);
+	font-size: var(--text-md);
+	line-height: var(--leading-md);
+	font-weight: 500;
+	white-space: nowrap;
+	user-select: none;
+	transition: background-color var(--dur-hover) var(--ease-out);
+}
+
+.chip[aria-pressed='true'],
+.chip[aria-checked='true'] {
+	border-color: transparent;
+	background: var(--accent-container);
+	color: var(--on-accent-container);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.chip:hover:not(:disabled, [aria-disabled='true'], [aria-pressed='true'], [aria-checked='true']) {
+		background: var(--surface-2);
+	}
+
+	.chip[aria-pressed='true']:hover,
+	.chip[aria-checked='true']:hover {
+		background: var(--accent-container-hover);
+	}
+}
+
+/* ---------------------------------------------------- loops (only keyframes) */
+
+.skeleton {
+	display: block;
+	border-radius: var(--r-sm);
+	background: var(--surface-2);
+	animation: kestrel-pulse var(--loop-pulse) ease-in-out infinite;
+}
+
+@keyframes kestrel-pulse {
+	50% {
+		opacity: 0.5;
+	}
 }
 
 .spinner {
-	width: 1.25rem;
-	height: 1.25rem;
-	border: 2px solid var(--rule);
-	border-top-color: var(--signal);
-	border-radius: 50%;
-	animation: spin 0.6s linear infinite;
+	display: inline-block;
+	flex: none;
+	width: 24px;
+	height: 24px;
+	border: 2.5px solid color-mix(in srgb, currentColor 24%, transparent);
+	border-top-color: currentColor;
+	border-radius: var(--r-full);
+	color: var(--text-2);
+	animation: kestrel-spin var(--loop-spin) linear infinite;
 }
 
-.visually-hidden {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	overflow: hidden;
-	clip-path: inset(50%);
-	white-space: nowrap;
-}
-
-@keyframes spin {
+@keyframes kestrel-spin {
 	to {
 		transform: rotate(360deg);
 	}
 }
 
+/* A 2px indeterminate bar: scanning, searching. */
+.bar-indeterminate {
+	position: relative;
+	display: block;
+	height: 2px;
+	overflow: hidden;
+	border-radius: var(--r-full);
+}
+
+.bar-indeterminate::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	width: 40%;
+	border-radius: inherit;
+	background: var(--accent);
+	animation: kestrel-slide var(--loop-bar) ease-in-out infinite;
+}
+
+@keyframes kestrel-slide {
+	from {
+		transform: translateX(-100%);
+	}
+	to {
+		transform: translateX(250%);
+	}
+}
+
+/* ---------------------------------------------------------------- modality */
+
+/* Keyboard-opened menus appear at full size, with no transition. */
+:root[data-modality='keyboard'] [role='menu'] {
+	transition: none;
+}
+
+/* ---------------------------------------------------------- reduced motion */
+
 @media (prefers-reduced-motion: reduce) {
+	:root {
+		--scale-in: 1;
+		--scale-in-viewer: 1;
+		--scale-press: 1;
+		--motion: 0;
+		--dur-menu-in: 100ms;
+		--dur-dialog-in: 100ms;
+		--dur-dialog-out: 100ms;
+		--dur-viewer-in: 100ms;
+		--dur-viewer-out: 100ms;
+		--dur-drawer-in: 100ms;
+		--dur-drawer-out: 100ms;
+		--dur-sheet-in: 100ms;
+		--dur-sheet-out: 100ms;
+		--dur-panel-in: 100ms;
+		--dur-panel-out: 100ms;
+		--dur-toast-in: 100ms;
+		--dur-toast-out: 100ms;
+		--dur-pill-in: 100ms;
+		--dur-fade: 100ms;
+		--dur-layout: 0ms;
+		--dur-ring: 0ms;
+	}
+
+	/* Nothing moves: transform, layout and stroke transitions are dropped
+	   everywhere, whatever a component declared. Fades stay. */
 	*,
 	*::before,
-	*::after {
-		animation-duration: 1ms !important;
-		animation-iteration-count: 1 !important;
-		transition-property: opacity, background-color, color !important;
-		transition-duration: 120ms !important;
+	*::after,
+	*::backdrop {
+		transition-property:
+			opacity, background-color, color, border-color, outline-color, box-shadow, fill, stroke,
+			display, overlay !important;
+		transition-behavior: allow-discrete !important;
+		scroll-behavior: auto !important;
+	}
+
+	.skeleton {
+		animation: none;
+	}
+
+	.bar-indeterminate::before {
+		width: 100%;
+		opacity: 0.4;
+		animation: none;
+	}
+
+	/* The spinner keeps turning: it is the only signal that work is happening. */
+}
+
+/* ----------------------------------------------------------- forced colours */
+
+@media (forced-colors: active) {
+	.btn,
+	.icon-btn,
+	.chip {
+		border-color: ButtonText;
+	}
+
+	.chip[aria-pressed='true'],
+	.chip[aria-checked='true'],
+	.icon-btn[aria-pressed='true'],
+	.icon-btn[aria-checked='true'] {
+		border-color: Highlight;
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
+	}
+
+	.skeleton {
+		border: 1px solid GrayText;
 	}
 }

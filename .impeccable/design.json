@@ -1,330 +1,518 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-03T08:14:16+00:00",
+  "generatedAt": "2026-12-03T09:39:21.749Z",
   "title": "Design System: Kestrel",
   "extensions": {
     "colorMeta": {
-      "housing": {
+      "bg": {
         "role": "neutral",
-        "displayName": "Housing",
-        "canonical": "#e7e5e0",
-        "oklch": "oklch(92.2% 0.007 88.6)",
+        "displayName": "Canvas",
+        "canonical": "#f4f6f5",
+        "oklch": "oklch(97.1% 0.002 165.1)",
         "tonalRamp": [
-          "#0c0b08",
-          "#252420",
-          "#41403c",
-          "#5f5d59",
-          "#82807b",
-          "#a6a4a0",
-          "#cccac5",
-          "#f0eee9"
+          "#0a0b0b",
+          "#252726",
+          "#414342",
+          "#626463",
+          "#858786",
+          "#a9abaa",
+          "#cfd1d0",
+          "#edefee"
         ],
-        "dark": "#1f1f1d"
+        "dark": "#111413"
       },
-      "panel": {
+      "surface": {
         "role": "neutral",
-        "displayName": "Panel",
-        "canonical": "#f6f5f2",
-        "oklch": "oklch(97.0% 0.004 91.4)",
-        "tonalRamp": [
-          "#0c0b09",
-          "#252422",
-          "#40403d",
-          "#5e5d5b",
-          "#81807d",
-          "#a5a4a2",
-          "#cbcac7",
-          "#efeeeb"
-        ],
-        "dark": "#282826"
-      },
-      "well": {
-        "role": "neutral",
-        "displayName": "Well",
-        "canonical": "#dedbd5",
-        "oklch": "oklch(89.2% 0.009 84.6)",
-        "tonalRamp": [
-          "#0d0b07",
-          "#26241f",
-          "#423f3b",
-          "#605d58",
-          "#83807a",
-          "#a7a49e",
-          "#cdcac4",
-          "#f1eee8"
-        ],
-        "dark": "#171716"
-      },
-      "paper": {
-        "role": "neutral",
-        "displayName": "Paper",
+        "displayName": "Surface",
         "canonical": "#ffffff",
         "oklch": "oklch(100.0% 0.000 89.9)",
         "tonalRamp": [
           "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
+          "#262626",
+          "#424242",
+          "#636363",
+          "#868686",
+          "#ababab",
+          "#d1d1d1",
           "#eeeeee"
         ],
-        "dark": "#f4f3ef"
+        "dark": "#191d1c"
       },
-      "rule": {
+      "surface-2": {
         "role": "neutral",
-        "displayName": "Rule",
-        "canonical": "#d3d0c9",
-        "oklch": "oklch(85.8% 0.010 87.5)",
+        "displayName": "Surface 2",
+        "canonical": "#edf0ef",
+        "oklch": "oklch(95.3% 0.003 174.5)",
         "tonalRamp": [
-          "#0d0b07",
-          "#26241f",
-          "#423f3a",
-          "#605d57",
-          "#838079",
-          "#a7a49e",
-          "#cdcac3",
-          "#f1eee7"
+          "#0a0c0b",
+          "#252726",
+          "#414342",
+          "#616463",
+          "#848786",
+          "#a9abaa",
+          "#cfd2d1",
+          "#ecefee"
         ],
-        "dark": "#3a3936"
+        "dark": "#232827"
       },
-      "rule-soft": {
+      "surface-3": {
         "role": "neutral",
-        "displayName": "Soft Rule",
-        "canonical": "#dcd9d3",
-        "oklch": "oklch(88.6% 0.009 84.6)",
+        "displayName": "Surface 3",
+        "canonical": "#e3e7e6",
+        "oklch": "oklch(92.5% 0.004 179.7)",
         "tonalRamp": [
-          "#0d0b07",
-          "#26241f",
-          "#423f3b",
-          "#605d58",
-          "#83807a",
-          "#a7a49e",
-          "#cdcac4",
-          "#f1eee8"
+          "#090c0b",
+          "#242726",
+          "#404342",
+          "#616463",
+          "#838786",
+          "#a8acab",
+          "#ced2d1",
+          "#ebefee"
         ],
-        "dark": "#31302d"
+        "dark": "#2c3231"
       },
-      "ink": {
+      "border": {
         "role": "neutral",
-        "displayName": "Ink",
-        "canonical": "#2a2a28",
-        "oklch": "oklch(28.4% 0.004 106.6)",
+        "displayName": "Border",
+        "canonical": "#dadfdd",
+        "oklch": "oklch(89.9% 0.006 170.4)",
         "tonalRamp": [
-          "#0b0b0a",
-          "#242422",
-          "#40403e",
-          "#5e5e5b",
-          "#80807e",
-          "#a5a5a2",
-          "#cbcbc8",
-          "#efefec"
+          "#090c0b",
+          "#242726",
+          "#3f4342",
+          "#606463",
+          "#838785",
+          "#a7acaa",
+          "#cdd2d0",
+          "#ebf0ee"
         ],
-        "dark": "#ecebe6"
+        "dark": "#323938"
       },
-      "ink-2": {
+      "border-strong": {
         "role": "neutral",
-        "displayName": "Ink 2",
-        "canonical": "#5a574f",
-        "oklch": "oklch(45.7% 0.013 89.8)",
+        "displayName": "Strong Border",
+        "canonical": "#7c8683",
+        "oklch": "oklch(61.1% 0.013 176.0)",
         "tonalRamp": [
-          "#0d0b05",
-          "#26241d",
-          "#424038",
-          "#605d55",
-          "#838077",
-          "#a8a49b",
-          "#cecac1",
-          "#f2eee5"
+          "#060d0b",
+          "#202926",
+          "#3c4542",
+          "#5c6663",
+          "#7f8986",
+          "#a3aeaa",
+          "#c9d4d0",
+          "#e6f1ee"
         ],
-        "dark": "#b9b6ae"
+        "dark": "#75807d"
       },
-      "ink-3": {
+      "text": {
         "role": "neutral",
-        "displayName": "Ink 3",
-        "canonical": "#67645c",
-        "oklch": "oklch(50.3% 0.013 89.8)",
+        "displayName": "Text",
+        "canonical": "#1c2120",
+        "oklch": "oklch(24.2% 0.008 182.3)",
         "tonalRamp": [
-          "#0d0b06",
-          "#26241d",
-          "#424038",
-          "#605d55",
-          "#838078",
-          "#a8a49c",
-          "#cecac1",
-          "#f2eee5"
+          "#080c0b",
+          "#232827",
+          "#3e4443",
+          "#5f6563",
+          "#818886",
+          "#a6acab",
+          "#ccd3d1",
+          "#e9f0ef"
         ],
-        "dark": "#9a978f"
+        "dark": "#e6eae9"
       },
-      "signal": {
+      "text-2": {
+        "role": "neutral",
+        "displayName": "Text 2",
+        "canonical": "#4a5351",
+        "oklch": "oklch(43.4% 0.012 180.9)",
+        "tonalRamp": [
+          "#060d0b",
+          "#202827",
+          "#3c4543",
+          "#5c6663",
+          "#7f8986",
+          "#a3adab",
+          "#c9d4d1",
+          "#e6f1ef"
+        ],
+        "dark": "#b4bcba"
+      },
+      "text-3": {
+        "role": "neutral",
+        "displayName": "Text 3",
+        "canonical": "#616b68",
+        "oklch": "oklch(51.8% 0.013 175.9)",
+        "tonalRamp": [
+          "#060d0b",
+          "#202926",
+          "#3b4542",
+          "#5c6663",
+          "#7e8986",
+          "#a3aeaa",
+          "#c9d4d0",
+          "#e6f1ee"
+        ],
+        "dark": "#939d9a"
+      },
+      "accent": {
         "role": "primary",
-        "displayName": "Signal Orange",
-        "canonical": "#c64f19",
-        "oklch": "oklch(57.8% 0.164 41.2)",
+        "displayName": "Kestrel Teal",
+        "canonical": "#0b6b62",
+        "oklch": "oklch(47.6% 0.081 184.6)",
         "tonalRamp": [
-          "#210000",
-          "#4e0000",
-          "#7f0000",
-          "#a42f00",
-          "#ce5622",
-          "#f87c4c",
-          "#ffb597",
-          "#ffe7db"
+          "#000f0d",
+          "#032d29",
+          "#0a4d46",
+          "#197269",
+          "#45968c",
+          "#6bbcb1",
+          "#92e3d7",
+          "#bafef4"
         ],
-        "dark": "#ee7230"
+        "dark": "#62cfc1"
       },
-      "signal-press": {
+      "accent-hover": {
         "role": "primary",
-        "displayName": "Burnt Signal",
-        "canonical": "#a8410f",
-        "oklch": "oklch(51.0% 0.147 41.7)",
+        "displayName": "Kestrel Teal Hover",
+        "canonical": "#095a52",
+        "oklch": "oklch(42.2% 0.072 184.2)",
         "tonalRamp": [
-          "#220000",
-          "#4a0500",
-          "#7a1100",
-          "#9e3800",
-          "#c65d31",
-          "#f08257",
-          "#ffb394",
-          "#ffe6da"
+          "#000f0d",
+          "#012e29",
+          "#034e46",
+          "#297168",
+          "#50948b",
+          "#75bab0",
+          "#9be1d6",
+          "#b8fff4"
         ],
-        "dark": "#d9621f"
+        "dark": "#7adacd"
       },
-      "signal-ink": {
+      "accent-press": {
         "role": "primary",
-        "displayName": "Signal Ink",
+        "displayName": "Kestrel Teal Pressed",
+        "canonical": "#074a44",
+        "oklch": "oklch(36.9% 0.062 185.3)",
+        "tonalRamp": [
+          "#000f0d",
+          "#002e2a",
+          "#0c4d47",
+          "#356f68",
+          "#59938b",
+          "#7db8b0",
+          "#a3dfd6",
+          "#c0fdf4"
+        ],
+        "dark": "#4bbdaf"
+      },
+      "on-accent": {
+        "role": "primary",
+        "displayName": "On Teal",
         "canonical": "#ffffff",
         "oklch": "oklch(100.0% 0.000 89.9)",
         "tonalRamp": [
           "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
+          "#262626",
+          "#424242",
+          "#636363",
+          "#868686",
+          "#ababab",
+          "#d1d1d1",
           "#eeeeee"
         ],
-        "dark": "#141413"
+        "dark": "#06302c"
+      },
+      "accent-container": {
+        "role": "primary",
+        "displayName": "Teal Container",
+        "canonical": "#d3ece8",
+        "oklch": "oklch(92.4% 0.027 185.1)",
+        "tonalRamp": [
+          "#000f0d",
+          "#162b28",
+          "#324744",
+          "#526865",
+          "#758c88",
+          "#99b1ad",
+          "#bed7d3",
+          "#dcf5f1"
+        ],
+        "dark": "#1d4a45"
+      },
+      "accent-container-hover": {
+        "role": "primary",
+        "displayName": "Teal Container Hover",
+        "canonical": "#c2e3de",
+        "oklch": "oklch(89.1% 0.035 185.5)",
+        "tonalRamp": [
+          "#000f0d",
+          "#0f2c29",
+          "#2c4945",
+          "#4c6a66",
+          "#6f8d89",
+          "#93b2ae",
+          "#b8d9d4",
+          "#d5f7f2"
+        ],
+        "dark": "#24574f"
+      },
+      "on-accent-container": {
+        "role": "primary",
+        "displayName": "On Teal Container",
+        "canonical": "#06403a",
+        "oklch": "oklch(33.5% 0.056 184.1)",
+        "tonalRamp": [
+          "#000f0d",
+          "#002e29",
+          "#174c46",
+          "#3b6e67",
+          "#5e928a",
+          "#83b7af",
+          "#a8ded5",
+          "#c5fcf3"
+        ],
+        "dark": "#cdf3ee"
       },
       "danger": {
         "role": "status",
         "displayName": "Danger",
-        "canonical": "#b8321f",
-        "oklch": "oklch(52.1% 0.174 31.3)",
+        "canonical": "#b3261e",
+        "oklch": "oklch(50.1% 0.178 28.7)",
         "tonalRamp": [
           "#200000",
-          "#4b0000",
-          "#7b0700",
-          "#aa220f",
-          "#d44d38",
-          "#fe745d",
-          "#ffb5a6",
-          "#ffe5de"
+          "#4f0202",
+          "#800706",
+          "#b3251e",
+          "#dd5043",
+          "#fb8273",
+          "#fcc0b7",
+          "#fee9e5"
         ],
-        "dark": "#f0705c"
+        "dark": "#f2877d"
+      },
+      "on-danger": {
+        "role": "status",
+        "displayName": "On Danger",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#424242",
+          "#636363",
+          "#868686",
+          "#ababab",
+          "#d1d1d1",
+          "#eeeeee"
+        ],
+        "dark": "#3b0d0a"
+      },
+      "danger-container": {
+        "role": "status",
+        "displayName": "Danger Container",
+        "canonical": "#fbe9e7",
+        "oklch": "oklch(94.8% 0.020 25.2)",
+        "tonalRamp": [
+          "#130807",
+          "#302321",
+          "#4d3e3d",
+          "#6e5f5d",
+          "#928280",
+          "#b7a6a4",
+          "#deccca",
+          "#fceae8"
+        ],
+        "dark": "#4a1f1b"
       },
       "ok": {
         "role": "status",
         "displayName": "OK Green",
-        "canonical": "#2e7d4f",
-        "oklch": "oklch(52.9% 0.106 154.6)",
+        "canonical": "#1e6b3a",
+        "oklch": "oklch(46.9% 0.108 151.5)",
         "tonalRamp": [
-          "#001201",
-          "#00300e",
-          "#004f24",
-          "#1c6f42",
-          "#459363",
-          "#6bb887",
-          "#91dfac",
-          "#bfffd4"
-        ]
+          "#001003",
+          "#013013",
+          "#035125",
+          "#297443",
+          "#4f9965",
+          "#75be88",
+          "#9be6ad",
+          "#c9fed5"
+        ],
+        "dark": "#7cc98a"
+      },
+      "warn": {
+        "role": "status",
+        "displayName": "Warn Amber",
+        "canonical": "#8a5300",
+        "oklch": "oklch(49.4% 0.109 66.9)",
+        "tonalRamp": [
+          "#160700",
+          "#3a1f00",
+          "#603800",
+          "#8c5503",
+          "#b27836",
+          "#d99d5c",
+          "#fec489",
+          "#ffebd7"
+        ],
+        "dark": "#f0a955"
+      },
+      "inverse": {
+        "role": "neutral",
+        "displayName": "Inverse",
+        "canonical": "#2a302e",
+        "oklch": "oklch(30.3% 0.009 173.7)",
+        "tonalRamp": [
+          "#070c0b",
+          "#222826",
+          "#3e4442",
+          "#5e6563",
+          "#818886",
+          "#a5adaa",
+          "#cbd3d0",
+          "#e9f1ee"
+        ],
+        "dark": "#e6eae9"
+      },
+      "on-inverse": {
+        "role": "neutral",
+        "displayName": "On Inverse",
+        "canonical": "#f1f4f3",
+        "oklch": "oklch(96.5% 0.003 174.5)",
+        "tonalRamp": [
+          "#0a0c0b",
+          "#252726",
+          "#414342",
+          "#616463",
+          "#848786",
+          "#a9abaa",
+          "#cfd2d1",
+          "#ecefee"
+        ],
+        "dark": "#1c2120"
+      },
+      "inverse-accent": {
+        "role": "primary",
+        "displayName": "Inverse Teal",
+        "canonical": "#8fe0d4",
+        "oklch": "oklch(85.1% 0.081 184.0)",
+        "tonalRamp": [
+          "#000f0d",
+          "#032d29",
+          "#0a4d46",
+          "#197268",
+          "#45968c",
+          "#6bbcb0",
+          "#92e3d7",
+          "#bbfef4"
+        ],
+        "dark": "#0b6b62"
+      },
+      "t-folder": {
+        "role": "secondary",
+        "displayName": "Folder Slate",
+        "canonical": "#56605d",
+        "oklch": "oklch(47.9% 0.013 175.8)",
+        "tonalRamp": [
+          "#060d0b",
+          "#202926",
+          "#3b4542",
+          "#5c6663",
+          "#7e8986",
+          "#a3aeaa",
+          "#c8d4d0",
+          "#e6f2ee"
+        ],
+        "dark": "#a9b2b0"
       },
       "t-pdf": {
         "role": "secondary",
         "displayName": "PDF Red",
-        "canonical": "#c2412d",
-        "oklch": "oklch(55.6% 0.168 31.5)",
+        "canonical": "#c0362c",
+        "oklch": "oklch(54.0% 0.176 28.6)",
         "tonalRamp": [
-          "#220000",
-          "#4a0300",
-          "#7a0d00",
-          "#a82613",
-          "#d14f3b",
-          "#fc765f",
-          "#ffb1a1",
-          "#ffe6df"
+          "#200000",
+          "#4e0202",
+          "#7f0908",
+          "#b2271f",
+          "#dc5144",
+          "#fb8373",
+          "#fcc0b7",
+          "#fee9e5"
         ],
-        "dark": "#e0614c"
+        "dark": "#f0857a"
       },
       "t-doc": {
         "role": "secondary",
         "displayName": "Document Blue",
-        "canonical": "#2f5fa7",
-        "oklch": "oklch(49.0% 0.127 258.4)",
+        "canonical": "#3b5ba9",
+        "oklch": "oklch(48.8% 0.130 265.1)",
         "tonalRamp": [
-          "#000137",
-          "#001c5f",
-          "#0b3c81",
-          "#2c5ca4",
-          "#4f80cb",
-          "#72a5f3",
-          "#9fccff",
-          "#d4f1ff"
+          "#010035",
+          "#071b65",
+          "#1f3c87",
+          "#3e5fad",
+          "#5f83d4",
+          "#83a8fd",
+          "#bcd1fe",
+          "#e7effe"
         ],
-        "dark": "#6b97e0"
+        "dark": "#9db4f5"
       },
       "t-sheet": {
         "role": "secondary",
-        "displayName": "Ledger Green",
-        "canonical": "#2e7d4f",
-        "oklch": "oklch(52.9% 0.106 154.6)",
+        "displayName": "Sheet Green",
+        "canonical": "#2e7d32",
+        "oklch": "oklch(52.3% 0.135 144.2)",
         "tonalRamp": [
-          "#001201",
-          "#00300e",
-          "#004f24",
-          "#1c6f42",
-          "#459363",
-          "#6bb887",
-          "#91dfac",
-          "#bfffd4"
+          "#001000",
+          "#003104",
+          "#0c5113",
+          "#26762b",
+          "#4d9b4f",
+          "#72c173",
+          "#98e898",
+          "#cbffc9"
         ],
-        "dark": "#4fae77"
+        "dark": "#7cc98a"
       },
       "t-slides": {
         "role": "secondary",
-        "displayName": "Slide Amber",
-        "canonical": "#a8590f",
-        "oklch": "oklch(54.8% 0.129 55.7)",
+        "displayName": "Slides Amber",
+        "canonical": "#b25e09",
+        "oklch": "oklch(57.0% 0.136 56.2)",
         "tonalRamp": [
-          "#210000",
-          "#4d0000",
-          "#6f2500",
-          "#924500",
-          "#b96926",
-          "#e18d4f",
-          "#ffb884",
-          "#ffe7d0"
+          "#180600",
+          "#3d1c01",
+          "#653304",
+          "#934f0f",
+          "#c36d23",
+          "#eb924e",
+          "#fcc49d",
+          "#feeadd"
         ],
-        "dark": "#e59a45"
+        "dark": "#f0a955"
       },
       "t-image": {
         "role": "secondary",
-        "displayName": "Print Grey",
-        "canonical": "#6b6860",
-        "oklch": "oklch(51.8% 0.013 89.8)",
+        "displayName": "Image Magenta",
+        "canonical": "#9c3d7a",
+        "oklch": "oklch(51.0% 0.145 344.0)",
         "tonalRamp": [
-          "#0d0b06",
-          "#26241d",
-          "#424038",
-          "#605d56",
-          "#838078",
-          "#a8a49c",
-          "#cecac1",
-          "#f2eee5"
+          "#1c0012",
+          "#480233",
+          "#721355",
+          "#993a77",
+          "#c15e9b",
+          "#e983c1",
+          "#ffb8e0",
+          "#fee7f3"
         ],
-        "dark": "#a8a59d"
+        "dark": "#e59ac6"
       },
       "t-media": {
         "role": "secondary",
@@ -333,397 +521,514 @@
         "oklch": "oklch(48.1% 0.114 301.8)",
         "tonalRamp": [
           "#120027",
-          "#2f0d51",
-          "#4b2d71",
-          "#6a4c93",
-          "#8d6fb9",
-          "#b293e0",
-          "#d8b9ff",
-          "#f7e4ff"
+          "#321053",
+          "#4e3074",
+          "#6f5199",
+          "#9375bf",
+          "#b899e7",
+          "#dac5fe",
+          "#f2ebff"
         ],
-        "dark": "#a88bd6"
+        "dark": "#b9a2e3"
       },
       "t-archive": {
         "role": "secondary",
-        "displayName": "Carton Grey",
-        "canonical": "#5f5c55",
-        "oklch": "oklch(47.5% 0.012 87.5)",
+        "displayName": "Archive Grey",
+        "canonical": "#5f6664",
+        "oklch": "oklch(50.4% 0.009 177.0)",
         "tonalRamp": [
-          "#0d0b06",
-          "#26241e",
-          "#423f39",
-          "#605d56",
-          "#838078",
-          "#a8a49d",
-          "#cecac2",
-          "#f2eee6"
+          "#070c0b",
+          "#222826",
+          "#3d4442",
+          "#5e6563",
+          "#818886",
+          "#a5adab",
+          "#cbd3d1",
+          "#e8f1ee"
         ],
-        "dark": "#9a978f"
+        "dark": "#a3acaa"
       },
       "t-other": {
         "role": "secondary",
-        "displayName": "Carton Grey",
-        "canonical": "#5f5c55",
-        "oklch": "oklch(47.5% 0.012 87.5)",
+        "displayName": "Other Grey",
+        "canonical": "#5f6664",
+        "oklch": "oklch(50.4% 0.009 177.0)",
         "tonalRamp": [
-          "#0d0b06",
-          "#26241e",
-          "#423f39",
-          "#605d56",
-          "#838078",
-          "#a8a49d",
-          "#cecac2",
-          "#f2eee6"
+          "#070c0b",
+          "#222826",
+          "#3d4442",
+          "#5e6563",
+          "#818886",
+          "#a5adab",
+          "#cbd3d1",
+          "#e8f1ee"
         ],
-        "dark": "#9a978f"
+        "dark": "#a3acaa"
       },
-      "t-folder": {
-        "role": "secondary",
-        "displayName": "Folder Charcoal",
-        "canonical": "#2a2a28",
-        "oklch": "oklch(28.4% 0.004 106.6)",
-        "tonalRamp": [
-          "#0b0b0a",
-          "#242422",
-          "#40403e",
-          "#5e5e5b",
-          "#80807e",
-          "#a5a5a2",
-          "#cbcbc8",
-          "#efefec"
-        ],
-        "dark": "#ecebe6"
-      },
-      "key-face": {
+      "viewer-bar": {
         "role": "neutral",
-        "displayName": "Key Face",
-        "canonical": "#f6f5f2",
-        "oklch": "oklch(97.0% 0.004 91.4)",
+        "displayName": "Viewer Bar",
+        "canonical": "#191d1c",
+        "oklch": "oklch(22.6% 0.006 179.1)",
         "tonalRamp": [
-          "#0c0b09",
-          "#252422",
-          "#40403d",
-          "#5e5d5b",
-          "#81807d",
-          "#a5a4a2",
-          "#cbcac7",
-          "#efeeeb"
-        ],
-        "dark": "#383834"
+          "#080c0b",
+          "#232726",
+          "#3f4342",
+          "#606463",
+          "#828786",
+          "#a7acab",
+          "#cdd2d1",
+          "#eaf0ee"
+        ]
       },
-      "key-skirt": {
+      "viewer-text": {
         "role": "neutral",
-        "displayName": "Key Skirt",
-        "canonical": "#c4c1b9",
-        "oklch": "oklch(81.1% 0.012 89.7)",
+        "displayName": "Viewer Text",
+        "canonical": "#e6eae9",
+        "oklch": "oklch(93.4% 0.004 179.7)",
         "tonalRamp": [
-          "#0d0b06",
-          "#26241e",
-          "#424039",
-          "#605d56",
-          "#838079",
-          "#a7a49d",
-          "#cdcac2",
-          "#f1eee6"
-        ],
-        "dark": "#050505"
+          "#090c0b",
+          "#242726",
+          "#404342",
+          "#616463",
+          "#838786",
+          "#a8acab",
+          "#ced2d1",
+          "#ebefee"
+        ]
       },
-      "key-light": {
+      "viewer-text-2": {
         "role": "neutral",
-        "displayName": "Key Light",
+        "displayName": "Viewer Text 2",
+        "canonical": "#b4bcba",
+        "oklch": "oklch(78.8% 0.009 179.5)",
+        "tonalRamp": [
+          "#070c0b",
+          "#222826",
+          "#3d4442",
+          "#5e6563",
+          "#808886",
+          "#a5adab",
+          "#cbd3d1",
+          "#e8f1ee"
+        ]
+      },
+      "viewer-accent": {
+        "role": "primary",
+        "displayName": "Viewer Teal",
+        "canonical": "#62cfc1",
+        "oklch": "oklch(78.7% 0.103 184.2)",
+        "tonalRamp": [
+          "#000f0d",
+          "#002e29",
+          "#004e46",
+          "#077369",
+          "#209a8d",
+          "#52c0b2",
+          "#7be7d9",
+          "#bcfef4"
+        ]
+      },
+      "viewer-on-accent": {
+        "role": "primary",
+        "displayName": "On Viewer Teal",
+        "canonical": "#06302c",
+        "oklch": "oklch(28.0% 0.045 185.5)",
+        "tonalRamp": [
+          "#000f0d",
+          "#032d29",
+          "#244a46",
+          "#456c67",
+          "#678f8a",
+          "#8bb5af",
+          "#b1dbd5",
+          "#cef9f3"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
         "canonical": "#ffffff",
         "oklch": "oklch(100.0% 0.000 89.9)",
         "tonalRamp": [
           "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
+          "#262626",
+          "#424242",
+          "#636363",
+          "#868686",
+          "#ababab",
+          "#d1d1d1",
           "#eeeeee"
-        ],
-        "dark": "#4a4a45"
+        ]
       },
-      "key-pressed": {
+      "paper-text": {
         "role": "neutral",
-        "displayName": "Key Pressed",
-        "canonical": "#ecebe6",
-        "oklch": "oklch(93.9% 0.007 97.4)",
+        "displayName": "Paper Text",
+        "canonical": "#1c2120",
+        "oklch": "oklch(24.2% 0.008 182.3)",
         "tonalRamp": [
-          "#0c0b08",
-          "#252420",
-          "#41403c",
-          "#5e5e59",
-          "#81807c",
-          "#a6a5a0",
-          "#cbcbc6",
-          "#f0eee9"
-        ],
-        "dark": "#262624"
+          "#080c0b",
+          "#232827",
+          "#3e4443",
+          "#5f6563",
+          "#818886",
+          "#a6acab",
+          "#ccd3d1",
+          "#e9f0ef"
+        ]
       }
     },
     "typographyMeta": {
-      "display": {
-        "displayName": "Display",
-        "purpose": "Current folder name or search query; one per view."
-      },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Sign-in wordmark."
+        "purpose": "Dialog titles, empty-state and error headings; the wordmark at 600."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Selected file name in the preview panel."
+        "purpose": "Current folder in the breadcrumb; parent crumbs at 400."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "Details pane title, viewer file name, sign-in heading; search input at 400."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Table names, rail places, facts; 500 weight for names."
+        "purpose": "Default text; 500 for file names, buttons, chips and navigation items."
       },
       "meta": {
         "displayName": "Meta",
-        "purpose": "Breadcrumbs, folder totals, inline row meta."
+        "purpose": "List cells, mode segments, shortcut hints, counts."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Uppercase column sort headers, rail group heading, form field labels. Never a kicker."
+        "purpose": "Navigation group label, details field names, second lines, tooltips, errors. Sentence case, no tracking."
       },
-      "mark": {
-        "displayName": "Mark",
-        "purpose": "Extension text inside type marks."
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Text-file previews in the viewer only."
       }
     },
     "shadows": [
       {
-        "name": "key-skirt",
-        "value": "0 2px 0 var(--key-skirt), inset 0 1px 0 var(--key-light)",
-        "purpose": "Resting key; signal keys use --signal-press as skirt."
+        "name": "shadow-1",
+        "value": "0 1px 2px rgb(0 0 0 / 0.08), 0 1px 3px rgb(0 0 0 / 0.06)",
+        "purpose": "Slight lift in place: New button, focused search pill, checked mode segment. Dark: 0 1px 2px rgb(0 0 0 / 0.2), 0 1px 3px rgb(0 0 0 / 0.15)."
       },
       {
-        "name": "key-pressed",
-        "value": "0 0 0 var(--key-skirt), inset 0 1px 3px rgb(0 0 0 / 0.16)",
-        "purpose": "Active or aria-pressed key, with translateY(2px)."
+        "name": "shadow-2",
+        "value": "0 2px 6px rgb(0 0 0 / 0.1), 0 8px 24px rgb(0 0 0 / 0.12)",
+        "purpose": "Small transient layers: menus, toasts, drop pill, skip link. Dark: 0 2px 6px rgb(0 0 0 / 0.25), 0 8px 24px rgb(0 0 0 / 0.3)."
       },
       {
-        "name": "well",
-        "value": "inset 0 1px 2px rgb(0 0 0 / 0.1)",
-        "purpose": "Fields and the search well."
+        "name": "shadow-3",
+        "value": "0 4px 12px rgb(0 0 0 / 0.12), 0 16px 48px rgb(0 0 0 / 0.18)",
+        "purpose": "Large layers: dialogs, sheets, overlay details pane, upload panel, floating New button. Dark: 0 4px 12px rgb(0 0 0 / 0.3), 0 16px 48px rgb(0 0 0 / 0.45)."
       },
       {
-        "name": "focus-well",
-        "value": "inset 0 1px 2px rgb(0 0 0 / 0.1), 0 0 0 2px var(--signal)",
-        "purpose": "Focused field or search well."
-      },
-      {
-        "name": "shadow-page",
-        "value": "0 1px 2px rgb(40 36 30 / 0.14), 0 8px 24px rgb(40 36 30 / 0.08)",
-        "purpose": "Paper: document pages, plates, viewer pages. Dark: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.3)."
-      },
-      {
-        "name": "shadow-float",
-        "value": "0 2px 6px rgb(40 36 30 / 0.12), 0 18px 48px rgb(40 36 30 / 0.18)",
-        "purpose": "Floating layers: sheets, dialogs, toast, drop zone. Dark: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 48px rgb(0 0 0 / 0.5)."
+        "name": "float-border",
+        "value": "0 solid transparent",
+        "purpose": "Border shorthand every floating surface takes; becomes 1px solid var(--border) in the dark scheme."
       },
       {
         "name": "scrim",
-        "value": "rgb(20 20 18 / 0.3)",
-        "purpose": "Behind mobile sheets; 0.35 behind confirm dialogs, 0.4 behind the viewer."
+        "value": "rgb(17 20 19 / 0.4)",
+        "purpose": "Backdrop behind dialogs and sheets. Dark: rgb(0 0 0 / 0.56)."
+      },
+      {
+        "name": "viewer-bg",
+        "value": "rgb(14 16 15 / 0.94)",
+        "purpose": "The viewer backdrop, dark in both themes; also the badge on thumbnails."
+      },
+      {
+        "name": "focus-ring",
+        "value": "outline: 2px solid var(--focus); outline-offset: 2px",
+        "purpose": "Global :focus-visible; offset -2px inside the file collection, navigation and fields."
       }
     ],
     "motion": [
       {
         "name": "ease-out",
         "value": "cubic-bezier(0.23, 1, 0.32, 1)",
-        "purpose": "Default for key travel, fades, dialogs, toast."
+        "purpose": "The single curve for every transition."
       },
       {
-        "name": "ease-drawer",
-        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
-        "purpose": "Rail and preview sheets sliding in (280ms)."
-      },
-      {
-        "name": "key-travel",
+        "name": "dur-hover / dur-press",
         "value": "100ms",
-        "purpose": "Key press transform and skirt collapse."
+        "purpose": "Hover tone changes and the 0.97 press scale."
       },
       {
-        "name": "state",
-        "value": "120ms ease",
-        "purpose": "Hover background and colour changes."
+        "name": "dur-menu-in / out",
+        "value": "140ms / 100ms",
+        "purpose": "Menus growing from 0.97 at their anchor corner."
       },
       {
-        "name": "fade",
-        "value": "180ms",
-        "purpose": "Preview cross-fade, type-key bar run-out, dialog entry."
+        "name": "dur-tip-in / out",
+        "value": "100ms / 80ms",
+        "purpose": "Tooltips."
       },
       {
-        "name": "viewer",
+        "name": "dur-dialog-in / out",
+        "value": "200ms / 150ms",
+        "purpose": "Dialogs scaling from 0.97 with the scrim fading."
+      },
+      {
+        "name": "dur-viewer-in / out",
+        "value": "200ms / 150ms",
+        "purpose": "Viewer fade; stage scales from 0.98."
+      },
+      {
+        "name": "dur-drawer-in / out, dur-sheet-in / out",
+        "value": "240ms / 200ms",
+        "purpose": "Navigation drawer and bottom sheets sliding in."
+      },
+      {
+        "name": "dur-panel-in / out",
+        "value": "200ms / 150ms",
+        "purpose": "Details pane and upload panel."
+      },
+      {
+        "name": "dur-toast-in / out",
+        "value": "180ms / 120ms",
+        "purpose": "Toast rising 8px and fading."
+      },
+      {
+        "name": "dur-pill-in / out",
+        "value": "150ms / 100ms",
+        "purpose": "Drop pill."
+      },
+      {
+        "name": "dur-fade",
+        "value": "150ms",
+        "purpose": "Thumbnail and preview image fade-in."
+      },
+      {
+        "name": "dur-layout",
         "value": "200ms",
-        "purpose": "Viewer opening from scale 0.985."
+        "purpose": "Upload panel fold and the floating New button moving aside."
       },
       {
-        "name": "toast",
-        "value": "240ms",
-        "purpose": "Toast rising from the bottom."
+        "name": "dur-ring",
+        "value": "150ms linear",
+        "purpose": "Progress bars and rings following real progress."
+      },
+      {
+        "name": "loops",
+        "value": "pulse 1.2s, bar 1.5s, spin 0.8s",
+        "purpose": "Skeleton, indeterminate bar, spinner: the only keyframe animations."
       },
       {
         "name": "reduced-motion",
-        "value": "opacity, background-color, color only at 120ms",
-        "purpose": "All motion under prefers-reduced-motion."
+        "value": "scales 1, --motion 0, 100ms fades",
+        "purpose": "No transforms or layout transitions; only the spinner keeps moving."
       }
     ],
     "breakpoints": [
       {
-        "name": "sheets",
-        "value": "1099px",
-        "purpose": "At or below: rail and preview become sheets."
+        "name": "phone",
+        "value": "767px",
+        "purpose": "At or below: full-bleed panel, 56px top bar, floating New button, two-column grid, 56px rows."
       },
       {
-        "name": "phone",
-        "value": "719px",
-        "purpose": "At or below: bottom-sheet preview, folded columns, scrolling keypad."
+        "name": "tablet",
+        "value": "1023px",
+        "purpose": "At or below: navigation drawer, mark-only brand, no Size column, details as a sheet."
+      },
+      {
+        "name": "details-inline",
+        "value": "1280px",
+        "purpose": "At or above: the details pane is an inline 360px column instead of an overlay."
+      },
+      {
+        "name": "location-column",
+        "value": "820px (container)",
+        "purpose": "Main panel at or above this width shows the Location column in search results."
       }
     ]
   },
   "components": [
     {
-      "name": "Key",
+      "name": "Filled Button",
       "kind": "button",
-      "refersTo": "key",
-      "description": "The default control: a raised calculator key with a 2px skirt and 2px travel on press.",
-      "html": "<button class=\"ds-key\">New folder</button>",
-      "css": ".ds-key{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;height:2.25rem;padding:0 .9rem;border:0;border-radius:6px;background:var(--key-face, #f6f5f2);box-shadow:0 2px 0 var(--key-skirt, #c4c1b9),inset 0 1px 0 var(--key-light, #fff);color:var(--ink, #2a2a28);font:600 14px/1.45 \"Archivo Variable\",\"Helvetica Neue\",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;transition:transform 100ms cubic-bezier(.23,1,.32,1),box-shadow 100ms cubic-bezier(.23,1,.32,1),background-color 120ms ease}.ds-key:hover{background:var(--key-pressed, #ecebe6)}.ds-key:active{transform:translateY(2px);background:var(--key-pressed, #ecebe6);box-shadow:0 0 0 var(--key-skirt, #c4c1b9),inset 0 1px 3px rgb(0 0 0 / .16)}.ds-key:focus-visible{outline:2px solid var(--signal, #c64f19);outline-offset:2px}"
+      "refersTo": "button-filled",
+      "description": "The one primary action in a dialog or action group.",
+      "html": "<button class=\"ds-btn-filled\">Create</button>",
+      "css": ".ds-btn-filled{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 24px;border:1px solid transparent;border-radius:9999px;font:500 .875rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;white-space:nowrap;cursor:pointer;transition:background-color 100ms cubic-bezier(.23,1,.32,1),transform 100ms cubic-bezier(.23,1,.32,1)}.ds-btn-filled:active{transform:scale(.97)}.ds-btn-filled:focus-visible{outline:2px solid var(--focus,#0b6b62);outline-offset:2px}.ds-btn-filled{background:var(--accent,#0b6b62);color:var(--on-accent,#fff)}.ds-btn-filled:hover{background:var(--accent-hover,#095a52)}.ds-btn-filled:active{background:var(--accent-press,#074a44)}"
     },
     {
-      "name": "Signal Key",
+      "name": "Tonal, Text and Danger Buttons",
       "kind": "button",
-      "refersTo": "key-signal",
-      "description": "The one primary action in a group: Open, Upload, Save, Sign in.",
-      "html": "<button class=\"ds-key-signal\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 16V4 M7 9l5-5 5 5 M4 16v4h16v-4\"/></svg>Upload</button>",
-      "css": ".ds-key-signal{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;height:2.25rem;padding:0 .9rem;border:0;border-radius:6px;background:var(--signal, #c64f19);color:var(--signal-ink, #fff);box-shadow:0 2px 0 var(--signal-press, #a8410f),inset 0 1px 0 rgb(255 255 255 / .25);font:600 14px/1.45 \"Archivo Variable\",\"Helvetica Neue\",Helvetica,Arial,sans-serif;cursor:pointer;transition:transform 100ms cubic-bezier(.23,1,.32,1),box-shadow 100ms cubic-bezier(.23,1,.32,1),background-color 120ms ease}.ds-key-signal:hover{background:color-mix(in srgb,var(--signal, #c64f19) 92%,black)}.ds-key-signal:active{transform:translateY(2px);background:var(--signal-press, #a8410f);box-shadow:0 0 0 var(--signal-press, #a8410f),inset 0 1px 3px rgb(0 0 0 / .2)}.ds-key-signal:focus-visible{outline:2px solid var(--signal, #c64f19);outline-offset:2px}"
+      "refersTo": "button-tonal",
+      "description": "Secondary weight (tonal), low emphasis (text) and confirmed destructive (danger).",
+      "html": "<div class=\"ds-btn-row\"><button class=\"ds-btn ds-btn-tonal\">Open</button><button class=\"ds-btn ds-btn-text\">Cancel</button><button class=\"ds-btn ds-btn-danger\">Delete</button></div>",
+      "css": ".ds-btn-row{display:flex;gap:8px;align-items:center}.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 24px;border:1px solid transparent;border-radius:9999px;font:500 .875rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;white-space:nowrap;cursor:pointer;transition:background-color 100ms cubic-bezier(.23,1,.32,1),transform 100ms cubic-bezier(.23,1,.32,1)}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid var(--focus,#0b6b62);outline-offset:2px}.ds-btn-tonal{background:var(--accent-container,#d3ece8);color:var(--on-accent-container,#06403a)}.ds-btn-tonal:hover{background:var(--accent-container-hover,#c2e3de)}.ds-btn-text{padding:0 12px;background:transparent;color:var(--accent,#0b6b62)}.ds-btn-text:hover{background:var(--surface-2,#edf0ef)}.ds-btn-danger{background:var(--danger,#b3261e);color:var(--on-danger,#fff)}.ds-btn-danger:hover{background:color-mix(in srgb,var(--danger,#b3261e) 88%,var(--text,#1c2120))}"
     },
     {
-      "name": "Quiet Icon Key",
+      "name": "Icon Button",
       "kind": "button",
-      "refersTo": "key-quiet",
-      "description": "Transparent square key for toolbar and close actions.",
-      "html": "<button class=\"ds-key-quiet\" aria-label=\"Close\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 6l12 12 M18 6L6 18\"/></svg></button>",
-      "css": ".ds-key-quiet{display:inline-flex;align-items:center;justify-content:center;width:2.25rem;height:2.25rem;padding:0;border:0;border-radius:6px;background:transparent;color:var(--ink-2, #5a574f);cursor:pointer;transition:background-color 120ms ease,color 120ms ease}.ds-key-quiet:hover{background:var(--key-pressed, #ecebe6);color:var(--ink, #2a2a28)}.ds-key-quiet:focus-visible{outline:2px solid var(--signal, #c64f19);outline-offset:2px}"
+      "refersTo": "icon-button",
+      "description": "A 40px circle; pressed or checked fills with the teal container.",
+      "html": "<div class=\"ds-icon-row\"><button class=\"ds-icon-btn\" aria-label=\"Close\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12 M18 6L6 18\"/></svg></button><button class=\"ds-icon-btn\" aria-label=\"Details\" aria-pressed=\"true\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v5.5 M12 7.75h.01\"/></svg></button></div>",
+      "css": ".ds-icon-row{display:flex;gap:4px}.ds-icon-btn{display:inline-grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid transparent;border-radius:9999px;background:transparent;color:var(--text-2,#4a5351);cursor:pointer;transition:background-color 100ms cubic-bezier(.23,1,.32,1),transform 100ms cubic-bezier(.23,1,.32,1)}.ds-icon-btn:hover{background:var(--surface-2,#edf0ef)}.ds-icon-btn:active{transform:scale(.97)}.ds-icon-btn:active,.ds-icon-btn[aria-pressed=\"true\"]{background:var(--accent-container,#d3ece8);color:var(--on-accent-container,#06403a)}.ds-icon-btn[aria-pressed=\"true\"]:hover{background:var(--accent-container-hover,#c2e3de)}.ds-icon-btn:focus-visible{outline:2px solid var(--focus,#0b6b62);outline-offset:2px}"
     },
     {
-      "name": "Type Key",
-      "kind": "chip",
-      "refersTo": "type-key",
-      "description": "Keypad filter for a file family; pressed, it sinks, tints and rings in the family colour.",
-      "html": "<div class=\"ds-keys\"><button class=\"ds-type\" style=\"--c:#c2412d\" aria-pressed=\"true\"><i></i><small>12</small><span>PDF</span></button><button class=\"ds-type\" style=\"--c:#2f5fa7\" aria-pressed=\"false\"><i></i><small>3</small><span>Docs</span></button></div>",
-      "css": ".ds-keys{display:flex;gap:.5rem}.ds-type{display:grid;grid-template-columns:auto 1fr;align-items:center;justify-items:start;column-gap:.4rem;width:5.1rem;height:3.4rem;padding:.45rem .6rem;border:0;border-radius:6px;background:var(--key-face, #f6f5f2);box-shadow:0 2px 0 var(--key-skirt, #c4c1b9),inset 0 1px 0 var(--key-light, #fff);color:var(--ink, #2a2a28);font:600 .8rem/1.45 \"Archivo Variable\",\"Helvetica Neue\",Arial,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;transition:transform 100ms cubic-bezier(.23,1,.32,1),box-shadow 100ms cubic-bezier(.23,1,.32,1)}.ds-type i{width:.85rem;height:.3rem;border-radius:2px;background:var(--c);transform-origin:left center;transition:transform 180ms cubic-bezier(.23,1,.32,1)}.ds-type small{justify-self:end;color:var(--ink-3, #67645c);font-weight:500}.ds-type span{grid-column:1/-1}.ds-type:hover{background:var(--key-pressed, #ecebe6)}.ds-type[aria-pressed=\"true\"]{transform:translateY(2px);background:color-mix(in srgb,var(--c) 15%,var(--key-pressed, #ecebe6));box-shadow:inset 0 0 0 1.5px var(--c),inset 0 1px 3px rgb(0 0 0 / .16)}.ds-type[aria-pressed=\"true\"] i{transform:scaleX(4.6)}.ds-type:focus-visible{outline:2px solid var(--signal, #c64f19);outline-offset:2px}"
+      "name": "New Button",
+      "kind": "button",
+      "refersTo": "new-button",
+      "description": "The app-wide primary action at the head of the side navigation; a floating square on phones.",
+      "html": "<button class=\"ds-new\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14 M5 12h14\"/></svg>New</button>",
+      "css": ".ds-new{display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 20px 0 16px;border:1px solid transparent;border-radius:16px;background:var(--accent,#0b6b62);color:var(--on-accent,#fff);box-shadow:var(--shadow-1,0 1px 2px rgb(0 0 0 / .08),0 1px 3px rgb(0 0 0 / .06));font:500 .875rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;cursor:pointer;transition:background-color 100ms cubic-bezier(.23,1,.32,1),scale 100ms cubic-bezier(.23,1,.32,1)}.ds-new:hover{background:var(--accent-hover,#095a52)}.ds-new:active{background:var(--accent-press,#074a44);scale:.97}.ds-new:focus-visible{outline:2px solid var(--focus,#0b6b62);outline-offset:2px}"
     },
     {
-      "name": "Search Well",
+      "name": "Search Pill",
       "kind": "input",
-      "refersTo": "search-well",
-      "description": "Recessed search field with a slash keycap hint; signal ring on focus.",
-      "html": "<label class=\"ds-search\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4\"/></svg><input type=\"search\" placeholder=\"Search file and folder names\"><kbd>/</kbd></label>",
-      "css": ".ds-search{display:flex;align-items:center;gap:.6rem;width:24rem;height:2.5rem;padding:0 .4rem 0 .85rem;border-radius:6px;background:var(--panel, #f6f5f2);box-shadow:inset 0 1px 2px rgb(0 0 0 / .1);color:var(--ink-3, #67645c);font:400 14px/1.45 \"Archivo Variable\",\"Helvetica Neue\",Arial,sans-serif}.ds-search:focus-within{box-shadow:inset 0 1px 2px rgb(0 0 0 / .1),0 0 0 2px var(--signal, #c64f19)}.ds-search input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--ink, #2a2a28);font:inherit;outline:none;caret-color:var(--signal, #c64f19)}.ds-search input::placeholder{color:var(--ink-3, #67645c)}.ds-search kbd{display:grid;place-items:center;width:1.4rem;height:1.4rem;border:1px solid var(--rule, #d3d0c9);border-radius:4px;font:inherit;font-size:.75rem}.ds-search:focus-within kbd{display:none}"
+      "refersTo": "search-pill",
+      "description": "Centred search with the Names / Photos switch; focused, it turns to surface and takes the ring.",
+      "html": "<label class=\"ds-search\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4\"/></svg><input type=\"search\" placeholder=\"Search file names\"><span class=\"ds-modes\" role=\"radiogroup\" aria-label=\"Search mode\"><button class=\"ds-seg\" role=\"radio\" aria-checked=\"true\">Names</button><button class=\"ds-seg\" role=\"radio\" aria-checked=\"false\">Photos</button></span></label>",
+      "css": ".ds-search{display:flex;align-items:center;width:min(560px,100%);height:48px;padding:0 4px 0 16px;border:1px solid transparent;border-radius:9999px;background:var(--surface-2,#edf0ef);color:var(--text-2,#4a5351);cursor:text;transition:background-color 100ms cubic-bezier(.23,1,.32,1),box-shadow 100ms cubic-bezier(.23,1,.32,1)}.ds-search:has(input:focus){background:var(--surface,#fff);box-shadow:var(--shadow-1,0 1px 2px rgb(0 0 0 / .08),0 1px 3px rgb(0 0 0 / .06));outline:2px solid var(--focus,#0b6b62)}.ds-search input{flex:1;min-width:0;height:100%;padding:0 12px;border:0;background:none;color:var(--text,#1c2120);font:400 1rem/1.5rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;outline:none;appearance:none;caret-color:var(--accent,#0b6b62)}.ds-search input::placeholder{color:var(--text-3,#616b68)}.ds-modes{display:flex;align-items:center;height:40px;padding:0 4px;border-radius:9999px;background:var(--surface-3,#e3e7e6)}.ds-seg{height:32px;padding:0 12px;border:1px solid transparent;border-radius:9999px;background:none;color:var(--text-2,#4a5351);font:500 .8125rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;cursor:pointer}.ds-seg[aria-checked=\"true\"]{background:var(--surface,#fff);box-shadow:var(--shadow-1,0 1px 2px rgb(0 0 0 / .08),0 1px 3px rgb(0 0 0 / .06));color:var(--text,#1c2120)}.ds-seg:focus-visible{outline:2px solid var(--focus,#0b6b62);outline-offset:2px}"
     },
     {
-      "name": "Type Mark",
-      "kind": "custom",
-      "refersTo": "type-mark",
-      "description": "Family-coloured stamp carrying the file extension at the head of each row.",
-      "html": "<span class=\"ds-mark\" style=\"--c:#c2412d\">PDF</span> <span class=\"ds-mark\" style=\"--c:#2e7d4f\">XLSX</span> <span class=\"ds-mark\" style=\"--c:#2f5fa7\">DOCX</span> <span class=\"ds-mark\" style=\"--c:#a8590f\">PPTX</span>",
-      "css": ".ds-mark{display:inline-grid;place-items:center;width:2.6rem;height:1.3rem;border-radius:3px;background:var(--c);color:#fff;font:700 .66rem/1 \"Archivo Variable\",\"Helvetica Neue\",Arial,sans-serif;letter-spacing:.04em}"
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Outlined text field; the focus ring is drawn inset so the text does not move.",
+      "html": "<input class=\"ds-field\" type=\"text\" value=\"Contracts 2026\" aria-label=\"Folder name\">",
+      "css": ".ds-field{display:block;width:320px;height:48px;padding:0 16px;border:1px solid var(--border-strong,#7c8683);border-radius:8px;background:var(--surface,#fff);color:var(--text,#1c2120);font:400 .875rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;caret-color:var(--accent,#0b6b62)}.ds-field:focus-visible{outline:2px solid var(--focus,#0b6b62);outline-offset:-2px;border-color:var(--focus,#0b6b62)}.ds-field[aria-invalid=\"true\"]{outline:2px solid var(--danger,#b3261e);outline-offset:-2px;border-color:var(--danger,#b3261e)}"
     },
     {
-      "name": "File Row",
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Type filters above the listing; selected chips lose the outline and fill with the teal container.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">PDF <span>12</span></button><button class=\"ds-chip\" aria-pressed=\"false\">Docs <span>3</span></button><button class=\"ds-chip\" aria-pressed=\"false\">Sheets <span>7</span></button></div>",
+      "css": ".ds-chips{display:flex;gap:8px}.ds-chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid var(--border-strong,#7c8683);border-radius:8px;background:transparent;color:var(--text-2,#4a5351);font:500 .875rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;white-space:nowrap;cursor:pointer;transition:background-color 100ms cubic-bezier(.23,1,.32,1)}.ds-chip span{color:var(--text-3,#616b68);font-weight:400}.ds-chip:hover{background:var(--surface-2,#edf0ef)}.ds-chip[aria-pressed=\"true\"]{border-color:transparent;background:var(--accent-container,#d3ece8);color:var(--on-accent-container,#06403a)}.ds-chip[aria-pressed=\"true\"] span{color:inherit}.ds-chip[aria-pressed=\"true\"]:hover{background:var(--accent-container-hover,#c2e3de)}.ds-chip:focus-visible{outline:2px solid var(--focus,#0b6b62);outline-offset:2px}"
+    },
+    {
+      "name": "Side Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Pill items on the bare canvas; the current place fills with the teal container.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item\" href=\"#\" aria-current=\"page\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 11l8-7 8 7 M6 9.5V20h12V9.5\"/></svg>Library</a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3.5 2\"/></svg>Recent</a><div class=\"ds-nav-label\">Folders</div><a class=\"ds-nav-item\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg>Contracts</a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg>Finance</a></nav>",
+      "css": ".ds-nav{display:flex;flex-direction:column;width:256px;padding:8px 12px 12px;background:var(--bg,#f4f6f5);font:500 .875rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}.ds-nav-item{display:flex;align-items:center;gap:12px;height:36px;padding:0 16px 0 12px;border-radius:9999px;color:var(--text-2,#4a5351);text-decoration:none;outline-offset:-2px;transition:background-color 100ms cubic-bezier(.23,1,.32,1)}.ds-nav-item:hover{background:var(--surface-3,#e3e7e6)}.ds-nav-item[aria-current=\"page\"]{background:var(--accent-container,#d3ece8);color:var(--on-accent-container,#06403a)}.ds-nav-item[aria-current=\"page\"]:hover{background:var(--accent-container-hover,#c2e3de)}.ds-nav-item:focus-visible{outline:2px solid var(--focus,#0b6b62)}.ds-nav-label{padding:16px 16px 4px;color:var(--text-3,#616b68);font-size:.75rem;line-height:1rem}"
+    },
+    {
+      "name": "File Rows",
       "kind": "custom",
       "refersTo": "file-row",
-      "description": "One line of the folder table: mark, name, size with log-scaled magnitude bar, date.",
-      "html": "<table class=\"ds-table\"><thead><tr><th></th><th>Name</th><th class=\"r\">Size</th><th class=\"r\">Modified</th></tr></thead><tbody><tr><td><span class=\"ds-m\" style=\"background:#c2412d\">PDF</span></td><td class=\"n\">Lease renewal.pdf</td><td class=\"r\">2.3 MB<i class=\"ds-mag\" style=\"width:40px\"></i></td><td class=\"r d\">Nov 24</td></tr><tr class=\"sel\"><td><span class=\"ds-m\" style=\"background:#c2412d\">PDF</span></td><td class=\"n\">Tax return 2025.pdf</td><td class=\"r\">305 KB<i class=\"ds-mag\" style=\"width:16px\"></i></td><td class=\"r d\">Oct 10</td></tr></tbody></table>",
-      "css": ".ds-table{width:34rem;border-collapse:collapse;font:400 14px/1.45 \"Archivo Variable\",\"Helvetica Neue\",Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink, #2a2a28)}.ds-table th{height:2.25rem;padding:0 .75rem;border-bottom:1px solid var(--rule, #d3d0c9);text-align:left;color:var(--ink-3, #67645c);font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase}.ds-table td{height:2.75rem;padding:0 .75rem;border-bottom:1px solid var(--rule-soft, #dcd9d3);white-space:nowrap;transition:background-color 120ms ease}.ds-table .r{text-align:right}.ds-table .d{color:var(--ink-2, #5a574f)}.ds-table .n{font-weight:500}.ds-table tbody tr:hover td{background:color-mix(in srgb,var(--panel, #f6f5f2) 55%,transparent)}.ds-table tr.sel td{background:var(--panel, #f6f5f2)}.ds-m{display:inline-grid;place-items:center;width:2.6rem;height:1.3rem;border-radius:3px;color:#fff;font-size:.66rem;font-weight:700;letter-spacing:.04em}.ds-mag{display:inline-block;height:5px;margin-left:.55rem;border-radius:3px;background:var(--ink, #2a2a28);opacity:.7;vertical-align:.1em}"
+      "description": "List view: type-coloured icon, name at 500, quiet cells; hover and selection round the row.",
+      "html": "<div class=\"ds-list\" role=\"listbox\" aria-label=\"Files\"><div class=\"ds-row\" role=\"option\" tabindex=\"0\"><span class=\"ds-name\"><i style=\"color:var(--t-pdf,#c0362c)\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6v5H9z\"/></svg></i><b>Lease renewal.pdf</b></span><span>24 Nov 2026</span><span class=\"ds-r\">2.3 MB</span></div><div class=\"ds-row ds-selected\" role=\"option\" aria-selected=\"true\" tabindex=\"0\"><span class=\"ds-name\"><i><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5h16v14H4z M4 10h16 M4 14.5h16 M10 5v14\"/></svg></i><b>Budget 2026.xlsx</b></span><span>10 Oct 2026</span><span class=\"ds-r\">305 KB</span></div><div class=\"ds-row\" role=\"option\" tabindex=\"0\"><span class=\"ds-name\"><i style=\"color:var(--t-doc,#3b5ba9)\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6 M9 16h6\"/></svg></i><b>Meeting notes.docx</b></span><span>2 Sep 2026</span><span class=\"ds-r\">48 KB</span></div></div>",
+      "css": ".ds-list{width:560px;background:var(--surface,#fff);font:400 .8125rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;color:var(--text-2,#4a5351)}.ds-row{display:grid;grid-template-columns:minmax(0,1fr) 140px 88px;align-items:center;height:48px;border-bottom:1px solid var(--border,#dadfdd);cursor:default;outline-offset:-2px}.ds-name{display:flex;align-items:center;gap:16px;min-width:0;padding:0 16px;color:var(--text,#1c2120);font-size:.875rem}.ds-name i{display:inline-flex}.ds-name b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-r{padding-right:16px;text-align:right;font-variant-numeric:tabular-nums}.ds-row:hover{border-radius:8px;background:var(--surface-2,#edf0ef);transition:background-color 100ms cubic-bezier(.23,1,.32,1)}.ds-row.ds-selected{border-bottom-color:transparent;border-radius:8px;background:var(--accent-container,#d3ece8);color:var(--on-accent-container,#06403a)}.ds-selected .ds-name{color:inherit}.ds-selected i{color:var(--accent,#0b6b62)}.ds-row.ds-selected:hover{background:var(--accent-container-hover,#c2e3de)}.ds-row:focus-visible{outline:2px solid var(--focus,#0b6b62);border-radius:8px}"
     },
     {
-      "name": "Rail Places",
-      "kind": "nav",
-      "refersTo": "rail-place",
-      "description": "Left rail: wordmark with signal dot, places, tracked group label; the active place fills with panel.",
-      "html": "<nav class=\"ds-rail\"><a class=\"ds-brand\" href=\"#\"><i></i>Kestrel</a><a class=\"ds-place\" href=\"#\">Library</a><h2 class=\"ds-label\">Folders</h2><a class=\"ds-place\" href=\"#\">Contracts</a><a class=\"ds-place on\" href=\"#\" aria-current=\"page\">Finance</a><a class=\"ds-place\" href=\"#\">Home</a></nav>",
-      "css": ".ds-rail{display:flex;flex-direction:column;gap:.15rem;width:224px;padding:1.15rem .75rem .75rem;background:var(--housing, #e7e5e0);font:500 14px/1.45 \"Archivo Variable\",\"Helvetica Neue\",Arial,sans-serif}.ds-brand{display:flex;align-items:center;gap:.55rem;padding:0 .5rem 1.4rem;font-size:1.05rem;font-weight:700;letter-spacing:-.01em;color:var(--ink, #2a2a28);text-decoration:none}.ds-brand i{width:.7rem;height:.7rem;border-radius:50%;background:var(--signal, #c64f19)}.ds-label{margin:0;padding:1.25rem .5rem .4rem;font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3, #67645c)}.ds-place{display:flex;align-items:center;min-height:2.15rem;padding:.3rem .5rem;border-radius:6px;color:var(--ink-2, #5a574f);text-decoration:none}.ds-place:hover{color:var(--ink, #2a2a28)}.ds-place.on{background:var(--panel, #f6f5f2);box-shadow:inset 0 -1px 0 var(--rule, #d3d0c9);color:var(--ink, #2a2a28)}.ds-place:focus-visible{outline:2px solid var(--signal, #c64f19);outline-offset:2px}"
+      "name": "File Card and Folder Chip",
+      "kind": "card",
+      "refersTo": "file-card",
+      "description": "Grid view: flat tonal cards with an inset thumbnail well; folders are 48px chips.",
+      "html": "<div class=\"ds-grid\"><div class=\"ds-folder\" tabindex=\"0\"><i style=\"color:var(--t-folder,#56605d)\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg></i><b>Contracts</b></div><div class=\"ds-card\" tabindex=\"0\"><div class=\"ds-well\"></div><div class=\"ds-foot\"><i style=\"color:var(--t-image,#9c3d7a)\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5h16v14H4z M4 16l5-5 4 4 2-2 5 5 M15.5 9.5h.01\"/></svg></i><b>Scan 0412.jpg</b><span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4.5a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1z M12 11.5a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1z M12 18.5a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1z\"/></svg></span></div></div></div>",
+      "css": ".ds-grid{display:grid;gap:12px;width:232px;font:500 .875rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;color:var(--text,#1c2120)}.ds-grid i{display:inline-flex;flex:none}.ds-grid b{flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-folder{display:flex;align-items:center;gap:12px;height:48px;padding:0 4px 0 16px;border-radius:12px;background:var(--surface-2,#edf0ef);cursor:default;outline-offset:-2px}.ds-card{display:flex;flex-direction:column;border-radius:12px;background:var(--surface-2,#edf0ef);cursor:default;outline-offset:-2px}.ds-well{margin:8px 8px 0;aspect-ratio:4/3;border-radius:8px;background:var(--surface,#fff)}.ds-foot{display:flex;align-items:center;gap:12px;height:48px;padding:0 4px 0 12px}.ds-foot span{display:inline-grid;place-items:center;width:32px;height:32px;color:var(--text-2,#4a5351);opacity:0}.ds-card:hover .ds-foot span,.ds-card:focus-within .ds-foot span{opacity:1}.ds-folder:hover,.ds-card:hover{background:var(--surface-3,#e3e7e6);transition:background-color 100ms cubic-bezier(.23,1,.32,1)}.ds-folder:focus-visible,.ds-card:focus-visible{outline:2px solid var(--focus,#0b6b62)}"
+    },
+    {
+      "name": "Toast",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "Inverse slab at the bottom left with one optional action.",
+      "html": "<div class=\"ds-toast\" role=\"status\"><span>Moved 3 items to Finance</span><button class=\"ds-toast-action\">Undo</button><button class=\"ds-toast-close\" aria-label=\"Dismiss\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12 M18 6L6 18\"/></svg></button></div>",
+      "css": ".ds-toast{display:inline-flex;align-items:center;gap:4px;min-width:288px;min-height:48px;padding:0 8px 0 16px;border-radius:8px;background:var(--inverse,#2a302e);color:var(--on-inverse,#f1f4f3);box-shadow:var(--shadow-2,0 2px 6px rgb(0 0 0 / .1),0 8px 24px rgb(0 0 0 / .12));font:400 .875rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}.ds-toast span{flex:1;padding:12px 8px 12px 0}.ds-toast button{border:1px solid transparent;border-radius:9999px;background:none;cursor:pointer;transition:background-color 100ms cubic-bezier(.23,1,.32,1),transform 100ms cubic-bezier(.23,1,.32,1)}.ds-toast-action{height:36px;padding:0 12px;color:var(--inverse-accent,#8fe0d4);font:500 .875rem/1.25rem \"Inter Variable\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}.ds-toast-close{display:grid;place-items:center;width:32px;height:32px;padding:0;color:var(--on-inverse,#f1f4f3)}.ds-toast button:hover{background:color-mix(in srgb,var(--on-inverse,#f1f4f3) 12%,transparent)}.ds-toast button:active{background:color-mix(in srgb,var(--on-inverse,#f1f4f3) 20%,transparent);transform:scale(.97)}.ds-toast button:focus-visible{outline:2px solid var(--inverse-accent,#8fe0d4);outline-offset:2px}"
     }
   ],
   "narrative": {
-    "northStar": "The Control Panel",
-    "overview": "Kestrel is a file browser built like a well-made 1960s appliance: a warm grey housing, charcoal type, hairline rules, and one signal orange for the action that matters. Every control is a physical key with a raised edge and 2px of travel; every place you type is a recessed well. The screen reads as one precise instrument for documents, not as a cloud drive.\n\nDensity is high and calm. The folder is a table with one tabular column grammar: type mark, name, size with a magnitude bar, modified date. Files are identified by a fixed colour per family, so a person knows what a file is before reading its name. Previews stand on one baseline at one scale, like specimens in a case, so pages are compared by shape rather than by thumbnail cropping.\n\nThe world explicitly rejects the cloud-drive default of a white sidebar, a blue accent, and a photo-first thumbnail grid. Light and dark are the same housing logic: in the dark scheme the housing turns charcoal, but paper stays paper.",
+    "northStar": "The Quiet Canvas",
+    "overview": "Kestrel is a calm file browser: a quiet grey-green canvas, one white content panel floating on it with 16px corners, one teal accent, and a fixed colour for each kind of file. The chrome (top bar and side navigation) sits directly on the canvas with no borders of its own; everything a person works on lives inside the panel. Nothing competes with file names.\n\nThe layout deliberately borrows the file-manager patterns people already know from cloud drives: a New button at the head of the side navigation, a folder list and Recent, a centred search pill with a Names / Photos switch, list and grid views, a details pane, context menus, a selection bar, an upload panel and toasts. It borrows the patterns only. Kestrel uses no third-party branding, fonts or brand colours: the typeface is self-hosted Inter, the accent is Kestrel's own teal, the mark is a teal rounded square with a white disc, and the icons are the project's own 24px stroke set.\n\nDensity is medium and even. Rows are 48px, controls are 40px, and every measure comes from one eight-step spacing scale. State is shown by tone, not by decoration: hover steps a surface one shade darker, selection fills with the pale teal container, and motion is short, single-curve and optional. Light and dark are the same system with the tokens redefined; the viewer is dark in both, and text and table previews stay on light paper in both.",
     "keyCharacteristics": [
-      "Warm neutral housing with lighter panels and darker wells; no pure white chrome.",
-      "One signal orange, reserved for the primary action, focus, selection and the brand dot.",
-      "Fixed file-family colours, used only to identify file type.",
-      "Raised keys with a 2px skirt that collapses on press; recessed wells for input.",
-      "One grotesk (Archivo) with tabular figures everywhere.",
-      "Hairline rules for structure; shadows only for paper and floating layers."
+      "One floating white panel on a quiet canvas; chrome has no borders of its own.",
+      "One teal accent for the primary action, focus, selection and progress.",
+      "Fixed file-type colours on icons only, never on text.",
+      "Pill-shaped controls, soft rounded containers, 1px hairlines inside the panel.",
+      "One typeface (Inter) in three weights: 400, 500 and 600 for the wordmark.",
+      "Shadows only on layers that float above the panel.",
+      "Familiar drive patterns, none of anyone else's brand."
     ],
     "rules": [
       {
-        "name": "The One Signal Rule",
-        "body": "Orange marks the single primary action in a context, focus, and selection. It never decorates, never fills a panel, and never appears twice as a primary key in one group.",
+        "name": "The One Accent Rule",
+        "body": "Teal is the only accent. The solid teal marks the primary action, focus and progress; the pale container marks what is selected or current. Neither is used to decorate, and no second accent hue is introduced.",
         "section": "colors"
       },
       {
-        "name": "The Family Colour Rule",
-        "body": "File-family colours mean file type and nothing else. Do not reuse them for status, charts of unrelated data, or decoration; do not give a new family a colour without adding it to the `--t-*` set in both schemes.",
+        "name": "The Icon-Only Colour Rule",
+        "body": "File-type colours appear on type icons only: never on text, backgrounds, borders or status. A new family needs a `--t-*` token in both schemes before it gets a colour.",
         "section": "colors"
       },
       {
-        "name": "The Paper Stays Paper Rule",
-        "body": "Document pages and plates sit on `paper` in both schemes; only the housing goes dark.",
+        "name": "The Tokens Only Rule",
+        "body": "Components take colour from the custom properties in `web/src/app.css`. No raw hex in a component; ask for a token instead of adding one locally.",
         "section": "colors"
       },
       {
-        "name": "The Tabular Everything Rule",
-        "body": "`font-variant-numeric: tabular-nums` is set on the root; never switch it off. Sizes, counts and dates are right-aligned in their columns.",
+        "name": "The Own Brand Rule",
+        "body": "The layout may follow familiar drive conventions; the identity may not. No third-party logos, product names, typefaces or brand colours.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Weights Rule",
+        "body": "400 for reading, 500 for names, controls and headings. 600 belongs to the wordmark alone. Nothing bolder exists.",
         "section": "typography"
       },
       {
-        "name": "The Functional Label Rule",
-        "body": "Uppercase tracked labels name a column, a field or a navigation group. They are never placed above a headline as a kicker or category tag.",
+        "name": "The Sentence Case Rule",
+        "body": "No uppercase and no letter-spacing anywhere. Small labels name a field, a column or a navigation group in sentence case.",
         "section": "typography"
       },
       {
-        "name": "The One Baseline Rule",
-        "body": "Previews (panel stage, Pages view stages, type plates) are bottom-aligned on a hairline at one fixed stage height (`min(25rem, 48dvh)` in the panel, 11rem in Pages), so documents compare by true shape. Portrait pages use 8.5:11, slides, sheets and media 16:10, images square.",
+        "name": "The Tabular Where It Counts Rule",
+        "body": "Tabular figures are opt-in through the `tabular` helper: the Size and Modified columns, counters and progress. Running text keeps proportional figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The 16px On Touch Rule",
+        "body": "Under a coarse pointer every input renders at 1rem so mobile browsers do not zoom the page on focus.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Panel Rule",
+        "body": "Content lives in a single `surface` panel on the canvas. The top bar and navigation are never boxed, bordered or given their own surface.",
         "section": "layout"
       },
       {
-        "name": "The Magnitude Rule",
-        "body": "File size is shown as text plus a log-scaled bar (about 12px per tenfold step, 2 to 52px, 5px tall, ink at 70%), so relative size reads at a glance.",
+        "name": "The Eight Steps Rule",
+        "body": "Every gap and padding is one of the eight spacing tokens. Control heights are a small fixed set: 32, 36, 40, 48 and 56px, with 44px as the touch minimum.",
         "section": "layout"
       },
       {
-        "name": "The Keys Rise, Wells Sink Rule",
-        "body": "Things you press stand up on a skirt; things you type into are recessed. The sign-in unit borrows the skirt as the appliance faceplate; nothing else gets a hard edge shadow.",
+        "name": "The Float To Cast Rule",
+        "body": "A shadow means the surface is above the panel and will go away or can be dismissed. Rows, cards, chips and the panel itself are flat.",
         "section": "elevation"
       },
       {
-        "name": "The Paper Or Floating Rule",
-        "body": "A soft drop shadow means either a sheet of paper or a layer above the app. Cards, rows and panels do not float.",
+        "name": "The Tone For State Rule",
+        "body": "Hover is one tonal step (`surface` to `surface-2`, `surface-2` to `surface-3`); selection is the teal container. State never adds a shadow or a border.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do build every standalone button as a key: 6px corners, 2px skirt, 2px travel on press.",
-      "Do keep exactly one signal key per action group; everything else is a default or quiet key.",
-      "Do identify files by family colour and type mark, using the existing `--t-*` tokens in both schemes.",
-      "Do right-align numbers and keep tabular figures on.",
-      "Do stand previews on one baseline at one scale, on paper with the page shadow.",
-      "Do separate regions with 1px rules and tonal steps (housing, panel, well) rather than shadows.",
-      "Do gate hover styles behind `(hover: hover) and (pointer: fine)`."
+      "Do take every colour, radius, space, shadow, duration and easing from the tokens in `web/src/app.css`.",
+      "Do keep one filled teal button per dialog or action group; use tonal or text buttons for the rest.",
+      "Do show selection with the teal container and hover with one tonal step.",
+      "Do colour file-type icons with the `--t-*` tokens and leave the file name in `text`.",
+      "Do make pressable controls full pills or circles, and size containers at 16, 12 or 8px corners by their scale.",
+      "Do give floating surfaces `border: var(--float-border)` with their shadow so they hold up in the dark scheme.",
+      "Do gate hover styles behind `(hover: hover) and (pointer: fine)` and grow targets to 44px under `(pointer: coarse)`.",
+      "Do keep the 2px focus outline visible on everything focusable.",
+      "Do follow familiar file-manager conventions for where things live, so nobody has to learn the layout."
     ],
     "donts": [
-      "Don't introduce a blue accent, a white sidebar, or a photo-first thumbnail grid as the default view.",
-      "Don't use signal orange or family colours decoratively.",
-      "Don't put drop shadows on rows, cards or panels; only paper and floating layers cast them.",
-      "Don't use the uppercase label style as a kicker or eyebrow above a heading.",
-      "Don't add a second typeface; Archivo carries every role."
+      "Don't use any third-party logo, product name, typeface or brand colour, or a multi-colour mark; the borrowed part is the layout, not the identity.",
+      "Don't introduce a second accent hue or use teal as decoration.",
+      "Don't put file-type colours on text, fills, borders or status.",
+      "Don't put shadows or borders on rows, cards, chips or the main panel.",
+      "Don't set type in uppercase, add letter-spacing, or use a weight above 500 outside the wordmark.",
+      "Don't write raw hex, raw durations or a second easing curve in a component.",
+      "Don't animate anything longer than 250ms, or animate an action triggered from the keyboard.",
+      "Don't add spacing values outside the eight-step scale."
     ]
   }
 }

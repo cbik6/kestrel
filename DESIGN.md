@@ -1,329 +1,452 @@
 ---
 name: Kestrel
-description: A self-hosted file browser built like a well-made appliance.
+description: A calm self-hosted file browser on a quiet canvas, with one teal accent.
 colors:
-  housing: "#e7e5e0"
-  panel: "#f6f5f2"
-  well: "#dedbd5"
-  paper: "#ffffff"
-  rule: "#d3d0c9"
-  rule-soft: "#dcd9d3"
-  ink: "#2a2a28"
-  ink-2: "#5a574f"
-  ink-3: "#67645c"
-  signal: "#c64f19"
-  signal-press: "#a8410f"
-  signal-ink: "#ffffff"
-  danger: "#b8321f"
-  ok: "#2e7d4f"
-  t-pdf: "#c2412d"
-  t-doc: "#2f5fa7"
-  t-sheet: "#2e7d4f"
-  t-slides: "#a8590f"
-  t-image: "#6b6860"
+  bg: "#f4f6f5"
+  surface: "#ffffff"
+  surface-2: "#edf0ef"
+  surface-3: "#e3e7e6"
+  border: "#dadfdd"
+  border-strong: "#7c8683"
+  text: "#1c2120"
+  text-2: "#4a5351"
+  text-3: "#616b68"
+  accent: "#0b6b62"
+  accent-hover: "#095a52"
+  accent-press: "#074a44"
+  on-accent: "#ffffff"
+  accent-container: "#d3ece8"
+  accent-container-hover: "#c2e3de"
+  on-accent-container: "#06403a"
+  danger: "#b3261e"
+  on-danger: "#ffffff"
+  danger-container: "#fbe9e7"
+  ok: "#1e6b3a"
+  warn: "#8a5300"
+  inverse: "#2a302e"
+  on-inverse: "#f1f4f3"
+  inverse-accent: "#8fe0d4"
+  t-folder: "#56605d"
+  t-pdf: "#c0362c"
+  t-doc: "#3b5ba9"
+  t-sheet: "#2e7d32"
+  t-slides: "#b25e09"
+  t-image: "#9c3d7a"
   t-media: "#6a4c93"
-  t-archive: "#5f5c55"
-  t-other: "#5f5c55"
-  t-folder: "#2a2a28"
-  key-face: "#f6f5f2"
-  key-skirt: "#c4c1b9"
-  key-light: "#ffffff"
-  key-pressed: "#ecebe6"
+  t-archive: "#5f6664"
+  t-other: "#5f6664"
+  viewer-bar: "#191d1c"
+  viewer-text: "#e6eae9"
+  viewer-text-2: "#b4bcba"
+  viewer-accent: "#62cfc1"
+  viewer-on-accent: "#06302c"
+  paper: "#ffffff"
+  paper-text: "#1c2120"
 typography:
-  display:
-    fontFamily: "Archivo Variable, Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "clamp(1.6rem, 1.1rem + 1.4vw, 2.1rem)"
-    fontWeight: 700
-    lineHeight: 1.1
-    letterSpacing: "-0.025em"
-    fontFeature: "tnum"
   headline:
-    fontFamily: "Archivo Variable, Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "1.6rem"
-    fontWeight: 700
-    letterSpacing: "-0.02em"
-    fontFeature: "tnum"
+    fontFamily: "Inter Variable, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 500
+    lineHeight: "1.75rem"
   title:
-    fontFamily: "Archivo Variable, Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "1.15rem"
-    fontWeight: 650
-    lineHeight: 1.3
-    letterSpacing: "-0.01em"
-    fontFeature: "tnum"
+    fontFamily: "Inter Variable, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 500
+    lineHeight: "1.5rem"
+  subtitle:
+    fontFamily: "Inter Variable, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 500
+    lineHeight: "1.5rem"
   body:
-    fontFamily: "Archivo Variable, Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "14px"
+    fontFamily: "Inter Variable, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "0.875rem"
     fontWeight: 400
-    lineHeight: 1.45
-    fontFeature: "tnum"
+    lineHeight: "1.25rem"
   meta:
-    fontFamily: "Archivo Variable, Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "0.85rem"
+    fontFamily: "Inter Variable, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "0.8125rem"
     fontWeight: 400
-    fontFeature: "tnum"
+    lineHeight: "1.25rem"
   label:
-    fontFamily: "Archivo Variable, Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "0.72rem"
-    fontWeight: 600
-    letterSpacing: "0.1em"
-    fontFeature: "tnum"
-  mark:
-    fontFamily: "Archivo Variable, Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "0.66rem"
-    fontWeight: 700
-    letterSpacing: "0.04em"
+    fontFamily: "Inter Variable, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 400
+    lineHeight: "1rem"
+  mono:
+    fontFamily: "ui-monospace, SF Mono, Cascadia Mono, Menlo, Consolas, monospace"
+    fontSize: "0.8125rem"
+    fontWeight: 400
+    lineHeight: "1.25rem"
 rounded:
-  mark: "3px"
-  segment: "4px"
-  key: "6px"
-  dialog: "10px"
-  unit: "12px"
+  sm: "4px"
+  md: "8px"
+  lg: "12px"
+  xl: "16px"
+  full: "9999px"
 spacing:
-  hair: "0.15rem"
-  xs: "0.4rem"
-  sm: "0.5rem"
-  md: "0.75rem"
-  lg: "1rem"
-  xl: "1.25rem"
-  gutter: "1.5rem"
-  rail: "224px"
-  preview: "380px"
+  s-1: "4px"
+  s-2: "8px"
+  s-3: "12px"
+  s-4: "16px"
+  s-5: "20px"
+  s-6: "24px"
+  s-8: "32px"
+  s-12: "48px"
+  gutter: "16px"
+  topbar: "64px"
+  nav: "256px"
+  details: "360px"
 components:
-  key:
-    backgroundColor: "{colors.key-face}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.key}"
-    padding: "0 0.9rem"
-    height: "2.25rem"
-  key-pressed:
-    backgroundColor: "{colors.key-pressed}"
-    textColor: "{colors.ink}"
-  key-signal:
-    backgroundColor: "{colors.signal}"
-    textColor: "{colors.signal-ink}"
-    rounded: "{rounded.key}"
-    padding: "0 0.9rem"
-    height: "2.25rem"
-  key-signal-pressed:
-    backgroundColor: "{colors.signal-press}"
-    textColor: "{colors.signal-ink}"
-  key-quiet:
-    textColor: "{colors.ink-2}"
-    rounded: "{rounded.key}"
-    height: "2.25rem"
-  key-icon:
-    rounded: "{rounded.key}"
-    size: "2.25rem"
-  type-key:
-    backgroundColor: "{colors.key-face}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.key}"
-    padding: "0.45rem 0.6rem"
-    width: "5.1rem"
-    height: "3.4rem"
+  button-filled:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
+    typography: "{typography.body}"
+    rounded: "{rounded.full}"
+    padding: "0 24px"
+    height: "40px"
+  button-filled-hover:
+    backgroundColor: "{colors.accent-hover}"
+    textColor: "{colors.on-accent}"
+  button-filled-active:
+    backgroundColor: "{colors.accent-press}"
+    textColor: "{colors.on-accent}"
+  button-tonal:
+    backgroundColor: "{colors.accent-container}"
+    textColor: "{colors.on-accent-container}"
+    rounded: "{rounded.full}"
+    padding: "0 24px"
+    height: "40px"
+  button-tonal-hover:
+    backgroundColor: "{colors.accent-container-hover}"
+    textColor: "{colors.on-accent-container}"
+  button-text:
+    textColor: "{colors.accent}"
+    rounded: "{rounded.full}"
+    padding: "0 12px"
+    height: "40px"
+  button-text-hover:
+    backgroundColor: "{colors.surface-2}"
+    textColor: "{colors.accent}"
+  button-danger:
+    backgroundColor: "{colors.danger}"
+    textColor: "{colors.on-danger}"
+    rounded: "{rounded.full}"
+    padding: "0 24px"
+    height: "40px"
+  icon-button:
+    textColor: "{colors.text-2}"
+    rounded: "{rounded.full}"
+    size: "40px"
+  icon-button-hover:
+    backgroundColor: "{colors.surface-2}"
+    textColor: "{colors.text-2}"
+  icon-button-pressed:
+    backgroundColor: "{colors.accent-container}"
+    textColor: "{colors.on-accent-container}"
+  new-button:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
+    rounded: "{rounded.xl}"
+    padding: "0 20px 0 16px"
+    height: "56px"
   field:
-    backgroundColor: "{colors.panel}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.key}"
-    padding: "0 0.8rem"
-    height: "2.4rem"
-  search-well:
-    backgroundColor: "{colors.panel}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.key}"
-    padding: "0 0.4rem 0 0.85rem"
-    height: "2.5rem"
-  type-mark:
-    textColor: "{colors.paper}"
-    typography: "{typography.mark}"
-    rounded: "{rounded.mark}"
-    width: "2.6rem"
-    height: "1.3rem"
-  rail-place:
-    textColor: "{colors.ink-2}"
-    rounded: "{rounded.key}"
-    padding: "0.3rem 0.5rem"
-    height: "2.15rem"
-  rail-place-active:
-    backgroundColor: "{colors.panel}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
+    typography: "{typography.body}"
+    rounded: "{rounded.md}"
+    padding: "0 16px"
+    height: "48px"
+  search-pill:
+    backgroundColor: "{colors.surface-2}"
+    textColor: "{colors.text}"
+    typography: "{typography.subtitle}"
+    rounded: "{rounded.full}"
+    padding: "0 4px 0 16px"
+    height: "48px"
+  search-pill-focus:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
+  chip:
+    textColor: "{colors.text-2}"
+    typography: "{typography.body}"
+    rounded: "{rounded.md}"
+    padding: "0 12px"
+    height: "32px"
+  chip-selected:
+    backgroundColor: "{colors.accent-container}"
+    textColor: "{colors.on-accent-container}"
+  nav-item:
+    textColor: "{colors.text-2}"
+    rounded: "{rounded.full}"
+    padding: "0 16px 0 12px"
+    height: "36px"
+  nav-item-hover:
+    backgroundColor: "{colors.surface-3}"
+    textColor: "{colors.text-2}"
+  nav-item-current:
+    backgroundColor: "{colors.accent-container}"
+    textColor: "{colors.on-accent-container}"
   file-row:
-    textColor: "{colors.ink}"
-    padding: "0 0.75rem"
-    height: "2.75rem"
+    textColor: "{colors.text}"
+    typography: "{typography.body}"
+    height: "48px"
+  file-row-hover:
+    backgroundColor: "{colors.surface-2}"
+    rounded: "{rounded.md}"
   file-row-selected:
-    backgroundColor: "{colors.panel}"
-  toast:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.housing}"
-    rounded: "{rounded.key}"
-    padding: "0.7rem 1.1rem"
+    backgroundColor: "{colors.accent-container}"
+    textColor: "{colors.on-accent-container}"
+    rounded: "{rounded.md}"
+  file-card:
+    backgroundColor: "{colors.surface-2}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.lg}"
+  file-card-selected:
+    backgroundColor: "{colors.accent-container}"
+    textColor: "{colors.on-accent-container}"
+  folder-chip:
+    backgroundColor: "{colors.surface-2}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.lg}"
+    padding: "0 4px 0 16px"
+    height: "48px"
+  selection-bar:
+    backgroundColor: "{colors.surface-2}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.full}"
+    padding: "0 8px 0 4px"
+    height: "40px"
+  menu:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.lg}"
+    padding: "8px 0"
   dialog:
-    backgroundColor: "{colors.panel}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.dialog}"
-    padding: "1.5rem"
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text-2}"
+    rounded: "{rounded.xl}"
+    padding: "24px"
+  toast:
+    backgroundColor: "{colors.inverse}"
+    textColor: "{colors.on-inverse}"
+    typography: "{typography.body}"
+    rounded: "{rounded.md}"
+    padding: "0 8px 0 16px"
+  tooltip:
+    backgroundColor: "{colors.inverse}"
+    textColor: "{colors.on-inverse}"
+    typography: "{typography.label}"
+    rounded: "{rounded.sm}"
+    padding: "4px 8px"
+  upload-panel:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.lg}"
+    width: "360px"
 ---
 
 # Design System: Kestrel
 
 ## Overview
 
-**Creative North Star: "The Control Panel"**
+**Creative North Star: "The Quiet Canvas"**
 
-Kestrel is a file browser built like a well-made 1960s appliance: a warm grey housing, charcoal type, hairline rules, and one signal orange for the action that matters. Every control is a physical key with a raised edge and 2px of travel; every place you type is a recessed well. The screen reads as one precise instrument for documents, not as a cloud drive.
+Kestrel is a calm file browser: a quiet grey-green canvas, one white content panel floating on it with 16px corners, one teal accent, and a fixed colour for each kind of file. The chrome (top bar and side navigation) sits directly on the canvas with no borders of its own; everything a person works on lives inside the panel. Nothing competes with file names.
 
-Density is high and calm. The folder is a table with one tabular column grammar: type mark, name, size with a magnitude bar, modified date. Files are identified by a fixed colour per family, so a person knows what a file is before reading its name. Previews stand on one baseline at one scale, like specimens in a case, so pages are compared by shape rather than by thumbnail cropping.
+The layout deliberately borrows the file-manager patterns people already know from cloud drives: a New button at the head of the side navigation, a folder list and Recent, a centred search pill with a Names / Photos switch, list and grid views, a details pane, context menus, a selection bar, an upload panel and toasts. It borrows the patterns only. Kestrel uses no third-party branding, fonts or brand colours: the typeface is self-hosted Inter, the accent is Kestrel's own teal, the mark is a teal rounded square with a white disc, and the icons are the project's own 24px stroke set.
 
-The world explicitly rejects the cloud-drive default of a white sidebar, a blue accent, and a photo-first thumbnail grid. Light and dark are the same housing logic: in the dark scheme the housing turns charcoal, but paper stays paper.
+Density is medium and even. Rows are 48px, controls are 40px, and every measure comes from one eight-step spacing scale. State is shown by tone, not by decoration: hover steps a surface one shade darker, selection fills with the pale teal container, and motion is short, single-curve and optional. Light and dark are the same system with the tokens redefined; the viewer is dark in both, and text and table previews stay on light paper in both.
 
 **Key Characteristics:**
-- Warm neutral housing with lighter panels and darker wells; no pure white chrome.
-- One signal orange, reserved for the primary action, focus, selection and the brand dot.
-- Fixed file-family colours, used only to identify file type.
-- Raised keys with a 2px skirt that collapses on press; recessed wells for input.
-- One grotesk (Archivo) with tabular figures everywhere.
-- Hairline rules for structure; shadows only for paper and floating layers.
+- One floating white panel on a quiet canvas; chrome has no borders of its own.
+- One teal accent for the primary action, focus, selection and progress.
+- Fixed file-type colours on icons only, never on text.
+- Pill-shaped controls, soft rounded containers, 1px hairlines inside the panel.
+- One typeface (Inter) in three weights: 400, 500 and 600 for the wordmark.
+- Shadows only on layers that float above the panel.
+- Familiar drive patterns, none of anyone else's brand.
 
 ## Colors
 
-A warm, desaturated grey appliance palette with one hot signal and a fixed, mid-saturation spectrum for file families.
+A cool, slightly green neutral ramp with a single deep teal and a mid-saturation spectrum reserved for file-type icons.
 
 ### Primary
-- **Signal Orange** (`signal`): a deep, burnt-leaning orange chosen so white key labels on it hold text contrast (about 4.6:1) and the focus ring reads against the housing (about 3.7:1). It marks the primary action key in each context (Upload, Open, Save, Create, Delete-confirm, Sign in, viewer Close), the focus ring, the text caret and accent colour, the selected-page underline in Pages view, the drop-zone outline, the spinner head, and the brand dot. Its press state is **Burnt Signal** (`signal-press`), which also forms the signal key's skirt.
+- **Kestrel Teal** (`accent`): filled buttons, the New button, text buttons and links, the focus ring, the text caret, drag-target outlines, the drop pill, progress bars and rings, and the brand mark. Its hover and press steps are `accent-hover` and `accent-press`; text on it is `on-accent`.
+- **Teal Container** (`accent-container`, text `on-accent-container`): the selected state everywhere: selected rows, cards and folder chips, the current navigation item, pressed chips and icon buttons, the checked view segment, tonal buttons and text selection. It steps to `accent-container-hover` under the pointer.
 
-### Secondary: File families
-Each family owns one colour (`t-pdf` PDF Red, `t-doc` Document Blue, `t-sheet` Ledger Green, `t-slides` Slide Amber, `t-image` Print Grey, `t-media` Media Violet, `t-archive` / `t-other` Carton Grey, `t-folder` charcoal). They appear on type marks, type plates, type-key bars, the pressed type key's ring and tint, and the folder breakdown bars in the preview panel. Family membership lives in `web/src/lib/files.ts`.
+### Secondary: file types
+One colour per family, applied to the type icon and nothing else: `t-folder` slate, `t-pdf` red, `t-doc` blue, `t-sheet` green, `t-slides` amber, `t-image` magenta, `t-media` violet (video and audio), `t-archive` and `t-other` grey. Family membership and the icon each family draws live in `web/src/lib/files.ts`. On a selected item the icon switches to `accent`; in the viewer bar it switches to `viewer-text-2`.
 
 ### Neutral
-- **Housing** (`housing`): the app background, sticky table headers, sheet backgrounds on small screens.
-- **Panel** (`panel`): the preview column, the selected row, the active rail place, dialogs, and field and search-well fill.
-- **Well** (`well`): the recessed tray behind the Names / Photos mode switch.
-- **Paper** (`paper`): document pages and type plates only. It stays light in the dark scheme.
-- **Rule** / **Soft Rule** (`rule`, `rule-soft`): column and section dividers; table row separators use the soft rule.
-- **Ink** / **Ink 2** / **Ink 3** (`ink`, `ink-2`, `ink-3`): primary text; secondary text (dates, totals, quiet keys); tertiary text (labels, placeholders, crumbs, counts).
-- **Key Face / Skirt / Light / Pressed** (`key-*`): the four materials of a key.
-- **Danger** (`danger`) for destructive icon keys and errors; **OK** (`ok`) for the idle status light.
+- **Canvas** (`bg`): the page, the top bar, the side navigation and the navigation drawer.
+- **Surface** (`surface`): the main panel, the details pane, menus, dialogs, sheets, the upload panel, fields, the focused search pill, the checked mode segment and thumbnail wells in cards.
+- **Surface 2** (`surface-2`): resting fill for cards, folder chips, the search pill, the selection bar, the upload panel header and the details preview well; hover fill for rows, menu items and controls sitting on `surface`.
+- **Surface 3** (`surface-3`): hover fill for anything already on `surface-2` or on the canvas (cards, folder chips, navigation items), the mode switch tray, meter and ring tracks.
+- **Border** (`border`): 1px hairlines: row separators, the list header rule, menu dividers, the status readout rule.
+- **Strong Border** (`border-strong`): outlines that must read as a control edge: fields, chips, the view switch, the sheet handle, scrollbar thumbs.
+- **Text** / **Text 2** / **Text 3** (`text`, `text-2`, `text-3`): names and headings; secondary text, icons and list cells; tertiary text (labels, placeholders, counts, shortcut hints).
+- **Inverse** (`inverse`, `on-inverse`, `inverse-accent`): toasts, tooltips and the blocked-drop pill; `inverse-accent` is the toast action and the focus ring on inverse surfaces.
+- **Danger** (`danger`, `on-danger`, `danger-container`), **OK** (`ok`), **Warn** (`warn`): destructive buttons, menu items and field errors; upload success; upload conflicts and the nearly-full storage meter.
+- **Viewer** (`viewer-*`): the viewer's own dark set, used in both themes; its backdrop is `rgb(14 16 15 / 0.94)` and its controls are white at 8% and 16%.
+- **Paper** (`paper`, `paper-text`): text and table previews, light in both themes.
 
 ### Dark scheme
-Under `prefers-color-scheme: dark` the same token names are redefined in `web/src/app.css`: housing `#1f1f1d`, panel `#282826`, well `#171716`, paper `#f4f3ef`, ink `#ecebe6`, signal `#ee7230` with `signal-ink` `#141413` (dark label on orange, 5.0:1 even on the pressed key), and lifted family colours (PDF `#e0614c`, Doc `#6b97e0`, Sheet `#4fae77`, Slides `#e59a45`). Type-mark labels switch to near-black on the lifted colours.
+Applied under `prefers-color-scheme: dark` unless `data-theme='light'` is set, and forced by `data-theme='dark'` from the account menu. The same token names are redefined in `web/src/app.css`: canvas `#111413`, surface `#191d1c`, surface-2 `#232827`, surface-3 `#2c3231`, border `#323938`, text `#e6eae9`, accent `#62cfc1` with dark text `#06302c` on it, accent container `#1d4a45` with `#cdf3ee` text, inverse swapped to light (`#e6eae9`), and lifted file-type colours (PDF `#f0857a`, doc `#9db4f5`, sheet `#7cc98a`, slides `#f0a955`, image `#e59ac6`, media `#b9a2e3`, folder `#a9b2b0`). Floating surfaces gain a 1px `border` outline because shadows read weakly on dark.
 
 ### Named Rules
-**The One Signal Rule.** Orange marks the single primary action in a context, focus, and selection. It never decorates, never fills a panel, and never appears twice as a primary key in one group.
+**The One Accent Rule.** Teal is the only accent. The solid teal marks the primary action, focus and progress; the pale container marks what is selected or current. Neither is used to decorate, and no second accent hue is introduced.
 
-**The Family Colour Rule.** File-family colours mean file type and nothing else. Do not reuse them for status, charts of unrelated data, or decoration; do not give a new family a colour without adding it to the `--t-*` set in both schemes.
+**The Icon-Only Colour Rule.** File-type colours appear on type icons only: never on text, backgrounds, borders or status. A new family needs a `--t-*` token in both schemes before it gets a colour.
 
-**The Paper Stays Paper Rule.** Document pages and plates sit on `paper` in both schemes; only the housing goes dark.
+**The Tokens Only Rule.** Components take colour from the custom properties in `web/src/app.css`. No raw hex in a component; ask for a token instead of adding one locally.
+
+**The Own Brand Rule.** The layout may follow familiar drive conventions; the identity may not. No third-party logos, product names, typefaces or brand colours.
 
 ## Typography
 
-**Display Font:** Archivo Variable (with Helvetica Neue, Helvetica, Arial)
-**Body Font:** Archivo Variable
-**Label Font:** Archivo Variable, uppercase and tracked
+**Display Font:** Inter Variable (with system-ui, -apple-system, Segoe UI, Roboto, sans-serif)
+**Body Font:** Inter Variable
+**Label/Mono Font:** the platform monospace stack (ui-monospace, SF Mono, Cascadia Mono, Menlo, Consolas), in text previews only
 
-**Character:** One self-hosted grotesk at many weights (400, 500, 600, 650, 700), set with tabular figures globally so sizes, counts and dates align in columns like an instrument readout.
+**Character:** One self-hosted neutral sans at a small, tight ramp. Hierarchy comes from size and a single step of weight (400 to 500), never from capitals, tracking or bold. Sizes are in rem so text zooms with the browser.
 
 ### Hierarchy
-- **Display** (700, `clamp(1.6rem, 1.1rem + 1.4vw, 2.1rem)`, 1.1, -0.025em): the current folder name or search query; one per view, single line with ellipsis.
-- **Headline** (700, 1.6rem, -0.02em): the sign-in unit's wordmark.
-- **Title** (650, 1.15rem, 1.3, -0.01em): the selected file's name in the preview panel, balanced wrap; dialog headings run at 1.1rem and viewer file names at 650 body size.
-- **Body** (400 to 500, 14px, 1.45): table names (500), rail places (500), facts lists (0.9rem).
-- **Meta** (400, 0.82 to 0.85rem): breadcrumbs, folder totals, inline row meta, viewer counts.
-- **Label** (600, 0.72rem, 0.1em, uppercase): column sort headers, the rail's Folders group heading, and form field labels. It names the control or column beneath it.
-- **Mark** (700, 0.66rem, 0.04em): extension text inside type marks; plate stamps use 0.72rem.
+- **Headline** (500, 1.375rem / 22px, 1.75rem line): dialog titles, empty-state and error headings. The Kestrel wordmark uses the same size at 600, the only 600 in the product.
+- **Title** (500, 1.125rem / 18px, 1.5rem line): the current folder in the breadcrumb; parent crumbs use the same size at 400 in `text-2`.
+- **Subtitle** (500, 1rem / 16px, 1.5rem line): the details pane title, the viewer file name and the sign-in heading. The search input and bottom-sheet rows use this size at 400.
+- **Body** (400, 0.875rem / 14px, 1.25rem line): the default. File names, buttons, chips, navigation items and menu headers use it at 500.
+- **Meta** (400, 0.8125rem / 13px, 1.25rem line): list cells (location, modified, size), mode segments, menu shortcut hints, sign-in field labels (500), counts.
+- **Label** (400, 0.75rem / 12px, 1rem line): the navigation group label (500), details field names, second lines under names, tooltips, field errors, the status readout. Sentence case, no tracking.
+- **Mono** (0.8125rem): text-file previews in the viewer.
 
 ### Named Rules
-**The Tabular Everything Rule.** `font-variant-numeric: tabular-nums` is set on the root; never switch it off. Sizes, counts and dates are right-aligned in their columns.
+**The Two Weights Rule.** 400 for reading, 500 for names, controls and headings. 600 belongs to the wordmark alone. Nothing bolder exists.
 
-**The Functional Label Rule.** Uppercase tracked labels name a column, a field or a navigation group. They are never placed above a headline as a kicker or category tag.
+**The Sentence Case Rule.** No uppercase and no letter-spacing anywhere. Small labels name a field, a column or a navigation group in sentence case.
+
+**The Tabular Where It Counts Rule.** Tabular figures are opt-in through the `tabular` helper: the Size and Modified columns, counters and progress. Running text keeps proportional figures.
+
+**The 16px On Touch Rule.** Under a coarse pointer every input renders at 1rem so mobile browsers do not zoom the page on focus.
 
 ## Layout
 
-Desktop is a three-column instrument at full viewport height: a 224px rail, a fluid centre, and a 380px preview panel, separated by 1px rules. The centre stacks a top bar (search well, mode switch, New folder, Upload), a folder head (breadcrumb over the display name, folder totals right-aligned on the same baseline), a row of type keys with the List / Pages switch at the right, and then the scrolling file view. The centre gutter is 1.5rem; it drops to 0.75rem on phones.
+The shell is a full-height grid on the canvas: a 64px top bar across the top (brand, a centred search pill up to 720px wide, account), a 256px side navigation at the left, and the main panel filling the rest with a 16px gutter on its right and bottom. The brand occupies the navigation's column so the search starts where the panel does. The side navigation stacks the New button, Library and Recent, a small "Folders" label, the library's top-level folders (the only part that scrolls) and a status readout pinned to the foot.
 
-Below 1100px the rail and preview become fixed sheets over a scrim: the rail slides in from the left (`min(19rem, 85vw)`), the preview from the right (`min(26rem, 100vw)`). Below 720px the preview rises from the bottom (max 88dvh, 12px top corners), size and date columns fold into inline meta under the name, the type keys become a single horizontally scrolling strip (4.6rem by 3.1rem), and the view switch is hidden.
+Inside the panel: a 56px bar holding the breadcrumb or the selection bar at the left and sort and view controls at the right, a 48px row of filter chips whose trailing edge fades out, then the scroll region. The bar gains a bottom hairline only once the content has scrolled. List view is a CSS grid of name, modified (168px), size (104px) and actions (48px) under a sticky 40px header, with 48px rows; search results add a 220px location column when the panel is at least 820px wide, otherwise the location sits under the name. Grid view puts folders first as 48px chips and files as cards, both on `repeat(auto-fill, minmax(220px, 1fr))`.
 
-Spacing is a compact rem rhythm: 0.15rem between list items, 0.4 to 0.6rem inside controls, 0.75rem cell padding, 1 to 1.25rem between groups, 1.5rem for gutters. Rows are 2.75rem (3.25rem on phones).
+The details pane is 360px wide. From 1280px it is an inline column beside the panel; from 1024px it floats over the panel's right edge; below 1024px it is a right-hand sheet.
+
+Responsive steps:
+- **Below 1024px:** the navigation becomes a left drawer (up to 280px) opened from a menu button; the brand shrinks to the mark; the Size column is dropped; grid columns start at 200px.
+- **Below 768px:** the panel goes full bleed with square corners; the top bar is 56px with no brand and a 40px search pill; the mode switch moves to its own row under the bar while searching; the list header and Modified column go and rows grow to 56px with metadata under the name; the grid is two columns; the New button becomes a 56px floating button at the bottom right; its choices open as a bottom sheet with 56px rows; the toast and upload panel span the width.
+- **Coarse pointers:** icon buttons, small buttons, menu items, navigation items and the view switch grow to 44px.
+
+Spacing uses eight steps only: 4, 8, 12, 16, 20, 24, 32 and 48px. Stacking below the browser top layer has three named levels (floating New button, upload panel, toast); dialogs, sheets, menus, tooltips and the viewer use the native top layer (`dialog` and `popover`).
 
 ### Named Rules
-**The One Baseline Rule.** Previews (panel stage, Pages view stages, type plates) are bottom-aligned on a hairline at one fixed stage height (`min(25rem, 48dvh)` in the panel, 11rem in Pages), so documents compare by true shape. Portrait pages use 8.5:11, slides, sheets and media 16:10, images square.
+**The One Panel Rule.** Content lives in a single `surface` panel on the canvas. The top bar and navigation are never boxed, bordered or given their own surface.
 
-**The Magnitude Rule.** File size is shown as text plus a log-scaled bar (about 12px per tenfold step, 2 to 52px, 5px tall, ink at 70%), so relative size reads at a glance.
+**The Eight Steps Rule.** Every gap and padding is one of the eight spacing tokens. Control heights are a small fixed set: 32, 36, 40, 48 and 56px, with 44px as the touch minimum.
 
 ## Elevation & Depth
 
-The system is flat and tonal at rest: housing, panel and well are three tones of the same grey, divided by hairline rules. Depth is physical rather than atmospheric. Keys rise on a 2px skirt and an inner top highlight; fields and the search well sink with an inset shadow. Real drop shadows are reserved for two things: paper (pages and plates) and floating layers (sheets, dialogs, toast, drop zone).
+A hybrid: flat and tonal at rest, shadowed only when something floats. The canvas, the panel and the two fill tones do all the layering inside the page; cards, rows and chips never cast a shadow. Three shadow levels exist for surfaces above the panel, and in the dark scheme every floating surface also takes a 1px `border` outline (`--float-border`), because a shadow alone disappears on a dark canvas.
 
 ### Shadow Vocabulary
-- **Key skirt** (`box-shadow: 0 2px 0 var(--key-skirt), inset 0 1px 0 var(--key-light)`): every resting key; signal keys use `signal-press` as the skirt.
-- **Key pressed** (`box-shadow: 0 0 0 var(--key-skirt), inset 0 1px 3px rgb(0 0 0 / 0.16)` with `translateY(2px)`): active and `aria-pressed` keys.
-- **Well** (`box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.1)`): fields and the search well.
-- **Page** (`--shadow-page`): document pages, plates and the viewer's paper.
-- **Float** (`--shadow-float`): mobile sheets, dialogs, toast, drop zone.
+- **Shadow 1** (`box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 1px 3px rgb(0 0 0 / 0.06)`): a slight lift on something that stays in place: the New button in the navigation, the focused search pill, the checked mode segment.
+- **Shadow 2** (`box-shadow: 0 2px 6px rgb(0 0 0 / 0.1), 0 8px 24px rgb(0 0 0 / 0.12)`): small transient layers: menus, toasts, the drop pill, the skip link.
+- **Shadow 3** (`box-shadow: 0 4px 12px rgb(0 0 0 / 0.12), 0 16px 48px rgb(0 0 0 / 0.18)`): large layers: dialogs, sheets, the overlay details pane, the upload panel, the floating New button.
+- **Scrim** (`rgb(17 20 19 / 0.4)`, dark `rgb(0 0 0 / 0.56)`): behind dialogs and sheets. The viewer is its own scrim.
 
 ### Named Rules
-**The Keys Rise, Wells Sink Rule.** Things you press stand up on a skirt; things you type into are recessed. The sign-in unit borrows the skirt as the appliance faceplate; nothing else gets a hard edge shadow.
+**The Float To Cast Rule.** A shadow means the surface is above the panel and will go away or can be dismissed. Rows, cards, chips and the panel itself are flat.
 
-**The Paper Or Floating Rule.** A soft drop shadow means either a sheet of paper or a layer above the app. Cards, rows and panels do not float.
+**The Tone For State Rule.** Hover is one tonal step (`surface` to `surface-2`, `surface-2` to `surface-3`); selection is the teal container. State never adds a shadow or a border.
 
 ## Shapes
 
-Corners are gently rounded and consistent: 6px (`--radius`) for keys, fields, rail places and toast; 3px for type marks and stamps; 4px for the mode switch segments and the shortcut keycap; 10px for dialogs and the drop zone; 12px for the sign-in unit and the top of the phone bottom sheet. Pages and plates are square-cornered paper. Round shapes are reserved for indicators: the brand dot, the status light, and the spinner. Lines are 1px hairlines; 2px only for the signal focus ring, the selected Pages underline and the dashed drop outline.
+Round and soft. Anything a person presses in one go is a full pill or circle (9999px): buttons, icon buttons, navigation items, the search pill, the mode and view switches, the selection bar, the drop pill, meters. Containers step down by size: 16px for the main panel, details pane, dialogs, sheets, the sign-in card and the New button; 12px for cards, folder chips, menus, the upload panel and preview wells; 8px for fields, filter chips, toasts, thumbnail wells, hovered and selected rows, and breadcrumb hit areas; 4px for tooltips, skeleton blocks and the storage badge. Sheets round only the edge that faces the page.
+
+Lines are 1px: `border` for separators and `border-strong` for control outlines. 2px is reserved for the focus ring, the drag-target outline (dashed over the whole panel for a file drop from the operating system), invalid-field outlines and thin progress bars. Icons are 24px-grid strokes at 1.75 width with round caps and joins, drawn at 20px by default; only the folder icon is filled.
 
 ## Components
 
-### Keys
-The one control shape in Kestrel, taken from a calculator keypad: tactile, short-travel, quiet until pressed.
-- **Shape:** 6px corners, 2.25rem tall, 0 0.9rem padding, 600 weight, icon gap 0.45rem.
-- **Default:** key face on a key-skirt edge with a 1px top highlight.
-- **Signal:** signal orange with a burnt-orange skirt; one per group, for the primary action.
-- **Quiet:** transparent, no skirt, ink-2 text; for toolbar and close icons.
-- **Icon:** square 2.25rem; Danger variant colours the glyph only.
-- **Hover (fine pointers only):** default keys take the pressed face colour; signal keys lighten 8% toward white; quiet keys darken text to ink.
-- **Press:** 2px downward travel over 100ms ease-out, skirt collapses, inner shadow appears. `aria-pressed="true"` keys hold the pressed state.
-- **Disabled:** 50% opacity.
+### Buttons
+Quiet pills that change tone, never shape.
+- **Shape:** full pill (9999px), 40px tall, 24px side padding, 500 weight, 8px icon gap; a small 32px height exists for tight rows. A transparent 1px border is always present so forced-colours mode can draw it.
+- **Filled:** `accent` with `on-accent` text; one per dialog or action group. Hover `accent-hover`, press `accent-press`.
+- **Tonal:** `accent-container` with `on-accent-container` text, for a secondary action that still deserves weight.
+- **Text:** `accent` text on nothing, 12px side padding; hover fills `surface-2`. Used for Cancel and other low-emphasis actions.
+- **Danger:** `danger` with `on-danger` text for a confirmed destructive action.
+- **Icon button:** a 40px circle (32px small), `text-2` icon; hover fills `surface-2` (or `surface-3` when it sits on `surface-2`); pressed or checked fills with the teal container.
+- **Press:** every button scales to 0.97 for 100ms. **Disabled:** 38% opacity.
+- **Focus:** the global 2px `accent` outline at 2px offset; items inside the file collection draw it inset.
 
-### Type keys (signature)
-The keypad that filters the folder. Each is a 5.1rem by 3.4rem key showing a short family-colour bar and count on the top line and the family name below; All has no bar. Pressed, the key sinks, tints 15% toward its family colour, draws a 1.5px inset ring in that colour, and its bar runs out to full width (scaleX over 180ms). Pressing the active key again returns to All.
+### New button (signature)
+The one primary action of the whole app. In the navigation it is a 56px-tall teal block with 16px corners, a plus icon and the word "New", lifted on Shadow 1; it opens a menu of upload and new-folder choices. On phones it becomes a 56px square floating at the bottom right on Shadow 3, and it rises out of the way of the upload panel.
 
-### Type marks and plates
-- **Type mark:** 2.6rem by 1.3rem, 3px corners, family-colour fill, white extension text (near-black in dark); folders show a charcoal folder glyph instead.
-- **Type plate:** stands in for a file without a thumbnail: a blank sheet of the family's page shape on paper with the page shadow, a family-colour stamp at top and three grey text lines at the foot.
+### Chips
+- **Style:** 32px tall, 8px corners, 1px `border-strong` outline, transparent fill, `text-2` at 500; an optional count in `text-3`.
+- **Selected:** outline removed, teal container fill and text. Filter chips scroll horizontally in a 48px row with a fading trailing edge.
+
+### Cards / Containers
+- **File card:** `surface-2`, 12px corners, no border and no shadow; an inset 4:3 thumbnail well on `surface` with 8px corners, then a 48px footer with the type icon, the name at 500 and a "more" button that appears on hover, focus or selection.
+- **Folder chip:** a 48px `surface-2` bar with 12px corners: filled folder icon, name, "more" button.
+- **States:** hover steps to `surface-3`; selected fills with the teal container and turns the type icon teal; a drag target adds a 2px teal inset outline; an item being dragged drops to 40% opacity.
+
+### File list
+Rows are 48px with a 1px `border` separator, the type icon and name (500) at the left and `text-2` cells in the meta size. Hover rounds the row to 8px and fills `surface-2`; selected rounds it, removes the separator and fills with the teal container. The sticky 40px header holds sort buttons with an arrow on the active column.
 
 ### Inputs / Fields
-- **Style:** panel fill, no border, 6px corners, 2.4rem tall, inset well shadow; on housing-coloured containers (new-folder row, sign-in) the fill becomes housing.
-- **Focus:** a 2px signal ring added outside the well.
-- **Search well:** 2.5rem, leading search glyph, a `/` keycap hint that hides on focus, and a segmented Names / Photos switch sitting in a darker well with a raised face on the active segment.
+- **Field:** `surface` fill, 1px `border-strong` outline, 8px corners, 48px tall (56px in dialogs and on sign-in), 16px padding.
+- **Focus:** a 2px `accent` outline drawn inset over the border, so the text does not move. **Error:** the same in `danger`, with a 12px message beneath.
+- **Search pill:** a 48px full pill on `surface-2` with a leading search icon, a 16px input, a clear button and the Names / Photos switch at its trailing end (a `surface-3` tray whose checked segment is a `surface` pill on Shadow 1). Focused, the pill turns `surface`, lifts on Shadow 1 and takes the 2px focus ring itself.
 
-### File table
-Fixed-layout table with a sticky housing-coloured header of uppercase sort labels; rows 2.75rem, soft-rule separators, a 3.9rem mark column, right-aligned size (with magnitude bar) and date columns. Hover tints the row toward panel; the selected row fills with panel. In Pages view the same files sit as page specimens on a hairline baseline; the selected one swaps its hairline for a 2px signal line.
+### Navigation
+Items are 36px full pills with a 20px icon and a 500 label in `text-2`. Hover fills `surface-3`; the current item fills with the teal container. Folders in the list are drop targets and show the 2px teal inset outline during a drag. The foot carries a 12px status readout with a 4px storage meter (teal, amber when nearly full) and a 2px indeterminate bar while scanning. Breadcrumbs in the panel are 18px crumbs with 8px-cornered hover areas and chevron separators; the current one opens the folder's menu.
 
-### Navigation (rail)
-Wordmark with signal dot at top, then the Library place, a Folders label and folder places (2.15rem, ink-2, 500). The active place fills with panel and gains a 1px bottom rule. A footer readout carries the status light (green steady when idle, amber breathing while working), library totals in a two-column tabular list, and account keys. Below 1100px the rail is a left sheet.
+### Selection bar
+When anything is selected it replaces the breadcrumb: a 40px `surface-2` pill holding a close button, the count at 500 and icon buttons for the available actions.
 
-### Preview panel
-Fixed stage with cross-fading pages on one baseline, the file name as Title, a facts list (dt in ink-3), and an action row: a full-width signal Open key, Download, and icon keys for Rename and Delete. Folders show a per-family breakdown with family-colour bars.
+### Menus, dialogs, sheets
+- **Menu:** `surface`, 12px corners, Shadow 2, 8px vertical padding; 36px items with a 20px leading icon, optional shortcut hint in `text-3`, 1px dividers; the focused item fills `surface-2` (hover moves focus); destructive items are `danger`. Grows from 0.97 scale at the corner it hangs from; opened from the keyboard it appears instantly.
+- **Dialog:** `surface`, 16px corners, 24px padding, Shadow 3 over the scrim; headline title, `text-2` body, actions right-aligned with 8px gaps (text button, then filled or danger). Scales in from 0.97.
+- **Sheet:** the navigation drawer from the left, details from the right, the New choices from the bottom on phones (max 85dvh, with a 32px by 4px handle). Sheets follow the finger while dragged.
 
-### Dialogs, toast, viewer
-Dialogs are panel-coloured, 10px, floated, scaling in from 0.97; the backdrop is a warm black at 35%. The toast is an ink slab with housing text, rising from the bottom centre. The viewer fills the viewport in housing, opens from a 0.985 scale over 200ms, and puts paper documents on the page shadow.
+### Details pane
+A 56px header (type icon, title, close), a 4:3 preview well on `surface-2` with 12px corners, a definition list with 12px `text-3` field names over `text` values, and a wrapping row of action buttons.
+
+### Upload panel and toasts
+- **Upload panel:** fixed at the bottom right, 360px wide, 12px corners, Shadow 3; a 48px `surface-2` header with a 2px teal progress bar along its bottom edge, and a collapsible list (max 280px) of rows with a type icon, the name, and a progress ring, tick or alert.
+- **Toast:** an inverse slab at the bottom left (bottom centre on phones), 8px corners, minimum 48px tall, Shadow 2, with an optional action in `inverse-accent` and a close button. It never overlaps the upload panel.
+- **Tooltip:** inverse, 4px corners, 12px text.
+
+### Viewer
+Full-viewport and dark in both themes: a 64px bar with close, the file name, a count, a Download pill on white at 8%, and circular 40px controls; 48px previous and next buttons at the sides (a bottom bar on phones). Documents and tables render on `paper`. It fades in while the stage scales up from 0.98.
 
 ### Motion
-Short and mechanical: 100ms key travel, 120 to 180ms state and fades, 200 to 240ms dialogs and toast, 280ms sheets on a drawer curve (`cubic-bezier(0.32, 0.72, 0, 1)`); everything else uses `cubic-bezier(0.23, 1, 0.32, 1)`. Under reduced motion, transitions keep only opacity and colour changes.
+One curve, `cubic-bezier(0.23, 1, 0.32, 1)`, for every transition. Durations are tokens and nothing exceeds 250ms: 100ms hover and press, 140ms menus, 150ms fades and the drop pill, 180ms toasts, 200ms dialogs, the viewer and panels, 240ms drawers and sheets. Exits are shorter than entries and are plain fades. The only keyframe loops are the skeleton pulse (1.2s), the indeterminate bar (1.5s) and the spinner (0.8s); progress bars and rings follow real progress linearly. Keyboard-driven opens do not animate. Under reduced motion all transforms and layout transitions are removed, durations drop to 100ms fades, and only the spinner keeps moving.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** build every standalone button as a key: 6px corners, 2px skirt, 2px travel on press.
-- **Do** keep exactly one signal key per action group; everything else is a default or quiet key.
-- **Do** identify files by family colour and type mark, using the existing `--t-*` tokens in both schemes.
-- **Do** right-align numbers and keep tabular figures on.
-- **Do** stand previews on one baseline at one scale, on paper with the page shadow.
-- **Do** separate regions with 1px rules and tonal steps (housing, panel, well) rather than shadows.
-- **Do** gate hover styles behind `(hover: hover) and (pointer: fine)`.
+- **Do** take every colour, radius, space, shadow, duration and easing from the tokens in `web/src/app.css`.
+- **Do** keep one filled teal button per dialog or action group; use tonal or text buttons for the rest.
+- **Do** show selection with the teal container and hover with one tonal step.
+- **Do** colour file-type icons with the `--t-*` tokens and leave the file name in `text`.
+- **Do** make pressable controls full pills or circles, and size containers at 16, 12 or 8px corners by their scale.
+- **Do** give floating surfaces `border: var(--float-border)` with their shadow so they hold up in the dark scheme.
+- **Do** gate hover styles behind `(hover: hover) and (pointer: fine)` and grow targets to 44px under `(pointer: coarse)`.
+- **Do** keep the 2px focus outline visible on everything focusable.
+- **Do** follow familiar file-manager conventions for where things live, so nobody has to learn the layout.
 
 ### Don't:
-- **Don't** introduce a blue accent, a white sidebar, or a photo-first thumbnail grid as the default view.
-- **Don't** use signal orange or family colours decoratively.
-- **Don't** put drop shadows on rows, cards or panels; only paper and floating layers cast them.
-- **Don't** use the uppercase label style as a kicker or eyebrow above a heading.
-- **Don't** add a second typeface; Archivo carries every role.
+- **Don't** use any third-party logo, product name, typeface or brand colour, or a multi-colour mark; the borrowed part is the layout, not the identity.
+- **Don't** introduce a second accent hue or use teal as decoration.
+- **Don't** put file-type colours on text, fills, borders or status.
+- **Don't** put shadows or borders on rows, cards, chips or the main panel.
+- **Don't** set type in uppercase, add letter-spacing, or use a weight above 500 outside the wordmark.
+- **Don't** write raw hex, raw durations or a second easing curve in a component.
+- **Don't** animate anything longer than 250ms, or animate an action triggered from the keyboard.
+- **Don't** add spacing values outside the eight-step scale.

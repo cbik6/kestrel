@@ -42,16 +42,19 @@ Photo search by content exists but is secondary to documents.
 
 ## Capabilities and Constraints
 
-- Built: folder browsing, single admin account (first-run setup), upload with
-  drag and drop, new folder, rename, delete, download, name search, filter by
-  file type, thumbnails for images, videos, PDFs (first page) and Office/ODF
-  files that carry a saved preview, in-browser PDF, text and CSV viewing,
-  CLIP smart search over images, read-only mode, background indexing with
-  progress.
+- Built: folder browsing in a familiar cloud-drive layout (New button, folder
+  tree, Recent, list and grid, details pane, context menus, multi-select),
+  single admin account (first-run setup), upload of files and folders with
+  drag and drop and conflict handling, new folder, rename, move, delete with
+  Undo where possible, download, live name search, filter by file type,
+  storage readout, thumbnails for images, videos, PDFs (first page) and
+  Office/ODF files that carry a saved preview, in-browser PDF, text and CSV
+  viewing, CLIP smart search over images, read-only mode, background indexing
+  with progress.
 - Direction confirmed: ML focuses on document contents first (text inside
   PDFs and Office files, meaning-based search).
 - Not built yet: search inside documents, rendered previews for Office files
-  saved without one, move, share links, multiple users and permissions,
+  saved without one, share links, multiple users and permissions,
   trash.
 - Web UI: SvelteKit 3 static SPA embedded in the Go binary.
 
