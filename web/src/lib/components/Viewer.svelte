@@ -82,7 +82,7 @@
 		inset: 0;
 		z-index: 50;
 		display: grid;
-		grid-template-rows: auto 1fr;
+		grid-template-rows: auto minmax(0, 1fr);
 		background: rgb(8 8 10 / 0.96);
 		color: #e8e9eb;
 	}
@@ -123,17 +123,16 @@
 
 	.stage {
 		display: grid;
-		place-items: center;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 		min-height: 0;
 		padding: 0 4rem 2rem;
 	}
 
 	.stage img,
 	.stage video {
-		max-width: 100%;
-		max-height: 100%;
+		width: 100%;
+		height: 100%;
 		object-fit: contain;
-		border-radius: 4px;
 	}
 
 	.nav {

@@ -102,7 +102,7 @@ between scans.
 
 ## Development
 
-Requirements: Go 1.25+, Node 24+, Python 3.12+, Docker (for Postgres).
+Requirements: Go 1.26+, Node 24+, Python 3.12+, Docker (for Postgres).
 
 ```sh
 # Postgres with pgvector
