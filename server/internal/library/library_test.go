@@ -116,3 +116,21 @@ func TestListStaysInsideRoot(t *testing.T) {
 		t.Errorf("listing a file: got %v, want ErrNotDir", err)
 	}
 }
+
+func TestThumbSource(t *testing.T) {
+	cases := map[string]string{
+		"a.JPG":      ThumbImage,
+		"clip.mov":   ThumbVideo,
+		"Lease.PDF":  ThumbPDF,
+		"deck.pptx":  ThumbPackage,
+		"budget.ods": ThumbPackage,
+		"notes.txt":  ThumbNone,
+		"old.doc":    ThumbNone,
+		"folder":     ThumbNone,
+	}
+	for name, want := range cases {
+		if got := ThumbSource(name); got != want {
+			t.Errorf("ThumbSource(%q) = %q, want %q", name, got, want)
+		}
+	}
+}

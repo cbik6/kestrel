@@ -62,6 +62,9 @@ type Entry struct {
 	ModTime time.Time `json:"modTime"`
 	Kind    string    `json:"kind"`
 	Mime    string    `json:"mime,omitempty"`
+	// Thumb is true when Kestrel may be able to make a thumbnail. Office
+	// files only have one if the app that saved them stored a preview.
+	Thumb bool `json:"thumb,omitempty"`
 }
 
 // NewEntry builds an Entry for the slash-separated relative path p.
@@ -75,6 +78,7 @@ func NewEntry(p string, isDir bool, size int64, modTime time.Time) Entry {
 	} else {
 		e.Size = size
 		e.Kind, e.Mime = KindOf(p)
+		e.Thumb = ThumbSource(p) != ThumbNone
 	}
 	return e
 }

@@ -24,3 +24,10 @@ __pycache__/
 Thumbs.db
 .idea/
 .vscode/
+
+# Local tool state (Claude Code launch config, Impeccable working files).
+# The surface brief and design tokens are committed; the rest stays local.
+.claude/
+.impeccable/*
+!.impeccable/surfaces/
+!.impeccable/design.json

@@ -1,37 +1,103 @@
+/*
+ * Kestrel: a file browser built like a well-made appliance.
+ * Warm grey housing, charcoal type, one signal orange, and a fixed colour
+ * for each kind of file.
+ */
+
 :root {
-	--bg: #0f1012;
-	--panel: #16171a;
-	--tile: #1e2024;
-	--tile-hover: #25282d;
-	--border: #2a2d33;
-	--text: #e8e9eb;
-	--muted: #9a9ea7;
-	--faint: #6b6f78;
-	--accent: #d9893f;
-	--accent-text: #1a1206;
-	--danger: #e5484d;
-	--radius: 10px;
-	--shadow: 0 10px 30px rgb(0 0 0 / 0.35);
-	font-family:
-		Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-	font-size: 15px;
+	color-scheme: light;
+
+	/* Housing */
+	--housing: #e7e5e0;
+	--panel: #f6f5f2;
+	--well: #dedbd5;
+	--paper: #ffffff;
+	--rule: #d3d0c9;
+	--rule-soft: #dcd9d3;
+
+	/* Type */
+	--ink: #2a2a28;
+	--ink-2: #5a574f;
+	--ink-3: #67645c;
+
+	/* Signal */
+	/* Deep enough for white key labels (4.6:1) and focus rings on the housing (3.7:1). */
+	--signal: #c64f19;
+	--signal-press: #a8410f;
+	--signal-ink: #ffffff;
+	--danger: #b8321f;
+	--ok: #2e7d4f;
+
+	/* File families */
+	--t-pdf: #c2412d;
+	--t-doc: #2f5fa7;
+	--t-sheet: #2e7d4f;
+	--t-slides: #a8590f;
+	--t-image: #6b6860;
+	--t-media: #6a4c93;
+	--t-archive: #5f5c55;
+	--t-other: #5f5c55;
+	--t-folder: #2a2a28;
+
+	/* Keys: a raised top edge and a 2px skirt that disappears on press */
+	--key-face: #f6f5f2;
+	--key-skirt: #c4c1b9;
+	--key-light: #ffffff;
+	--key-pressed: #ecebe6;
+
+	--shadow-page: 0 1px 2px rgb(40 36 30 / 0.14), 0 8px 24px rgb(40 36 30 / 0.08);
+	--shadow-float: 0 2px 6px rgb(40 36 30 / 0.12), 0 18px 48px rgb(40 36 30 / 0.18);
+
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+	--radius: 6px;
+	--rail: 224px;
+	--preview: 380px;
+
+	font-family: 'Archivo Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+	font-size: 14px;
 	line-height: 1.45;
-	color: var(--text);
-	background: var(--bg);
+	font-variant-numeric: tabular-nums;
+	color: var(--ink);
+	background: var(--housing);
 	-webkit-font-smoothing: antialiased;
+	-webkit-tap-highlight-color: transparent;
+	accent-color: var(--signal);
+	caret-color: var(--signal);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
 	:root {
-		--bg: #f6f6f4;
-		--panel: #ffffff;
-		--tile: #ececea;
-		--tile-hover: #e2e2df;
-		--border: #dcdcd8;
-		--text: #17181a;
-		--muted: #5d6068;
-		--faint: #8a8d94;
-		--shadow: 0 10px 30px rgb(0 0 0 / 0.12);
+		color-scheme: dark;
+		--housing: #1f1f1d;
+		--panel: #282826;
+		--well: #171716;
+		--paper: #f4f3ef;
+		--rule: #3a3936;
+		--rule-soft: #31302d;
+		--ink: #ecebe6;
+		--ink-2: #b9b6ae;
+		--ink-3: #9a978f;
+		--signal: #ee7230;
+		--signal-press: #d9621f;
+		--signal-ink: #141413;
+		--danger: #f0705c;
+		--t-pdf: #e0614c;
+		--t-doc: #6b97e0;
+		--t-sheet: #4fae77;
+		--t-slides: #e59a45;
+		--t-image: #a8a59d;
+		--t-media: #a88bd6;
+		--t-archive: #9a978f;
+		--t-other: #9a978f;
+		--t-folder: #ecebe6;
+		--key-face: #383834;
+		--key-skirt: #050505;
+		--key-light: #4a4a45;
+		--key-pressed: #262624;
+		--shadow-page: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.3);
+		--shadow-float: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 48px rgb(0 0 0 / 0.5);
 	}
 }
 
@@ -46,98 +112,170 @@ body {
 	min-height: 100dvh;
 }
 
+h1,
+h2,
+h3,
+p,
+dl,
+dd {
+	margin: 0;
+}
+
 a {
 	color: inherit;
 	text-decoration: none;
 }
 
 button,
-input {
+input,
+select,
+textarea {
 	font: inherit;
 	color: inherit;
+	letter-spacing: inherit;
 }
 
 button {
 	cursor: pointer;
 }
 
+::selection {
+	background: color-mix(in srgb, var(--signal) 28%, transparent);
+	color: var(--ink);
+}
+
 :focus-visible {
-	outline: 2px solid var(--accent);
+	outline: 2px solid var(--signal);
 	outline-offset: 2px;
 }
 
-.btn {
+* {
+	scrollbar-width: thin;
+	scrollbar-color: var(--rule) transparent;
+}
+
+/* Browser search fields draw their own clear button; Kestrel has its own. */
+input[type='search'] {
+	appearance: none;
+}
+
+input[type='search']::-webkit-search-cancel-button,
+input[type='search']::-webkit-search-decoration {
+	appearance: none;
+}
+
+/* Keys: the one control shape in Kestrel, from the calculator keypad. */
+.key {
 	display: inline-flex;
 	align-items: center;
+	justify-content: center;
 	gap: 0.45rem;
 	height: 2.25rem;
-	padding: 0 0.85rem;
-	border: 1px solid var(--border);
-	border-radius: 8px;
-	background: var(--panel);
-	white-space: nowrap;
-	transition:
-		background-color 120ms ease,
-		border-color 120ms ease;
-}
-
-.btn:hover {
-	background: var(--tile-hover);
-}
-
-.btn.primary {
-	background: var(--accent);
-	border-color: var(--accent);
-	color: var(--accent-text);
+	padding: 0 0.9rem;
+	border: 0;
+	border-radius: var(--radius);
+	background: var(--key-face);
+	box-shadow:
+		0 2px 0 var(--key-skirt),
+		inset 0 1px 0 var(--key-light);
+	color: var(--ink);
 	font-weight: 600;
+	white-space: nowrap;
+	user-select: none;
+	transition:
+		transform 100ms var(--ease-out),
+		box-shadow 100ms var(--ease-out),
+		background-color 120ms ease;
 }
 
-.btn.primary:hover {
-	filter: brightness(1.08);
+.key:active:not(:disabled),
+.key[aria-pressed='true'] {
+	transform: translateY(2px);
+	background: var(--key-pressed);
+	box-shadow:
+		0 0 0 var(--key-skirt),
+		inset 0 1px 3px rgb(0 0 0 / 0.16);
 }
 
-.btn:disabled {
+.key.signal {
+	background: var(--signal);
+	color: var(--signal-ink);
+	box-shadow:
+		0 2px 0 var(--signal-press),
+		inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+
+.key.signal:active:not(:disabled) {
+	background: var(--signal-press);
+	box-shadow:
+		0 0 0 var(--signal-press),
+		inset 0 1px 3px rgb(0 0 0 / 0.2);
+}
+
+.key.icon {
+	width: 2.25rem;
+	padding: 0;
+}
+
+.key.quiet {
+	background: transparent;
+	box-shadow: none;
+	color: var(--ink-2);
+}
+
+.key.danger {
+	color: var(--danger);
+}
+
+.key:disabled {
 	opacity: 0.5;
 	cursor: default;
 }
 
-.icon-btn {
-	display: inline-grid;
-	place-items: center;
-	width: 2rem;
-	height: 2rem;
-	padding: 0;
-	border: 0;
-	border-radius: 7px;
-	background: transparent;
-	color: var(--muted);
+@media (hover: hover) and (pointer: fine) {
+	.key:not(.signal):not(:disabled):hover {
+		background: var(--key-pressed);
+	}
+	.key.quiet:not(:disabled):hover {
+		color: var(--ink);
+	}
+	.key.signal:not(:disabled):hover {
+		background: color-mix(in srgb, var(--signal) 92%, black);
+	}
 }
 
-.icon-btn:hover {
-	background: var(--tile-hover);
-	color: var(--text);
-}
-
-.icon-btn.danger:hover {
-	color: var(--danger);
-}
-
-.input {
-	height: 2.25rem;
-	padding: 0 0.75rem;
-	border: 1px solid var(--border);
-	border-radius: 8px;
-	background: var(--panel);
+/* Recessed wells for text entry. */
+.field {
+	height: 2.4rem;
 	min-width: 0;
+	padding: 0 0.8rem;
+	border: 0;
+	border-radius: var(--radius);
+	background: var(--panel);
+	box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.1);
+	outline: none;
 }
 
-.input:focus {
-	outline: none;
-	border-color: var(--accent);
+.field:focus-visible {
+	box-shadow:
+		inset 0 1px 2px rgb(0 0 0 / 0.1),
+		0 0 0 2px var(--signal);
+}
+
+.field::placeholder {
+	color: var(--ink-3);
+}
+
+.label {
+	font-size: 0.72rem;
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--ink-3);
 }
 
 .muted {
-	color: var(--muted);
+	color: var(--ink-2);
 }
 
 .error {
@@ -152,12 +290,21 @@ button {
 }
 
 .spinner {
-	width: 1.5rem;
-	height: 1.5rem;
-	border: 2px solid var(--border);
-	border-top-color: var(--accent);
+	width: 1.25rem;
+	height: 1.25rem;
+	border: 2px solid var(--rule);
+	border-top-color: var(--signal);
 	border-radius: 50%;
-	animation: spin 0.8s linear infinite;
+	animation: spin 0.6s linear infinite;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
 @keyframes spin {
@@ -171,6 +318,8 @@ button {
 	*::before,
 	*::after {
 		animation-duration: 1ms !important;
-		transition-duration: 1ms !important;
+		animation-iteration-count: 1 !important;
+		transition-property: opacity, background-color, color !important;
+		transition-duration: 120ms !important;
 	}
 }

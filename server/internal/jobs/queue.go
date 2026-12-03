@@ -56,7 +56,7 @@ func (q *Queue) Wake() {
 func (q *Queue) EnqueuePending(ctx context.Context) error {
 	if _, err := q.pool.Exec(ctx, `
 		INSERT INTO jobs (kind, file_id)
-		SELECT 'thumb', id FROM files WHERE NOT thumb_done AND kind IN ('image', 'video')
+		SELECT 'thumb', id FROM files WHERE NOT thumb_done AND kind IN ('image', 'video', 'document')
 		ON CONFLICT (kind, file_id) DO NOTHING`); err != nil {
 		return fmt.Errorf("enqueue thumbnails: %w", err)
 	}

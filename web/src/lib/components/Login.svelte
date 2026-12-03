@@ -25,77 +25,82 @@
 </script>
 
 <main class="center">
-	<form class="card" onsubmit={submit}>
-		<div class="brand">
-			<img src="/favicon.svg" alt="" width="36" height="36" />
-			<h1>Kestrel</h1>
-		</div>
-		{#if setup}
-			<p class="muted">Create the admin account to finish setting up.</p>
-		{/if}
+	<form class="unit" onsubmit={submit}>
+		<h1><i class="dot" aria-hidden="true"></i>Kestrel</h1>
+		<p class="muted">
+			{setup
+				? 'Create the admin account to finish setting up your file browser.'
+				: 'Sign in to your file browser.'}
+		</p>
 		<label>
-			<span>Username</span>
-			<input class="input" bind:value={username} autocomplete="username" required />
+			<span class="label">Username</span>
+			<input class="field" bind:value={username} autocomplete="username" required />
 		</label>
 		<label>
-			<span>Password</span>
+			<span class="label">Password</span>
 			<input
-				class="input"
+				class="field"
 				type="password"
 				bind:value={password}
 				autocomplete={setup ? 'new-password' : 'current-password'}
 				minlength={setup ? 8 : undefined}
 				required
 			/>
+			{#if setup}<span class="hint">At least 8 characters.</span>{/if}
 		</label>
 		{#if error}<p class="error" role="alert">{error}</p>{/if}
-		<button class="btn primary" type="submit" disabled={busy}>
-			{setup ? 'Create account' : 'Sign in'}
+		<button class="key signal" type="submit" disabled={busy}>
+			{busy ? 'One moment…' : setup ? 'Create account' : 'Sign in'}
 		</button>
 	</form>
 </main>
 
 <style>
-	.card {
+	.unit {
 		display: grid;
-		gap: 1rem;
-		width: min(100%, 22rem);
-		padding: 2rem;
-		border: 1px solid var(--border);
-		border-radius: 14px;
+		gap: 1.1rem;
+		width: min(100%, 23rem);
+		padding: 2.25rem 2rem 2rem;
+		border-radius: 12px;
 		background: var(--panel);
-		box-shadow: var(--shadow);
-	}
-
-	.brand {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
+		box-shadow:
+			0 1px 0 var(--key-light) inset,
+			0 2px 0 var(--key-skirt),
+			var(--shadow-page);
 	}
 
 	h1 {
-		margin: 0;
-		font-size: 1.4rem;
-		letter-spacing: -0.01em;
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		font-size: 1.6rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
 	}
 
-	p {
-		margin: 0;
+	.dot {
+		width: 0.85rem;
+		height: 0.85rem;
+		border-radius: 50%;
+		background: var(--signal);
 	}
 
 	label {
 		display: grid;
-		gap: 0.35rem;
-		font-size: 0.875rem;
-		color: var(--muted);
+		gap: 0.4rem;
 	}
 
-	label .input {
-		color: var(--text);
+	.field {
+		background: var(--housing);
 	}
 
-	.btn {
-		justify-content: center;
-		margin-top: 0.25rem;
+	.hint {
+		color: var(--ink-3);
+		font-size: 0.82rem;
+	}
+
+	.key {
+		height: 2.6rem;
+		margin-top: 0.4rem;
 	}
 </style>

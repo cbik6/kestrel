@@ -2,10 +2,12 @@
 
 **A fast, self-hosted file browser with machine-learning search.**
 
-Kestrel shows your folders exactly as they are on disk, with thumbnails for
-photos and videos, and lets you search them by name or by what's in them
-("dog on the beach", "receipt", "sunset over water"). It runs on your own
-server with Docker, and your files never leave it.
+Kestrel shows your folders exactly as they are on disk and is built for the
+documents people actually keep: PDFs, Word, Excel and PowerPoint files, scans
+and notes, with photos and videos alongside. Preview a file before you
+download it, filter a folder by type, and search by name (or search photos by
+what's in them). It runs on your own server with Docker, and your files never
+leave it.
 
 > **Status: early development.** The core works (browsing, thumbnails,
 > uploads, name search, smart search), but expect rough edges and breaking
@@ -15,10 +17,19 @@ server with Docker, and your files never leave it.
 
 - **Your folders, as they are.** Kestrel browses the real folder tree. It
   never moves, renames or reorganizes anything on its own.
-- **Thumbnails** for photos (JPEG, PNG, GIF, WebP, BMP, TIFF, plus HEIC/AVIF
-  through ffmpeg) and videos, generated in the background and cached.
+- **Document previews.** The first page of every PDF (rendered with
+  poppler), the preview picture saved inside PowerPoint, Excel, Word and
+  OpenDocument files when the app stored one, and thumbnails for photos
+  (JPEG, PNG, GIF, WebP, BMP, TIFF, plus HEIC/AVIF through ffmpeg) and
+  videos. All generated in the background and cached.
+- **Look before you download.** PDFs open in the browser's own viewer, text
+  and CSV files open in place, and a preview panel shows each file's first
+  page and details.
+- **Filter by type.** One key each for PDFs, documents, spreadsheets, slides,
+  images and media, with counts for the folder you're in.
 - **Smart search** with CLIP: describe a photo and Kestrel finds it. Runs
-  locally on CPU through ONNX Runtime; no cloud APIs.
+  locally on CPU through ONNX Runtime; no cloud APIs. Searching the text
+  inside documents is next on the roadmap.
 - **File management:** upload (drag and drop), new folder, rename, delete,
   download. Or set `KESTREL_READ_ONLY=true` to only browse.
 - **Efficient:** a single Go binary, a Postgres-backed job queue (no Redis),
@@ -90,9 +101,10 @@ docker compose
 1. The **scanner** walks the library at startup and every
    `KESTREL_SCAN_INTERVAL`, writing files to Postgres in batches of 1,000.
    Changes made through Kestrel are indexed immediately.
-2. New or changed photos and videos get **jobs** in a Postgres queue
-   (`FOR UPDATE SKIP LOCKED`). Workers make thumbnails, then send the small
-   thumbnail to the ML service for a CLIP embedding.
+2. New or changed files get **jobs** in a Postgres queue
+   (`FOR UPDATE SKIP LOCKED`). Workers make thumbnails (images, videos, PDF
+   first pages, Office previews), then send photo and video thumbnails to the
+   ML service for a CLIP embedding.
 3. **Smart search** embeds your query with the same model and finds the
    nearest images with pgvector's HNSW index.
 
@@ -150,7 +162,8 @@ ml/                Python ML service
 - Live file watching (inotify) between scans
 - Multiple users and per-folder permissions
 - Share links
-- Text search inside documents (OCR / PDF text)
+- Text and meaning search inside documents (PDF and Office text, OCR for scans)
+- Rendered previews for Office files saved without a preview picture
 - Trash instead of permanent delete
 - Login rate limiting
 - Prebuilt images on GHCR, GPU builds of the ML service

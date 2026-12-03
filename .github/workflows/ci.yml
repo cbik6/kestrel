@@ -21,6 +21,8 @@ jobs:
         with:
           go-version-file: server/go.mod
           cache: false
+      - name: Install poppler-utils (PDF thumbnail test)
+        run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
       - name: Resolve modules
         run: go mod tidy
       - run: go vet ./...

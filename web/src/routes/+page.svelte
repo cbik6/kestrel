@@ -23,8 +23,8 @@
 {#if error}
 	<main class="center">
 		<div>
-			<p class="error">Couldn't reach the Kestrel server: {error}</p>
-			<button class="btn" onclick={refresh}>Try again</button>
+			<p class="error">Couldn’t reach the Kestrel server: {error}</p>
+			<button class="key" onclick={refresh}>Try again</button>
 		</div>
 	</main>
 {:else if !status}

@@ -1,4 +1,4 @@
-import type { Entry } from './types';
+import type { Entry } from './types.ts';
 
 const units = ['B', 'KB', 'MB', 'GB', 'TB'];
 
@@ -12,9 +12,26 @@ export function formatBytes(n: number): string {
 }
 
 const dateFmt = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+const dayFmt = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
+const dayYearFmt = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 
 export function formatDate(iso: string): string {
 	return dateFmt.format(new Date(iso));
+}
+
+/** "Nov 30" this year, "Nov 30, 2025" otherwise. */
+export function formatDay(iso: string): string {
+	const d = new Date(iso);
+	return (d.getFullYear() === new Date().getFullYear() ? dayFmt : dayYearFmt).format(d);
+}
+
+/**
+ * Width in px of a file's size mark: about 12px per tenfold step, so 10 KB
+ * is a stub, 300 KB a short bar and 50 MB a long one.
+ */
+export function magnitude(bytes: number): number {
+	if (bytes <= 0) return 0;
+	return Math.round(Math.max(2, Math.min(52, (Math.log10(bytes) - 3.7) * 12)));
 }
 
 const count = new Intl.NumberFormat();

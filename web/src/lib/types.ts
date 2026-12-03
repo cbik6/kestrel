@@ -8,6 +8,8 @@ export interface Entry {
 	modTime: string;
 	kind: Kind;
 	mime?: string;
+	/** The server may be able to make a thumbnail (images, video, PDF, Office previews). */
+	thumb?: boolean;
 }
 
 export interface User {

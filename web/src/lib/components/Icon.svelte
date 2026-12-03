@@ -22,7 +22,13 @@
 		'chevron-right': 'M9 6l6 6-6 6',
 		logout: 'M15 4h4v16h-4 M10 8l-4 4 4 4 M6 12h11',
 		refresh: 'M20 11a8 8 0 1 0-2.3 5.7 M20 4v7h-7',
-		home: 'M4 11l8-7 8 7 M6 9.5V20h12V9.5'
+		home: 'M4 11l8-7 8 7 M6 9.5V20h12V9.5',
+		menu: 'M4 7h16 M4 12h16 M4 17h16',
+		open: 'M14 4h6v6 M20 4l-9 9 M18 14v6H4V6h6',
+		'chevron-up': 'M6 15l6-6 6 6',
+		'chevron-down': 'M6 9l6 6 6-6',
+		'arrow-left': 'M19 12H5 M11 6l-6 6 6 6',
+		library: 'M4 4h4v16H4z M10 4h4v16h-4z M16 5l3.5-.8 2.5 15.6-3.5.8z'
 	};
 </script>
 

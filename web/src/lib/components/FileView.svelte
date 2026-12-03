@@ -1,309 +1,365 @@
+<script lang="ts" module>
+	export type SortKey = 'name' | 'size' | 'modified';
+	export interface Sort {
+		key: SortKey;
+		desc: boolean;
+	}
+</script>
+
 <script lang="ts">
 	import { SvelteSet } from 'svelte/reactivity';
-	import { rawUrl, thumbUrl } from '#lib/api.ts';
-	import { folderHref, formatBytes, formatDate, parentOf } from '#lib/format.ts';
+	import { thumbUrl } from '#lib/api.ts';
+	import { folderHref, formatBytes, formatDate, formatDay, magnitude, parentOf } from '#lib/format.ts';
 	import type { Entry } from '#lib/types.ts';
 	import Icon from './Icon.svelte';
+	import Plate from './Plate.svelte';
+	import TypeMark from './TypeMark.svelte';
 
 	let {
 		entries,
 		view,
-		readOnly,
-		showLocation = false,
-		onOpen,
-		onRename,
-		onDelete
+		selected,
+		sort,
+		showLocation,
+		onSort,
+		onSelect,
+		onOpen
 	}: {
 		entries: Entry[];
-		view: 'grid' | 'list';
-		readOnly: boolean;
-		showLocation?: boolean;
+		view: 'list' | 'pages';
+		selected: string | null;
+		sort: Sort;
+		showLocation: boolean;
+		onSort: (key: SortKey) => void;
+		onSelect: (e: Entry) => void;
 		onOpen: (e: Entry) => void;
-		onRename: (e: Entry) => void;
-		onDelete: (e: Entry) => void;
 	} = $props();
 
-	// Thumbnails that failed to load fall back to the file-type icon.
+	// Thumbnails that failed to load (an Office file saved without a preview,
+	// say) fall back to a type plate.
 	const broken = new SvelteSet<string>();
+	const hasThumb = (e: Entry) => !e.isDir && e.thumb && !broken.has(e.path);
 
-	const hasThumb = (e: Entry) =>
-		(e.kind === 'image' || e.kind === 'video') && !broken.has(e.path);
+	let body = $state<HTMLElement>();
+
+	// Up and down move through the rows; Enter opens; Home/End jump.
+	function onKeydown(event: KeyboardEvent) {
+		const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
+		if (!keys.includes(event.key) || !body) return;
+		const controls = [...body.querySelectorAll<HTMLElement>('[data-row]')];
+		const at = controls.indexOf(document.activeElement as HTMLElement);
+		let next = at;
+		if (event.key === 'ArrowDown') next = Math.min(controls.length - 1, at + 1);
+		if (event.key === 'ArrowUp') next = Math.max(0, at - 1);
+		if (event.key === 'Home') next = 0;
+		if (event.key === 'End') next = controls.length - 1;
+		if (next < 0 || next === at) return;
+		event.preventDefault();
+		controls[next].focus();
+		onSelect(entries[next]);
+	}
+
+	function onRowKeydown(event: KeyboardEvent, e: Entry) {
+		if (event.key === 'Enter' && !e.isDir) {
+			event.preventDefault();
+			onOpen(e);
+		}
+	}
+
+	const sortLabel = (key: SortKey) =>
+		sort.key === key ? (sort.desc ? 'descending' : 'ascending') : 'none';
 </script>
 
-{#snippet preview(e: Entry, iconSize: number)}
-	{#if hasThumb(e)}
-		<img
-			src={thumbUrl(e)}
-			alt=""
-			loading="lazy"
-			decoding="async"
-			onerror={() => broken.add(e.path)}
-		/>
-		{#if e.kind === 'video'}<span class="badge"><Icon name="video" size={14} /></span>{/if}
+{#snippet sorter(key: SortKey, label: string)}
+	<button class="sorter" class:on={sort.key === key} onclick={() => onSort(key)}>
+		{label}
+		{#if sort.key === key}
+			<Icon name={sort.desc ? 'chevron-down' : 'chevron-up'} size={13} />
+		{/if}
+	</button>
+{/snippet}
+
+{#snippet name(e: Entry)}
+	{#if e.isDir}
+		<a href={folderHref(e.path)} class="name" data-row onfocus={() => onSelect(e)}>
+			<span class="title">{e.name}</span>
+			{#if showLocation}<span class="where">{parentOf(e.path) || 'Library'}</span>{/if}
+		</a>
 	{:else}
-		<span class="kind kind-{e.kind}"><Icon name={e.kind} size={iconSize} /></span>
+		<button
+			class="name"
+			data-row
+			aria-pressed={selected === e.path}
+			onclick={() => onSelect(e)}
+			ondblclick={() => onOpen(e)}
+			onkeydown={(ev) => onRowKeydown(ev, e)}
+		>
+			<span class="title">{e.name}</span>
+			{#if showLocation}<span class="where">{parentOf(e.path) || 'Library'}</span>{/if}
+			<span class="meta-inline">{formatBytes(e.size)} · {formatDay(e.modTime)}</span>
+		</button>
 	{/if}
 {/snippet}
 
-{#snippet label(e: Entry)}
-	<span class="name" title={e.name}>{e.name}</span>
-	{#if showLocation}
-		<span class="location">{parentOf(e.path) || 'Home'}</span>
-	{/if}
-{/snippet}
-
-{#snippet actions(e: Entry)}
-	<div class="actions">
-		{#if !e.isDir}
-			<a class="icon-btn" href={rawUrl(e, true)} title="Download" aria-label="Download {e.name}">
-				<Icon name="download" size={16} />
-			</a>
-		{/if}
-		{#if !readOnly}
-			<button class="icon-btn" title="Rename" aria-label="Rename {e.name}" onclick={() => onRename(e)}>
-				<Icon name="pencil" size={16} />
-			</button>
-			<button
-				class="icon-btn danger"
-				title="Delete"
-				aria-label="Delete {e.name}"
-				onclick={() => onDelete(e)}
-			>
-				<Icon name="trash" size={16} />
-			</button>
-		{/if}
-	</div>
-{/snippet}
-
-{#if view === 'grid'}
-	<ul class="grid">
-		{#each entries as e (e.path)}
-			<li class="tile">
-				{#if e.isDir}
-					<a class="hit" href={folderHref(e.path)}>
-						<span class="thumb">{@render preview(e, 44)}</span>
-						<span class="meta">{@render label(e)}</span>
-					</a>
-				{:else}
-					<button class="hit" onclick={() => onOpen(e)}>
-						<span class="thumb">{@render preview(e, 44)}</span>
-						<span class="meta">{@render label(e)}</span>
-					</button>
-				{/if}
-				{@render actions(e)}
-			</li>
-		{/each}
-	</ul>
+{#if view === 'list'}
+	<table class="list">
+		<thead>
+			<tr>
+				<th class="c-mark"><span class="visually-hidden">Type</span></th>
+				<th aria-sort={sortLabel('name')}>{@render sorter('name', 'Name')}</th>
+				<th class="c-size" aria-sort={sortLabel('size')}>{@render sorter('size', 'Size')}</th>
+				<th class="c-date" aria-sort={sortLabel('modified')}>{@render sorter('modified', 'Modified')}</th>
+			</tr>
+		</thead>
+		<!-- Arrow keys bubble up from the focusable row controls. -->
+		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+		<tbody bind:this={body} onkeydown={onKeydown}>
+			{#each entries as e (e.path)}
+				<tr class:sel={selected === e.path}>
+					<td class="c-mark"><TypeMark entry={e} /></td>
+					<td class="c-name">{@render name(e)}</td>
+					<td class="c-size">
+						{#if e.isDir}
+							<span class="faint">—</span>
+						{:else}
+							{formatBytes(e.size)}<i class="mag" style:width="{magnitude(e.size)}px"></i>
+						{/if}
+					</td>
+					<td class="c-date" title={formatDate(e.modTime)}>{formatDay(e.modTime)}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</table>
 {:else}
-	<ul class="list">
+	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+	<ul class="pages" bind:this={body} onkeydown={onKeydown}>
 		{#each entries as e (e.path)}
-			<li class="row">
-				{#if e.isDir}
-					<a class="hit" href={folderHref(e.path)}>
-						<span class="thumb">{@render preview(e, 20)}</span>
-						<span class="meta">{@render label(e)}</span>
-						<span class="size muted"></span>
-						<span class="date muted">{formatDate(e.modTime)}</span>
-					</a>
-				{:else}
-					<button class="hit" onclick={() => onOpen(e)}>
-						<span class="thumb">{@render preview(e, 20)}</span>
-						<span class="meta">{@render label(e)}</span>
-						<span class="size muted">{formatBytes(e.size)}</span>
-						<span class="date muted">{formatDate(e.modTime)}</span>
-					</button>
-				{/if}
-				{@render actions(e)}
+			<li class:sel={selected === e.path}>
+				<div class="stage">
+					{#if hasThumb(e)}
+						<img
+							src={thumbUrl(e)}
+							alt=""
+							loading="lazy"
+							decoding="async"
+							onerror={() => broken.add(e.path)}
+						/>
+					{:else}
+						<Plate entry={e} />
+					{/if}
+				</div>
+				<div class="caption">
+					<TypeMark entry={e} />
+					{@render name(e)}
+				</div>
 			</li>
 		{/each}
 	</ul>
 {/if}
 
 <style>
-	ul {
-		list-style: none;
-		margin: 0;
-		padding: 0;
+	/* ---------- List ---------- */
+	.list {
+		width: 100%;
+		border-collapse: collapse;
+		table-layout: fixed;
 	}
 
-	.hit {
-		display: flex;
-		width: 100%;
+	th {
+		position: sticky;
+		top: 0;
+		z-index: 1;
+		height: 2.25rem;
+		padding: 0 0.75rem;
+		border-bottom: 1px solid var(--rule);
+		background: var(--housing);
+		text-align: left;
+		font-weight: 400;
+	}
+
+	.sorter {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.2rem;
 		padding: 0;
 		border: 0;
 		background: none;
-		text-align: left;
+		color: var(--ink-3);
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
 	}
 
-	.thumb {
-		position: relative;
-		display: grid;
-		place-items: center;
-		overflow: hidden;
-		background: var(--tile);
+	.sorter.on,
+	.sorter:hover {
+		color: var(--ink);
 	}
 
-	.thumb img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
+	td {
+		height: 2.75rem;
+		padding: 0 0.75rem;
+		border-bottom: 1px solid var(--rule-soft);
+		white-space: nowrap;
 	}
 
-	.badge {
-		position: absolute;
-		right: 6px;
-		bottom: 6px;
-		display: grid;
-		place-items: center;
-		width: 22px;
-		height: 22px;
-		border-radius: 6px;
-		background: rgb(0 0 0 / 0.6);
-		color: #fff;
+	tr.sel td {
+		background: var(--panel);
 	}
 
-	.kind {
-		color: var(--faint);
-	}
-	.kind-folder {
-		color: var(--accent);
+	.c-mark {
+		width: 3.9rem;
+		padding-right: 0;
 	}
 
-	.meta {
-		display: grid;
-		min-width: 0;
+	.c-size {
+		width: 10.5rem;
+		text-align: right;
+	}
+
+	th.c-size .sorter {
+		flex-direction: row-reverse;
+	}
+
+	.c-date {
+		width: 8.5rem;
+		text-align: right;
+		color: var(--ink-2);
+	}
+
+	.mag {
+		display: inline-block;
+		height: 5px;
+		margin-left: 0.55rem;
+		border-radius: 3px;
+		background: var(--ink);
+		opacity: 0.7;
+		vertical-align: 0.1em;
+	}
+
+	.faint {
+		color: var(--ink-3);
 	}
 
 	.name {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.location {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		font-size: 0.8rem;
-		color: var(--faint);
-	}
-
-	.actions {
-		display: flex;
-		gap: 2px;
-	}
-
-	/* Grid */
-	.grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-		gap: 14px;
-	}
-
-	.tile {
-		position: relative;
-		/* Lets the browser skip layout and paint for off-screen tiles in
-		   folders with thousands of files. */
-		content-visibility: auto;
-		contain-intrinsic-size: auto 190px;
-	}
-
-	.tile .hit {
-		flex-direction: column;
-		gap: 0.45rem;
-	}
-
-	.tile .thumb {
-		aspect-ratio: 1;
 		width: 100%;
-		border-radius: var(--radius);
-		transition: filter 120ms ease;
-	}
-
-	.tile .hit:hover .thumb {
-		filter: brightness(1.12);
-	}
-
-	.tile .meta {
-		padding: 0 2px;
-		font-size: 0.875rem;
-	}
-
-	.tile .actions {
-		position: absolute;
-		top: 6px;
-		right: 6px;
-		padding: 2px;
-		border-radius: 9px;
-		background: var(--panel);
-		box-shadow: var(--shadow);
-		opacity: 0;
-		transition: opacity 120ms ease;
-	}
-
-	.tile:hover .actions,
-	.tile:focus-within .actions {
-		opacity: 1;
-	}
-
-	@media (hover: none) {
-		.tile .actions {
-			display: none;
-		}
-	}
-
-	/* List */
-	.row {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		padding: 0 0.5rem;
-		border-bottom: 1px solid var(--border);
-		content-visibility: auto;
-		contain-intrinsic-size: auto 49px;
-	}
-
-	.row:hover {
-		background: var(--panel);
-	}
-
-	.row .hit {
-		flex: 1;
-		align-items: center;
-		gap: 0.75rem;
 		min-width: 0;
-		padding: 0.5rem 0;
+		padding: 0.35rem 0;
+		border: 0;
+		background: none;
+		text-align: left;
+		font-weight: 500;
 	}
 
-	.row .thumb {
-		flex: none;
-		width: 32px;
-		height: 32px;
-		border-radius: 6px;
+	.name:focus-visible {
+		outline-offset: -2px;
 	}
 
-	.row .badge {
+	.title {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.where,
+	.meta-inline {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		color: var(--ink-3);
+		font-size: 0.82rem;
+		font-weight: 400;
+	}
+
+	.meta-inline {
 		display: none;
 	}
 
-	.row .meta {
-		flex: 1;
+	@media (hover: hover) and (pointer: fine) {
+		tbody tr:not(.sel):hover td {
+			background: color-mix(in srgb, var(--panel) 55%, transparent);
+		}
+		td {
+			transition: background-color 120ms ease;
+		}
 	}
 
-	.row .size {
-		width: 6rem;
-		text-align: right;
-		font-variant-numeric: tabular-nums;
+	/* ---------- Pages: previews at one scale, standing on one baseline ---------- */
+	.pages {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+		gap: 1.75rem 1.25rem;
+		margin: 0;
+		padding: 1.25rem 0 0;
+		list-style: none;
 	}
 
-	.row .date {
-		width: 11rem;
-		text-align: right;
+	.stage {
+		display: flex;
+		align-items: flex-end;
+		justify-content: center;
+		height: 11rem;
+		padding: 0 0.5rem;
+		border-bottom: 1px solid var(--rule);
 	}
 
-	@media (max-width: 640px) {
-		.row .date {
+	.stage img {
+		max-width: 100%;
+		max-height: 100%;
+		object-fit: contain;
+		object-position: center bottom;
+		box-shadow: var(--shadow-page);
+		background: var(--paper);
+	}
+
+	.pages li.sel .stage {
+		border-bottom: 2px solid var(--signal);
+	}
+
+	.caption {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.5rem;
+		padding-top: 0.5rem;
+	}
+
+	.caption :global(.mark) {
+		margin-top: 0.4rem;
+	}
+
+	.caption .name {
+		padding-top: 0.25rem;
+	}
+
+	.caption .title {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+
+	.caption .meta-inline {
+		display: block;
+	}
+
+	@media (max-width: 719px) {
+		.c-size,
+		.c-date {
 			display: none;
+		}
+		.list .meta-inline {
+			display: block;
+		}
+		.list td {
+			height: 3.25rem;
+		}
+		.pages {
+			grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+		}
+		.stage {
+			height: 8.5rem;
 		}
 	}
 </style>

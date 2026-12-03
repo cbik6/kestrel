@@ -1,4 +1,5 @@
-# Kestrel server: Go API + embedded web UI, with ffmpeg for video thumbnails.
+# Kestrel server: Go API + embedded web UI, with ffmpeg (video thumbnails)
+# and poppler-utils (PDF thumbnails).
 
 FROM node:24-alpine AS web
 WORKDIR /web
@@ -17,7 +18,7 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/kestrel ./cmd/kest
 
 FROM alpine:3.22
 # mailcap provides /etc/mime.types, so files are served with the right type.
-RUN apk add --no-cache ffmpeg mailcap ca-certificates tzdata \
+RUN apk add --no-cache ffmpeg poppler-utils mailcap ca-certificates tzdata \
     && adduser -D -u 1000 kestrel \
     && mkdir -p /data /cache \
     && chmod 1777 /cache

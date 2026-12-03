@@ -16,6 +16,7 @@ import os
 import subprocess
 import sys
 import time
+import zipfile
 from pathlib import Path
 
 import httpx
@@ -56,6 +57,15 @@ def prepare(root: Path) -> None:
     # Transparent PNG: exercises flattening onto the tile color.
     shape_image("green", "triangle", "RGBA").save(root / "photos" / "nested" / "green-triangle.png")
     (root / "docs" / "readme.txt").write_text("hello kestrel\n")
+    # A one-page PDF (Pillow writes PDFs), a presentation that carries a saved
+    # preview picture, and a Word file saved without one.
+    shape_image("orange", "square").save(root / "docs" / "report.pdf", "PDF", resolution=72)
+    with zipfile.ZipFile(root / "docs" / "deck.pptx", "w") as z:
+        z.writestr("[Content_Types].xml", "<Types/>")
+        z.writestr("docProps/thumbnail.jpeg", encode(shape_image("navy", "square").resize((256, 192))))
+    with zipfile.ZipFile(root / "docs" / "letter.docx", "w") as z:
+        z.writestr("[Content_Types].xml", "<Types/>")
+        z.writestr("word/document.xml", "<w:document/>")
     (root / ".hidden-file").write_text("not indexed\n")
     print(f"test library created in {root}")
 
@@ -159,6 +169,15 @@ def run(library: Path, base: str) -> None:
         1600,
     )
     expect(c.get("/api/files/thumb", params={"path": "docs/readme.txt"}), 404)
+
+    step("document thumbnails (PDF first page, Office saved preview)")
+    docs = {e["name"]: e for e in expect(c.get("/api/files", params={"path": "docs"}), 200).json()["entries"]}
+    check(docs["report.pdf"].get("thumb") and docs["deck.pptx"].get("thumb"), f"documents not marked thumb: {docs}")
+    check(not docs["readme.txt"].get("thumb"), "plain text should not be marked thumb")
+    assert_jpeg(expect(c.get("/api/files/thumb", params={"path": "docs/report.pdf"}), 200), 360)
+    assert_jpeg(expect(c.get("/api/files/thumb", params={"path": "docs/report.pdf", "size": "lg"}), 200), 1600)
+    assert_jpeg(expect(c.get("/api/files/thumb", params={"path": "docs/deck.pptx"}), 200), 360)
+    expect(c.get("/api/files/thumb", params={"path": "docs/letter.docx"}), 404)
     expect(c.get("/api/files/thumb", params={"path": "photos/red-circle.jpg", "size": "huge"}), 400)
 
     step("video thumbnails (test clip made with the container's ffmpeg)")
