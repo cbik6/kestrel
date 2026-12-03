@@ -157,4 +157,9 @@ ml/                Python ML service
 
 ## License
 
-To be decided.
+Copyright (C) 2026 Clark Bikman
+
+Kestrel is free software, licensed under the
+[GNU Affero General Public License v3.0](LICENSE). You can use, modify and
+share it; if you run a modified version as a network service, you must make
+its source code available to the people who use it.
