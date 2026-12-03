@@ -1,0 +1,26 @@
+# Secrets
+.env
+
+# Web
+node_modules/
+web/build/
+web/.svelte-kit/
+
+# Web build copied into the Go binary
+server/internal/web/dist/*
+!server/internal/web/dist/.gitkeep
+
+# Go
+/server/kestrel
+/server/kestrel.exe
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

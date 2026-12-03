@@ -1,0 +1,161 @@
+# Kestrel
+
+**A fast, self-hosted file browser with machine-learning search.**
+
+Kestrel shows your folders exactly as they are on disk, with thumbnails for
+photos and videos, and lets you search them by name or by what's in them
+("dog on the beach", "receipt", "sunset over water"). It runs on your own
+server with Docker, and your files never leave it.
+
+> **Status: early development.** The core works (browsing, thumbnails,
+> uploads, name search, smart search), but expect rough edges and breaking
+> changes until 1.0.
+
+## Features
+
+- **Your folders, as they are.** Kestrel browses the real folder tree. It
+  never moves, renames or reorganizes anything on its own.
+- **Thumbnails** for photos (JPEG, PNG, GIF, WebP, BMP, TIFF, plus HEIC/AVIF
+  through ffmpeg) and videos, generated in the background and cached.
+- **Smart search** with CLIP: describe a photo and Kestrel finds it. Runs
+  locally on CPU through ONNX Runtime; no cloud APIs.
+- **File management:** upload (drag and drop), new folder, rename, delete,
+  download. Or set `KESTREL_READ_ONLY=true` to only browse.
+- **Efficient:** a single Go binary, a Postgres-backed job queue (no Redis),
+  batched indexing, and a light SvelteKit UI that handles folders with
+  thousands of files.
+- **Safe by default:** every file operation is confined to your library
+  folder (Go's `os.Root`, so symlinks can't escape it), CSRF protection,
+  hashed session tokens, and untrusted files served in a sandbox.
+
+## Quick start
+
+You need Docker with the Compose plugin.
+
+```sh
+git clone https://github.com/cbik6/kestrel.git
+cd kestrel
+cp .env.example .env
+# Edit .env: set LIBRARY_PATH to the folder you want to browse and
+# DB_PASSWORD to a long random string.
+docker compose up -d --build
+```
+
+Open `http://your-server:8080` and create the admin account.
+
+The first start of the ML service downloads the CLIP models (about 600 MB).
+Smart search turns on by itself once they're loaded and your photos have been
+processed; the footer shows progress.
+
+**File permissions:** Kestrel runs as `PUID:PGID` from `.env` (default
+`1000:1000`). Set them to the owner of your files (run `id` on the server)
+so uploads and renames work. If you change them after the first start, run
+`docker compose run --rm --user root kestrel chown -R $PUID:$PGID /cache`.
+
+## Configuration
+
+Set these in `.env` (used by `docker-compose.yml`) or as environment
+variables on the server container.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `LIBRARY_PATH` | — | Host folder to browse (compose only). |
+| `DB_PASSWORD` | — | Postgres password (compose only). |
+| `PUID` / `PGID` | `1000` | User and group Kestrel runs as (compose only). |
+| `KESTREL_PORT` | `8080` | Host port for the web UI (compose only). |
+| `KESTREL_DATABASE_URL` | — | Postgres connection string. |
+| `KESTREL_LIBRARY` | `/data` | Folder Kestrel serves, inside the container. |
+| `KESTREL_CACHE` | `/cache` | Thumbnail cache. |
+| `KESTREL_ML_URL` | empty | ML service URL. Empty turns ML off. |
+| `KESTREL_READ_ONLY` | `false` | Block uploads, renames and deletes. |
+| `KESTREL_SCAN_INTERVAL` | `6h` | Full rescan period; `0` scans only at startup. |
+| `KESTREL_WORKERS` | CPU count | Background thumbnail/ML workers. |
+| `KESTREL_ADDR` | `:8080` | Listen address inside the container. |
+
+ML service (`kestrel-ml`): `CLIP_TEXT_MODEL`, `CLIP_VISION_MODEL`,
+`MODEL_CACHE`, and `ML_THREADS` (ONNX Runtime threads; `0` = automatic).
+The database expects 512-dimension embeddings (CLIP ViT-B/32).
+
+Kestrel serves plain HTTP. To reach it from outside your network, put it
+behind a reverse proxy with HTTPS (Caddy, Traefik, nginx) or a VPN.
+
+## How it works
+
+```
+docker compose
+├── kestrel      Go: API, web UI, library scanner, thumbnail and ML job workers
+├── kestrel-ml   Python + ONNX Runtime: CLIP text and image embeddings (optional)
+└── database     Postgres with pgvector: file index, embeddings, job queue
+```
+
+1. The **scanner** walks the library at startup and every
+   `KESTREL_SCAN_INTERVAL`, writing files to Postgres in batches of 1,000.
+   Changes made through Kestrel are indexed immediately.
+2. New or changed photos and videos get **jobs** in a Postgres queue
+   (`FOR UPDATE SKIP LOCKED`). Workers make thumbnails, then send the small
+   thumbnail to the ML service for a CLIP embedding.
+3. **Smart search** embeds your query with the same model and finds the
+   nearest images with pgvector's HNSW index.
+
+Folder listings are read straight from disk, so they're always current, even
+between scans.
+
+## Development
+
+Requirements: Go 1.25+, Node 24+, Python 3.12+, Docker (for Postgres).
+
+```sh
+# Postgres with pgvector
+docker run -d --name kestrel-db -p 5432:5432 \
+  -e POSTGRES_USER=kestrel -e POSTGRES_PASSWORD=kestrel -e POSTGRES_DB=kestrel \
+  pgvector/pgvector:pg17
+
+# ML service (optional)
+cd ml && python -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+MODEL_CACHE=./models uvicorn app.main:app --port 3003
+
+# Go server
+cd server
+KESTREL_DATABASE_URL=postgres://kestrel:kestrel@localhost:5432/kestrel \
+KESTREL_LIBRARY=/path/to/test/files KESTREL_CACHE=./cache \
+KESTREL_ML_URL=http://localhost:3003 \
+go run ./cmd/kestrel
+
+# Web UI with hot reload (proxies /api to :8080)
+cd web && npm install && npm run dev
+```
+
+Tests: `go test ./...` in `server/`, `npm run check` in `web/`, and
+`python -m tests.smoke_test` in `ml/` (downloads the models).
+
+### Layout
+
+```
+server/            Go module
+  cmd/kestrel/     entry point
+  internal/api/    HTTP handlers, auth, web UI serving
+  internal/db/     connection and SQL migrations
+  internal/indexer library scanner
+  internal/jobs/   Postgres job queue and workers
+  internal/library safe filesystem access (os.Root)
+  internal/ml/     ML service client
+  internal/thumbs/ thumbnail generation and cache
+web/               SvelteKit UI (static, embedded in the Go binary)
+ml/                Python ML service
+```
+
+## Roadmap
+
+- Face detection and grouping
+- Live file watching (inotify) between scans
+- Multiple users and per-folder permissions
+- Share links
+- Text search inside documents (OCR / PDF text)
+- Trash instead of permanent delete
+- Login rate limiting
+- Prebuilt images on GHCR, GPU builds of the ML service
+
+## License
+
+To be decided.

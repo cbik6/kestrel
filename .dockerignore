@@ -1,0 +1,9 @@
+.git
+.github
+.env
+**/node_modules
+web/build
+web/.svelte-kit
+server/internal/web/dist/*
+ml
+**/__pycache__

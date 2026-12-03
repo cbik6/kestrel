@@ -1,0 +1,50 @@
+# Kestrel: copy .env.example to .env, fill it in, then `docker compose up -d`.
+name: kestrel
+
+services:
+  kestrel:
+    build: .
+    restart: unless-stopped
+    # Run as the user that owns your files, so uploads and renames work.
+    user: "${PUID:-1000}:${PGID:-1000}"
+    ports:
+      - "${KESTREL_PORT:-8080}:8080"
+    environment:
+      KESTREL_DATABASE_URL: postgres://kestrel:${DB_PASSWORD:?set DB_PASSWORD in .env}@database:5432/kestrel?sslmode=disable
+      KESTREL_ML_URL: http://kestrel-ml:3003
+      KESTREL_READ_ONLY: ${KESTREL_READ_ONLY:-false}
+      KESTREL_SCAN_INTERVAL: ${KESTREL_SCAN_INTERVAL:-6h}
+    volumes:
+      - ${LIBRARY_PATH:?set LIBRARY_PATH in .env}:/data
+      - kestrel-cache:/cache
+    depends_on:
+      database:
+        condition: service_healthy
+
+  # Optional: remove this service and KESTREL_ML_URL to run without smart search.
+  kestrel-ml:
+    build: ./ml
+    restart: unless-stopped
+    volumes:
+      - ml-models:/cache
+
+  database:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: kestrel
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      POSTGRES_DB: kestrel
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    shm_size: 128mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kestrel -d kestrel"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  kestrel-cache:
+  ml-models:
+  postgres:

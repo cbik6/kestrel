@@ -1,0 +1,236 @@
+// Package thumbs creates and caches JPEG thumbnails for images and videos.
+//
+// Thumbnails are keyed by path, size and modification time, so a changed
+// file gets a new thumbnail automatically and the cache never needs the
+// database.
+package thumbs
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"image"
+	"image/color"
+	"io/fs"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"time"
+
+	"github.com/disintegration/imaging"
+	_ "golang.org/x/image/webp" // register the WebP decoder
+	"golang.org/x/sync/singleflight"
+
+	"github.com/cbik6/kestrel/server/internal/library"
+)
+
+// Size is a thumbnail size preset.
+type Size string
+
+const (
+	Small Size = "sm" // grid tiles and ML input
+	Large Size = "lg" // the full-screen viewer
+)
+
+// ParseSize parses a size query value; "" means Small.
+func ParseSize(s string) (Size, bool) {
+	switch Size(s) {
+	case "", Small:
+		return Small, true
+	case Large:
+		return Large, true
+	}
+	return "", false
+}
+
+func (s Size) pixels() int {
+	if s == Large {
+		return 1600
+	}
+	return 360
+}
+
+// ErrUnsupported means the file isn't an image or video Kestrel can render.
+var ErrUnsupported = errors.New("thumbnail not supported for this file")
+
+// background fills transparent areas, matching the UI's tile color.
+var background = color.NRGBA{R: 0x1e, G: 0x20, B: 0x24, A: 0xff}
+
+// Service generates thumbnails, at most `concurrency` at a time.
+type Service struct {
+	lib    *library.Library
+	dir    string
+	sem    chan struct{}
+	group  singleflight.Group
+	ffmpeg string
+}
+
+// New creates a Service that stores thumbnails under dir.
+func New(lib *library.Library, dir string, concurrency int) (*Service, error) {
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return nil, err
+	}
+	ffmpeg, _ := exec.LookPath("ffmpeg")
+	return &Service{
+		lib:    lib,
+		dir:    dir,
+		sem:    make(chan struct{}, max(1, concurrency)),
+		ffmpeg: ffmpeg,
+	}, nil
+}
+
+// Supported reports whether files of this kind can have thumbnails.
+func Supported(kind string) bool {
+	return kind == library.KindImage || kind == library.KindVideo
+}
+
+// Get returns the path of the cached thumbnail for rel, creating it first if
+// needed. Concurrent requests for the same thumbnail share one render.
+func (s *Service) Get(ctx context.Context, rel string, info fs.FileInfo, size Size) (string, error) {
+	kind, _ := library.KindOf(rel)
+	if info.IsDir() || !Supported(kind) {
+		return "", ErrUnsupported
+	}
+	key := cacheKey(rel, info, size)
+	dst := filepath.Join(s.dir, string(size), key[:2], key+".jpg")
+	if _, err := os.Stat(dst); err == nil {
+		return dst, nil
+	}
+
+	_, err, _ := s.group.Do(dst, func() (any, error) {
+		if _, err := os.Stat(dst); err == nil {
+			return nil, nil
+		}
+		select {
+		case s.sem <- struct{}{}:
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+		defer func() { <-s.sem }()
+
+		data, err := s.render(ctx, rel, kind, size.pixels())
+		if err != nil {
+			return nil, err
+		}
+		return nil, writeAtomic(dst, data)
+	})
+	if err != nil {
+		return "", err
+	}
+	return dst, nil
+}
+
+func (s *Service) render(ctx context.Context, rel, kind string, px int) ([]byte, error) {
+	if kind == library.KindImage {
+		data, err := s.renderImage(rel, px)
+		if err == nil || s.ffmpeg == "" {
+			return data, err
+		}
+		// Go can't decode some formats (HEIC, AVIF); let ffmpeg try.
+	}
+	if s.ffmpeg == "" {
+		return nil, ErrUnsupported
+	}
+	return s.renderFFmpeg(ctx, rel, kind, px)
+}
+
+func (s *Service) renderImage(rel string, px int) ([]byte, error) {
+	f, err := s.lib.Root().Open(library.OSName(rel))
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	img, err := imaging.Decode(f, imaging.AutoOrientation(true))
+	if err != nil {
+		return nil, err
+	}
+	return encode(img, px)
+}
+
+func encode(img image.Image, px int) ([]byte, error) {
+	b := img.Bounds()
+	if b.Dx() > px || b.Dy() > px {
+		img = imaging.Fit(img, px, px, imaging.CatmullRom)
+	}
+	// JPEG has no alpha channel, so flatten onto the tile color.
+	b = img.Bounds()
+	flat := imaging.New(b.Dx(), b.Dy(), background)
+	flat = imaging.Overlay(flat, img, image.Pt(0, 0), 1.0)
+
+	var buf bytes.Buffer
+	if err := imaging.Encode(&buf, flat, imaging.JPEG, imaging.JPEGQuality(82)); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
+}
+
+func (s *Service) renderFFmpeg(ctx context.Context, rel, kind string, px int) ([]byte, error) {
+	src := s.lib.Abs(rel)
+	scale := fmt.Sprintf("scale=w=%d:h=%d:force_original_aspect_ratio=decrease", px, px)
+	// For videos, try a frame one second in (skips black intros), then the
+	// first frame for clips shorter than that.
+	seeks := []string{"0"}
+	if kind == library.KindVideo {
+		seeks = []string{"1", "0"}
+	}
+
+	var lastErr error
+	for _, ss := range seeks {
+		runCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
+		cmd := exec.CommandContext(runCtx, s.ffmpeg,
+			"-hide_banner", "-loglevel", "error",
+			"-ss", ss, "-i", src,
+			"-frames:v", "1", "-vf", scale,
+			"-f", "image2pipe", "-c:v", "mjpeg", "-q:v", "4", "pipe:1",
+		)
+		var out, stderr bytes.Buffer
+		cmd.Stdout = &out
+		cmd.Stderr = &stderr
+		err := cmd.Run()
+		cancel()
+		if err == nil && out.Len() > 0 {
+			return out.Bytes(), nil
+		}
+		lastErr = fmt.Errorf("ffmpeg (err=%v): %s", err, bytes.TrimSpace(stderr.Bytes()))
+	}
+	return nil, lastErr
+}
+
+func cacheKey(rel string, info fs.FileInfo, size Size) string {
+	h := sha256.New()
+	for _, part := range []string{
+		rel,
+		strconv.FormatInt(info.Size(), 10),
+		strconv.FormatInt(info.ModTime().UnixNano(), 10),
+		string(size),
+	} {
+		h.Write([]byte(part))
+		h.Write([]byte{0})
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+func writeAtomic(dst string, data []byte) error {
+	dir := filepath.Dir(dst)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(dir, ".tmp-*")
+	if err != nil {
+		return err
+	}
+	if _, err := tmp.Write(data); err != nil {
+		tmp.Close()
+		os.Remove(tmp.Name())
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		os.Remove(tmp.Name())
+		return err
+	}
+	return os.Rename(tmp.Name(), dst)
+}
