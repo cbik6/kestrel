@@ -58,8 +58,6 @@ jobs:
     defaults:
       run:
         working-directory: ml
-    env:
-      MODEL_CACHE: ${{ runner.temp }}/models
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -69,6 +67,8 @@ jobs:
           cache-dependency-path: ml/requirements.txt
       - run: pip install -r requirements.txt httpx
       - name: Smoke test (downloads the CLIP models)
+        env:
+          MODEL_CACHE: ${{ runner.temp }}/models
         run: python -m tests.smoke_test
 
   docker:
