@@ -71,11 +71,36 @@ jobs:
           MODEL_CACHE: ${{ runner.temp }}/models
         run: python -m tests.smoke_test
 
-  docker:
-    name: Docker images
+  e2e:
+    name: End-to-end (Docker Compose)
     needs: [server, web]
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t kestrel:ci .
-      - run: docker build -t kestrel-ml:ci ml
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install httpx pillow
+      - name: Create a test library
+        run: python e2e/e2e_test.py prepare "$RUNNER_TEMP/library"
+      - name: Write .env
+        # PUID/PGID are the runner's own (1001), not the default 1000, so
+        # this also checks that Kestrel works as a non-default user.
+        run: |
+          cat > .env <<EOF
+          LIBRARY_PATH=$RUNNER_TEMP/library
+          DB_PASSWORD=e2e-$(openssl rand -hex 12)
+          PUID=$(id -u)
+          PGID=$(id -g)
+          EOF
+      - name: Build and start the stack
+        run: docker compose up -d --build
+      - name: Run the end-to-end test
+        run: python e2e/e2e_test.py run "$RUNNER_TEMP/library"
+      - name: Container logs
+        if: always()
+        run: docker compose logs --no-color --tail=400
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v

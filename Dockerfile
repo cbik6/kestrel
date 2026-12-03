@@ -20,7 +20,9 @@ FROM alpine:3.22
 RUN apk add --no-cache ffmpeg mailcap ca-certificates tzdata \
     && adduser -D -u 1000 kestrel \
     && mkdir -p /data /cache \
-    && chown kestrel:kestrel /cache
+    && chmod 1777 /cache
+# /cache is world-writable (with the sticky bit) so the container works with
+# any PUID/PGID, not just 1000; a new named volume copies these permissions.
 COPY --from=server /out/kestrel /usr/local/bin/kestrel
 USER kestrel
 ENV KESTREL_LIBRARY=/data \

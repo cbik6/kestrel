@@ -49,8 +49,7 @@ processed; the footer shows progress.
 
 **File permissions:** Kestrel runs as `PUID:PGID` from `.env` (default
 `1000:1000`). Set them to the owner of your files (run `id` on the server)
-so uploads and renames work. If you change them after the first start, run
-`docker compose run --rm --user root kestrel chown -R $PUID:$PGID /cache`.
+so uploads and renames work.
 
 ## Configuration
 
